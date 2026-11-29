@@ -1,5 +1,7 @@
 import { formatDue, formatRelativeTime, formatCurrency, waLink, todayStr } from '../utils'
 import { TEMPERATURES } from '../stages'
+import { useQualLatest, qualStatusOf } from '../qualChecks'
+import { QualStatusBadge } from './DiscoveryTab'
 
 export default function ClientCard({ client, onClick, onDragStart }) {
   const due = client.next_action_due ? formatDue(client.next_action_due) : null
@@ -7,6 +9,8 @@ export default function ClientCard({ client, onClick, onDragStart }) {
   const temp = TEMPERATURES.find(t => t.key === client.temperature)
   const lastContact = formatRelativeTime(client.last_contacted_at)
   const isOverdue = client.next_action_due && client.next_action_due < todayStr()
+  const qualLatest = useQualLatest()
+  const qualStatus = qualStatusOf(qualLatest, client.id)
 
   return (
     <div
@@ -74,6 +78,7 @@ export default function ClientCard({ client, onClick, onDragStart }) {
           </span>
         )}
         {lastContact && <span className="card-last-contact">Last: {lastContact}</span>}
+        <span style={{ marginLeft: 'auto' }} title="PSDM qualification status"><QualStatusBadge status={qualStatus} /></span>
       </div>
     </div>
   )

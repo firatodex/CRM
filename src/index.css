@@ -1604,6 +1604,10 @@ body.modal-open {
 .detail-grid-wide {
   grid-template-columns: 1fr 1.2fr;
 }
+@media (max-width: 700px) {
+  /* Stack the lead screen on phones (this rule sits after the desktop one so it wins) */
+  .detail-grid-wide { grid-template-columns: 1fr; }
+}
 .detail-history-wide {
   min-width: 0;
   overflow: hidden;

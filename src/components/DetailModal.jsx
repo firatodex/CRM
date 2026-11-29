@@ -5,6 +5,7 @@ import LeadIntelligencePanel, { SmartNoteDumper } from './LeadIntelligencePanel'
 import ClientTab from './ClientTab'
 import { supabase } from '../supabase'
 import { loadTerritory, GUJARAT_DISTRICTS } from '../territoryData'
+import DiscoveryTab from './DiscoveryTab'
 
 // ── Phone numbers for a lead: the main number plus other contact people ──────
 // Every number gets the same row layout (name · role · number · remove), so the
@@ -317,7 +318,7 @@ function quickDate(daysFromNow) {
   return `${y}-${m}-${day}`
 }
 
-const RIGHT_TABS = ['Log', 'History', 'Nearby']
+const RIGHT_TABS = ['Log', 'History', 'Nearby', 'Discovery']
 
 function getLastMethod() {
   try { return localStorage.getItem('lastLogMethod') || 'Phone call' } catch { return 'Phone call' }
@@ -718,7 +719,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
             {/* Tab bar */}
             {(() => {
-              const tabs = ['Log', 'History', 'Nearby', ...(client.stage === 'active' ? ['Client'] : [])]
+              const tabs = ['Log', 'History', 'Nearby', 'Discovery', ...(client.stage === 'active' ? ['Client'] : [])]
               
               return (
                 <div style={{ display: 'flex', gap: 2, marginBottom: 12, background: 'var(--bg-light)', borderRadius: 8, padding: 3, flexShrink: 0 }}>
@@ -1003,6 +1004,9 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
             {/* Tab: Nearby — nearest active clients, to name on the call */}
             {rightTab === 'Nearby' && <NearbyClients client={client} />}
+
+            {/* Tab: Discovery — PSDM qualification checks (new experiment, table qual_checks) */}
+            {rightTab === 'Discovery' && <DiscoveryTab client={client} />}
 
             {rightTab === 'Client' && (
               <ClientTab client={client} />

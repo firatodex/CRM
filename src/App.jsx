@@ -6,6 +6,7 @@ import AddClientModal from './components/AddClientModal'
 import DetailModal from './components/DetailModal'
 import DashboardRedesign from './components/DashboardRedesign'
 import TerritoryView from './components/TerritoryView'
+import { useQualLatest } from './qualChecks'
 import TodayView from './components/TodayView'
 import SearchBar from './components/SearchBar'
 import ActiveDeadPanel from './components/ActiveDeadPanel'
@@ -50,7 +51,8 @@ export default function App() {
   const [clientsTab, setClientsTab] = useState('active') // 'active' | 'dead' — toggle within Clients view
   const [tasksViewMode, setTasksViewMode] = useState('list') // 'list' | 'calendar' | 'final_step'
   const [finalStepIds, setFinalStepIds] = useState([]) // client_ids manually flagged Final Step
-  const [filters, setFilters] = useState({ search: '', temperature: '', source: '', overdueOnly: false })
+  const [filters, setFilters] = useState({ search: '', temperature: '', source: '', overdueOnly: false, qualStatus: '' })
+  const qualLatest = useQualLatest()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -729,7 +731,8 @@ export default function App() {
                 const stageClients = applyFilters(
                   clients.filter(c => c.stage === stage.key),
                   filters,
-                  todayStr()
+                  todayStr(),
+                  qualLatest
                 )
                 return (
                   <KanbanColumn

@@ -160,7 +160,11 @@ function LeadContactsSection({ clientId, mainPhone, onContactsChange, lastDialed
 // District for the Territory map: blank = taken from PM Surya Ghar portal data.
 function DistrictField({ client, value, onChange }) {
   const [territory, setTerritory] = useState(null)
-  useEffect(() => { loadTerritory().then(setTerritory).catch(() => {}) }, [])
+  // Load after the lead's own data (numbers, history) so it never competes with them
+  useEffect(() => {
+    const t = setTimeout(() => { loadTerritory().then(setTerritory).catch(() => {}) }, 1200)
+    return () => clearTimeout(t)
+  }, [])
   const auto = territory?.districtOf?.[client.id]?.how === 'portal' ? territory.districtOf[client.id].district : null
   return (
     <div className="field-row">

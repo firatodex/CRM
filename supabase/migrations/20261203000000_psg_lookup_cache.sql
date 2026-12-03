@@ -1,0 +1,6 @@
+-- Performance (3 Dec 2026): precomputed PM Surya Ghar lookups for territory_data / compute_client_geo /
+-- nearby_clients, refreshed nightly at 02:30 IST (cron job 'refresh-psg-lookups-nightly').
+-- Applied via Supabase migrations "psg_lookup_cache" and "territory_nearby_use_cache".
+-- Materialized views: psg_by_phone (m → district, address), psg_by_vendor (vendor_id → district, address),
+-- psg_district_stats (district → vendors, installs). Function refresh_psg_lookups() refreshes them.
+-- nearby_clients now locates only the opened lead (plus never-located active clients) per call.

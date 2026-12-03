@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadPhonebook, phoneLines } from "./phonebook.ts";
 import { telegramToken } from "./tg.ts";
-import { revenueForMonth } from "./revenue.ts";
+import { revenueForMonth, MONTHLY_TARGET, targetLabel } from "./revenue.ts";
 
 serve(async () => {
   const supabase = createClient(
@@ -42,7 +42,7 @@ serve(async () => {
   let pendingTotal = 0;
   pendingPayments?.forEach((p: any) => { pendingTotal += Number(p.amount||0); });
 
-  const target = 500000;
+  const target = MONTHLY_TARGET;
   const totalDays = new Date(istNow.getFullYear(), istNow.getMonth()+1, 0).getDate();
   const dayOfMonth = istNow.getDate();
   const remaining = Math.max(0, target - mtdRevenue);
@@ -89,7 +89,7 @@ serve(async () => {
   const lines = [
     `*OpsCraft · ${dateHeader}*`,
     ``,
-    `₹${mtdRevenue.toLocaleString('en-IN')} / ₹5L closed (${pct}%) — ${aheadOrBehind}`,
+    `₹${mtdRevenue.toLocaleString('en-IN')} / ${targetLabel()} closed (${pct}%) — ${aheadOrBehind}`,
     requiredPerDay > 0 ? `Need ₹${requiredPerDay.toLocaleString('en-IN')}/day to close the gap` : `Target hit — keep going`,
     pendingTotal > 0 ? `₹${pendingTotal.toLocaleString('en-IN')} pending collection` : null,
     ``,

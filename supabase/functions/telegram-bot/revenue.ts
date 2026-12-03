@@ -24,3 +24,7 @@ export async function revenueForMonth(supabase: any, month: string): Promise<num
     .reduce((s: number, p: { amount: number }) => s + Number(p.amount || 0), 0);
   return newValue + receivedOnOlder;
 }
+
+/** Monthly revenue target shown in the Telegram report and /status (₹2L from Dec 2026, recurring model). */
+export const MONTHLY_TARGET = 200000;
+export const targetLabel = () => `₹${MONTHLY_TARGET / 100000}L`;

@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { digits, loadPhonebook, phoneLines } from "./phonebook.ts";
 import { telegramToken } from "./tg.ts";
-import { revenueForMonth } from "./revenue.ts";
+import { revenueForMonth, MONTHLY_TARGET, targetLabel } from "./revenue.ts";
 
 const CHAT_ID = "933636460";
 let BOT_URL = ""; // set per request from the vault token
@@ -59,7 +59,7 @@ serve(async (req) => {
       let pendingTotal = 0;
       pendingRes.data?.forEach((p: any) => { pendingTotal += Number(p.amount||0); });
 
-      const target = 500000;
+      const target = MONTHLY_TARGET;
       const totalDays = new Date(istNow.getFullYear(), istNow.getMonth()+1, 0).getDate();
       const dayOfMonth = istNow.getDate();
       const remaining = Math.max(0, target - mtdRevenue);
@@ -73,7 +73,7 @@ serve(async (req) => {
       await send([
         `*OpsCraft · ${dateStr}*`,
         ``,
-        `₹${mtdRevenue.toLocaleString('en-IN')} / ₹5L (${pct}%) — ${pace}`,
+        `₹${mtdRevenue.toLocaleString('en-IN')} / ${targetLabel()} (${pct}%) — ${pace}`,
         requiredPerDay > 0 ? `Need ₹${requiredPerDay.toLocaleString('en-IN')}/day` : `Target hit`,
         pendingTotal > 0 ? `₹${pendingTotal.toLocaleString('en-IN')} pending collection` : null,
         ``,

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { digits, loadPhonebook, phoneLines } from "./phonebook.ts";
 import { telegramToken } from "./tg.ts";
+import { revenueForMonth } from "./revenue.ts";
 
 const CHAT_ID = "933636460";
 let BOT_URL = ""; // set per request from the vault token
@@ -48,14 +49,13 @@ serve(async (req) => {
         supabase.from("clients").select("*", { count: "exact", head: true }).eq("stage", "lead").is("last_contacted_at", null),
         supabase.from("clients").select("*", { count: "exact", head: true }).in("stage", ["lead","contacted","proposal"]).not("next_action_due","is",null).lte("next_action_due", today),
         supabase.from("clients").select("temperature").in("stage",["lead","contacted","proposal"]).not("next_action_due","is",null).lte("next_action_due", today),
-        supabase.from("deals").select("deal_value").gte("created_at", new Date(istNow.getFullYear(), istNow.getMonth(), 1).toISOString()),
+        revenueForMonth(supabase, today.slice(0, 7)), // new deals + money received this month
         supabase.from("payments").select("amount").eq("paid",false).lte("due_date", new Date(istNow.getFullYear(), istNow.getMonth()+1, 0).toISOString().slice(0,10)),
       ]);
 
       let hot=0, warm=0, cold=0;
       tempsRes.data?.forEach((t: any) => { if(t.temperature==="hot") hot++; else if(t.temperature==="warm") warm++; else cold++; });
-      let mtdRevenue = 0;
-      dealsRes.data?.forEach((d: any) => { mtdRevenue += Number(d.deal_value||0); });
+      const mtdRevenue = dealsRes as number;
       let pendingTotal = 0;
       pendingRes.data?.forEach((p: any) => { pendingTotal += Number(p.amount||0); });
 

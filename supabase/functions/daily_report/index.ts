@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadPhonebook, phoneLines } from "./phonebook.ts";
 import { telegramToken } from "./tg.ts";
+import { revenueForMonth } from "./revenue.ts";
 
 serve(async () => {
   const supabase = createClient(
@@ -33,10 +34,8 @@ serve(async () => {
   let hot=0,warm=0,cold=0;
   temps?.forEach((t: any) => { if(t.temperature==="hot") hot++; else if(t.temperature==="warm") warm++; else cold++; });
 
-  const startOfMonth = new Date(istNow.getFullYear(), istNow.getMonth(), 1).toISOString();
-  const { data: dealsData } = await supabase.from("deals").select("deal_value").gte("created_at", startOfMonth);
-  let mtdRevenue = 0;
-  dealsData?.forEach((d: any) => { mtdRevenue += Number(d.deal_value||0); });
+  // New deals this month + money received this month on older deals (unpaid bills not counted)
+  const mtdRevenue = await revenueForMonth(supabase, today.slice(0, 7));
 
   const endOfMonth = new Date(istNow.getFullYear(), istNow.getMonth()+1, 0).toISOString().slice(0,10);
   const { data: pendingPayments } = await supabase.from("payments").select("amount").eq("paid",false).lte("due_date", endOfMonth);

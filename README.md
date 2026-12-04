@@ -32,7 +32,7 @@ CI runs `npm run check` on every push and pull request (`.github/workflows/ci.ym
 src/
   main.jsx, App.jsx        entry point; App holds navigation and most shared state
   components/              one file per screen / modal (DetailModal = lead screen)
-  utils/                   pure logic: paymentMath, salesMetrics, collectionQueue, ...
+  utils/                   pure logic: paymentMath, collectionQueue, revenue, ...
   utils.js                 formatting helpers (dates, ₹, phone) — reuse these
   supabase.js              Supabase client
   qualChecks.js            PSDM Discovery checks (append-only table)
@@ -43,7 +43,7 @@ supabase/
   migrations/              every migration applied to the live DB, exactly as applied
   schema/live_schema.sql   full snapshot of the live schema (reference only)
   config.toml              keeps verify_jwt = false for all functions on deploy
-tests/                     Vitest unit tests
+tests/                     Vitest unit tests (run in IST; see vitest.config.mjs)
 docs/
   DATABASE.md              how the database is managed — read before changing it
   EDGE_FUNCTIONS.md        what each function does and how to deploy safely

@@ -69,6 +69,15 @@ describe('screens render', () => {
       expect(html.length).toBeGreaterThan(50)
     })
   }
+  it('Delivery and onboarding sections', async () => {
+    const { DeliverySection, OnboardingSection } = await import('../src/components/client/DeliveryAndOnboarding')
+    const html = await render(<>
+      <DeliverySection deal={{ ...deals[0], delivery_status: true, delivered_at: '2026-11-20', product_sold: 'CRM app' }} onMarkDelivered={noop} onUndoDelivered={noop} />
+      <OnboardingSection steps={[{ id: 's1', step_label: 'Kickoff', completed: true }, { id: 's2', step_label: 'Training', completed: false }]} onToggle={noop} onUpdate={noop} />
+    </>)
+    expect(html).toContain('Support window')
+    expect(html).toContain('1/2')
+  })
   it('App (loading state)', async () => {
     const App = (await import('../src/App')).default
     expect(await render(<App />)).toContain('Dyzen Solar Technologies')

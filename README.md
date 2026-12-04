@@ -53,7 +53,8 @@ docs/
 
 ## Ground rules
 
-- **Data is never deleted.** Payments are voided (amount 0, paid, label `Void — …`), not deleted.
+- **Data is never deleted.** Payments are voided (amount 0, paid, label `Void — …`), not deleted;
+  clients are marked dead. The database enforces this: deletes on `clients`, `deals` and `payments` are blocked.
 - **Schema changes go through a migration file** in `supabase/migrations/` — see `docs/DATABASE.md`.
 - **No secrets in git.** Tokens live in Supabase Vault / edge-function secrets / Vercel env vars.
 - Phones are matched on the last 10 digits.

@@ -805,6 +805,21 @@ create view public.qual_checks_latest as
 
 -- ── Functions ──────────────────────────────────────────
 
+CREATE OR REPLACE FUNCTION public.block_delete()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+begin
+  if coalesce(current_setting('crm.allow_delete', true), '') = 'on' then
+    return old;
+  end if;
+  raise exception 'Deleting from % is blocked: mark clients dead and void payments instead', tg_table_name
+    using errcode = 'P0001',
+          hint = 'For a deliberate cleanup: begin; set local crm.allow_delete = ''on''; delete ...; commit;';
+end $function$
+;
+
 CREATE OR REPLACE FUNCTION public.cleanup_on_stage_change()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -1176,6 +1191,9 @@ $function$
 CREATE TRIGGER clients_updated_at BEFORE UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 CREATE TRIGGER money_sync_payment AFTER INSERT OR DELETE OR UPDATE ON public.payments FOR EACH ROW EXECUTE FUNCTION money_sync_payment();
 CREATE TRIGGER money_txns_touch BEFORE UPDATE ON public.money_txns FOR EACH ROW EXECUTE FUNCTION money_touch();
+CREATE TRIGGER no_delete_clients BEFORE DELETE ON public.clients FOR EACH ROW EXECUTE FUNCTION block_delete();
+CREATE TRIGGER no_delete_deals BEFORE DELETE ON public.deals FOR EACH ROW EXECUTE FUNCTION block_delete();
+CREATE TRIGGER no_delete_payments BEFORE DELETE ON public.payments FOR EACH ROW EXECUTE FUNCTION block_delete();
 CREATE TRIGGER payments_default_gst_rate BEFORE INSERT ON public.payments FOR EACH ROW EXECUTE FUNCTION payments_default_gst_rate();
 CREATE TRIGGER trg_cleanup_on_stage_change AFTER UPDATE OF stage ON public.clients FOR EACH ROW EXECUTE FUNCTION cleanup_on_stage_change();
 CREATE TRIGGER trg_set_proposal_sent_at BEFORE UPDATE OF stage ON public.clients FOR EACH ROW EXECUTE FUNCTION set_proposal_sent_at();

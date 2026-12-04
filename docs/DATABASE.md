@@ -48,8 +48,20 @@ blank out the secrets listed above before committing.
   the service role (edge functions), not by the app.
 - **The app never deletes payments or clients.** The `×` on adjustment rows voids the row
   (amount 0, paid, `Void — …`) and the client "Mark dead" button sets `stage = 'dead'`.
-- **Cascades:** a raw `delete from clients` would still delete its deals, payments, contact
-  log, tasks, lead contacts, qual checks and geo row (`ON DELETE CASCADE`) — never do that.
+- **Deletes are blocked in the database** (since 2026-12-04, migration
+  `20261204232425_block_deletes_clients_deals_payments`): a `BEFORE DELETE` trigger on
+  `clients`, `deals` and `payments` raises an error for everyone — app, edge functions,
+  SQL editor. Because a client delete would cascade (`ON DELETE CASCADE`) to its deals,
+  payments, contact log, tasks, lead contacts, qual checks and geo row, this also protects
+  all of those. For a deliberate one-off cleanup, switch the guard off for one transaction
+  only (the app cannot do this):
+
+  ```sql
+  begin;
+  set local crm.allow_delete = 'on';
+  delete from payments where id = '…';
+  commit;
+  ```
 - **Legacy tables still in the database** (kept, not deleted). Nothing in the code reads:
   `all_leads_backup`, `backup_*_20261026`, `clients_parked`, `clients_without_website`,
   `pm_surya_ghar_all_vendors`, `pm_surya_ghar_scan_log`, `execution_tasks`, `audit_log`,

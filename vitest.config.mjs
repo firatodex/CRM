@@ -4,8 +4,9 @@ import { defineConfig } from 'vitest/config'
 process.env.TZ = 'Asia/Kolkata'
 
 export default defineConfig({
+  esbuild: { jsx: 'automatic' },
   test: {
-    include: ['tests/**/*.test.js'],
+    include: ['tests/**/*.test.{js,jsx}'],
     environment: 'node',
   },
 })

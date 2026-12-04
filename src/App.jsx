@@ -17,14 +17,14 @@ import TasksView from './components/TasksView'
 import FinalStepView from './components/FinalStepView'
 import CalendarView from './components/CalendarView'
 import { useOfflineSync } from './useOfflineSync'
-import { formatCurrency, todayStr } from './utils'
+import { useCrmData } from './hooks/useCrmData'
+import TopBar from './components/TopBar'
+import { todayStr } from './utils'
 import PaymentRecordModal from './components/PaymentRecordModal'
 import PaymentsPage from './components/PaymentsPage'
 import { getRequirePaymentPlan } from './utils/crmPolicies'
 import { isDealSettled } from './utils/paymentReminders'
 
-/** Flip to true to put Desk back in the top nav. The screen stays wired below. */
-const SHOW_DESK_NAV = false
 
 // Fallback UUID generator for browsers without crypto.randomUUID (pre-Chrome 92).
 // Produces a valid v4 UUID string, since the contact_log.id column is type uuid
@@ -38,19 +38,16 @@ function generateUuidFallback() {
 }
 
 export default function App() {
-  const [clients, setClients] = useState([])
-  const [contactLogs, setContactLogs] = useState([])
-  const [tasks, setTasks] = useState([])
-  const [pipelineSnapshots, setPipelineSnapshots] = useState([])
-  const [deals, setDeals] = useState([])
-  const [payments, setPayments] = useState([])
+  const {
+    clients, setClients, contactLogs, setContactLogs, tasks, setTasks,
+    pipelineSnapshots, deals, setDeals, payments, setPayments,
+    finalStepIds, setFinalStepIds, loading, error, setError,
+    fetchClients, fetchTasks, fetchFinalStepIds, fetchDeals, fetchPayments,
+  } = useCrmData()
   const [clientsTab, setClientsTab] = useState('active') // 'active' | 'dead' — toggle within Clients view
   const [tasksViewMode, setTasksViewMode] = useState('list') // 'list' | 'calendar' | 'final_step'
-  const [finalStepIds, setFinalStepIds] = useState([]) // client_ids manually flagged Final Step
   const [filters, setFilters] = useState({ search: '', temperature: '', source: '', overdueOnly: false, qualStatus: '' })
   const qualLatest = useQualLatest()
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
 
   const [showAdd, setShowAdd] = useState(false)
@@ -74,76 +71,6 @@ export default function App() {
   })
 
   useEffect(() => {
-    let cancelled = false
-    fetchClients(() => cancelled)
-    fetchContactLogs(() => cancelled)
-    fetchTasks(() => cancelled)
-    fetchPipelineSnapshots(() => cancelled)
-    fetchFinalStepIds(() => cancelled)
-    fetchDeals(() => cancelled)
-    fetchPayments(() => cancelled)
-    return () => { cancelled = true }
-  }, [])
-
-  async function fetchPipelineSnapshots(isCancelled = () => false) {
-    if (isCancelled()) return
-    const { data, error } = await supabase
-      .from('pipeline_snapshots').select('*')
-      .order('snapshot_date', { ascending: true })
-    if (isCancelled()) return
-    if (!error && data) setPipelineSnapshots(data)
-  }
-
-  // Pipeline points snapshot — once per day, the first time the app loads
-  // that day, record today's pipeline reserve (Contacted + Proposal points)
-  // and any win-driven depletion. This can only build forward from today;
-  // there's no reliable stage-history to reconstruct past days honestly,
-  // so we don't fake one — the chart simply starts now and stays accurate.
-  useEffect(() => {
-    if (loading || clients.length === 0) return
-    recordPipelineSnapshotIfNeeded()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, clients.length])
-
-  async function recordPipelineSnapshotIfNeeded() {
-    const today = todayStr()
-    const { data: existing } = await supabase
-      .from('pipeline_snapshots').select('snapshot_date').eq('snapshot_date', today).maybeSingle()
-    if (existing) return // already recorded today — append-only, never overwritten
-
-    const CONTACTED_WEIGHT = 1
-    const WIN_DEDUCTION = 24
-    const PROPOSAL_EXPIRY_DAYS = 30
-
-    const contactedCount = clients.filter(c => c.stage === 'contacted').length
-
-    // Only count proposals sent within the last 30 days — expired ones are
-    // unlikely to convert and inflate the reserve gauge misleadingly.
-    // Falls back to updated_at for proposals without a proposal_sent_at date.
-    const proposalCount = clients.filter(c => {
-      if (c.stage !== 'proposal') return false
-      const sentAt = c.proposal_sent_at || c.updated_at
-      if (!sentAt) return true // no date info, include it
-      const daysSinceSent = (Date.now() - new Date(sentAt).getTime()) / (1000 * 60 * 60 * 24)
-      return daysSinceSent <= PROPOSAL_EXPIRY_DAYS
-    }).length
-
-    const wonToday = clients.filter(c => c.won_at && c.won_at.slice(0, 10) === today)
-    const winPointsRemoved = wonToday.length * WIN_DEDUCTION
-    const points = Math.max(0, contactedCount * CONTACTED_WEIGHT + proposalCount * 7 - winPointsRemoved)
-
-    const { data: inserted, error } = await supabase.from('pipeline_snapshots').insert({
-      snapshot_date: today,
-      contacted_count: contactedCount,
-      proposal_count: proposalCount,
-      points,
-      wins_today: wonToday.length,
-      win_points_removed: winPointsRemoved,
-    }).select().single()
-    if (!error && inserted) setPipelineSnapshots(prev => [...prev, inserted])
-  }
-
-  useEffect(() => {
     function handleKey(e) {
       if (e.key === '/' && !e.ctrlKey && !e.metaKey &&
         document.activeElement.tagName !== 'INPUT' &&
@@ -162,82 +89,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [selected])
 
-  async function fetchClients(isCancelled = () => false) {
-    setLoading(true)
-    setError(null)
-    let allClients = []
-    let from = 0
-    const batchSize = 1000
-    while (true) {
-      if (isCancelled()) return
-      const { data, error } = await supabase
-        .from('clients').select('*')
-        .order('created_at', { ascending: false })
-        .range(from, from + batchSize - 1)
-      if (isCancelled()) return
-      if (error) { setError(error.message); break }
-      if (!data || data.length === 0) break
-      allClients = [...allClients, ...data]
-      if (data.length < batchSize) break
-      from += batchSize
-    }
-    setClients(allClients)
-    setLoading(false)
-  }
-
-  // Paginated contact log fetch — fetches all logs in 500-row batches
-  // so the dashboard activity chart and history panel don't silently truncate.
-  async function fetchContactLogs(isCancelled = () => false) {
-    let allLogs = []
-    let from = 0
-    const batchSize = 500
-    while (true) {
-      if (isCancelled()) return
-      const { data, error } = await supabase
-        .from('contact_log').select('*')
-        .order('contacted_at', { ascending: false })
-        .range(from, from + batchSize - 1)
-      if (isCancelled()) return
-      if (error) break
-      if (!data || data.length === 0) break
-      allLogs = [...allLogs, ...data]
-      if (data.length < batchSize) break
-      from += batchSize
-    }
-    setContactLogs(allLogs)
-  }
-
-  async function fetchTasks(isCancelled = () => false) {
-    if (isCancelled()) return
-    const { data, error } = await supabase
-      .from('tasks').select('*')
-      .order('due_date', { ascending: true })
-    if (isCancelled()) return
-    if (error) { setError(`Failed to load tasks: ${error.message}`); return }
-    setTasks(data || [])
-  }
-
-  async function fetchFinalStepIds(isCancelled = () => false) {
-    if (isCancelled()) return
-    const { data, error } = await supabase.from('final_step_clients').select('client_id')
-    if (isCancelled()) return
-    if (error) { setError(`Failed to load Final Step list: ${error.message}`); return }
-    setFinalStepIds((data || []).map(r => r.client_id))
-  }
-
-  async function fetchDeals(isCancelled = () => false) {
-    if (isCancelled()) return
-    const { data, error } = await supabase.from('deals').select('*').order('created_at', { ascending: false })
-    if (isCancelled()) return
-    if (!error && data) setDeals(data)
-  }
-
-  async function fetchPayments(isCancelled = () => false) {
-    if (isCancelled()) return
-    const { data, error } = await supabase.from('payments').select('*').order('created_at', { ascending: false })
-    if (isCancelled()) return
-    if (!error && data) setPayments(data)
-  }
 
   async function handleAddFinalStep(clientId) {
     setFinalStepIds(prev => prev.includes(clientId) ? prev : [...prev, clientId])
@@ -584,7 +435,7 @@ export default function App() {
     else if (dropError) setError(`Failed to move card: ${dropError.message}`)
     setDraggedClient(null)
     setDropping(false)
-  }, [draggedClient])
+  }, [draggedClient, setClients, setError])
 
   const pipelineClients = clients.filter(c => !['active', 'dead'].includes(c.stage)).map(c => ({
     ...c,
@@ -612,83 +463,18 @@ export default function App() {
 
   return (
     <div className="app" style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
-      {/* Top bar */}
-      <div className="topbar">
-        <div className="topbar-left">
-          <span className="topbar-logo">Dyzen Solar Technologies</span>
-        </div>
-        <nav className="topbar-nav">
-          <button className={`nav-btn ${view === 'pipeline' ? 'active' : ''}`} onClick={() => setView('pipeline')}>
-            Pipeline
-          </button>
-          <button className={`nav-btn ${view === 'today' ? 'active' : ''}`} onClick={() => setView('today')}>
-            Today
-            {(overdueCount + paymentReminderCount) > 0 && (
-              <span className="nav-badge red">{overdueCount + paymentReminderCount}</span>
-            )}
-          </button>
-          <button className={`nav-btn ${view === 'dashboard' ? 'active' : ''}`} onClick={() => setView('dashboard')}>
-            Dashboard
-          </button>
-          {/* Active clients — won deals — now have their own view, with Archive accessible via toggle inside */}
-          <button className={`nav-btn ${view === 'active' ? 'active' : ''}`} onClick={() => setView('active')}>
-            Clients
-            {activeClients.length > 0 && <span className="nav-badge green">{activeClients.length}</span>}
-          </button>
-          <button className={`nav-btn ${view === 'payments' ? 'active' : ''}`} onClick={() => setView('payments')}>
-            Payments
-          </button>
-          <button className={`nav-btn ${view === 'territory' ? 'active' : ''}`} onClick={() => setView('territory')}>
-            Territory
-          </button>
-          {SHOW_DESK_NAV && (
-            <button className={`nav-btn ${view === 'tasks' ? 'active' : ''}`} onClick={() => setView('tasks')}>
-              Desk
-              {urgentTaskCount > 0 && <span className="nav-badge red">{urgentTaskCount}</span>}
-            </button>
-          )}
-        </nav>
-        <div className="topbar-right">
-          {/* Offline sync status — always visible, never silent */}
-          {(!isOnline || pendingCount > 0 || failedCount > 0 || syncing) && (
-            <span
-              className={`sync-status ${!isOnline ? 'sync-offline' : failedCount > 0 ? 'sync-failed' : 'sync-pending'}`}
-              title={
-                !isOnline ? `Offline — ${pendingCount} action${pendingCount !== 1 ? 's' : ''} queued`
-                : failedCount > 0 ? `${failedCount} action${failedCount !== 1 ? 's' : ''} failed to sync`
-                : syncing ? 'Syncing…'
-                : `${pendingCount} action${pendingCount !== 1 ? 's' : ''} queued`
-              }
-            >
-              {!isOnline ? `⚡ Offline${pendingCount > 0 ? ` · ${pendingCount}` : ''}`
-                : failedCount > 0 ? `⚠ ${failedCount} failed`
-                : syncing ? '↻ Syncing…'
-                : `↻ ${pendingCount} queued`}
-            </span>
-          )}
-          {totalPipelineRevenue > 0 && (
-            <span className="topbar-revenue" title="Pipeline potential revenue">
-              {formatCurrency(totalPipelineRevenue)}
-            </span>
-          )}
-          <button className="btn-icon" onClick={() => setSearchOpen(true)} title="Search (/)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-          </button>
-          <button className="btn-icon" onClick={() => setShowExport(true)} title="Export data">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-            </svg>
-          </button>
-          <button className="btn btn-primary btn-sm" onClick={() => setShowAdd(true)}>+ Add lead</button>
-          <button className="btn-icon" onClick={() => supabase.auth.signOut()} title="Sign out">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
-          </button>
-        </div>
-      </div>
+      <TopBar
+        view={view}
+        onNavigate={setView}
+        todayBadge={overdueCount + paymentReminderCount}
+        activeClientCount={activeClients.length}
+        urgentTaskCount={urgentTaskCount}
+        sync={{ isOnline, pendingCount, failedCount, syncing }}
+        pipelineRevenue={totalPipelineRevenue}
+        onSearch={() => setSearchOpen(true)}
+        onExport={() => setShowExport(true)}
+        onAddLead={() => setShowAdd(true)}
+      />
 
       {/* Main */}
       <div

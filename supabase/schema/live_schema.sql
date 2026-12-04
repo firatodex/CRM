@@ -871,6 +871,22 @@ begin
 end $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.get_backup_secret()
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$ select decrypted_secret from vault.decrypted_secrets where name = 'backup_secret' limit 1 $function$
+;
+
+CREATE OR REPLACE FUNCTION public.get_psg_ingest_token()
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$ select decrypted_secret from vault.decrypted_secrets where name = 'psg_ingest_token' limit 1 $function$
+;
+
 CREATE OR REPLACE FUNCTION public.get_telegram_token()
  RETURNS text
  LANGUAGE sql
@@ -1088,7 +1104,7 @@ begin
     url := 'https://sqmfeumltrtluchfzhku.supabase.co/functions/v1/daily-backup',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'x-backup-secret', '__BACKUP_SECRET_NOT_IN_REPO__'
+      'x-backup-secret', public.get_backup_secret()
     ),
     body := '{}'::jsonb
   );

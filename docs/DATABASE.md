@@ -4,7 +4,7 @@
 
 | Path | What it is |
 |---|---|
-| `supabase/migrations/*.sql` | All 57 migrations recorded in the live database (`supabase_migrations.schema_migrations`), copied byte-for-byte on 2026-12-04 and checked against the database with an MD5 checksum. File names match the live version numbers, so `supabase db push` will not re-run them. |
+| `supabase/migrations/*.sql` | All migrations recorded in the live database (`supabase_migrations.schema_migrations`), copied byte-for-byte on 2026-12-04 and checked against the database with an MD5 checksum. File names match the live version numbers, so `supabase db push` will not re-run them. |
 | `supabase/schema/live_schema.sql` | Snapshot of everything in the `public` schema: tables, constraints, indexes, views, functions, triggers, RLS, policies and cron jobs. Generated from the live catalog and checksum-verified. **Reference only — do not run it.** |
 | `docs/archive/old-repo-migrations/` | The 9 migration files the repo had before 2026-12-04. Their version numbers never matched the live database; superseded by `supabase/migrations/`. |
 | `docs/archive/schema.sql`, `PHASE1_MIGRATIONS.sql`, `rls_policies.sql` | Older hand-written schema files. Out of date — history only. |
@@ -15,13 +15,15 @@ These secrets appear in the live database but are replaced with placeholders in 
 
 | Placeholder | Where | Real value lives in |
 |---|---|---|
-| `__BACKUP_SECRET_NOT_IN_REPO__` | migration `20260620190449`, `trigger_daily_backup()`, `daily-backup` function | the live function + live SQL function |
+| `__BACKUP_SECRET_NOT_IN_REPO__` | old migration `20260620190449` only (history) | Vault `backup_secret` |
 | `__INGEST_KEY_HASH_NOT_IN_REPO__` | migration `20261123125155` (`money_settings`) | `money_settings` row |
 | `__ANON_KEY_NOT_IN_REPO__` | `trigger_daily_report()` (snapshot only) | live SQL function (public anon key) |
-| `__INGEST_TOKEN_NOT_IN_REPO__` | `psg-ingest` function | live function |
 
-Recommended follow-up: move the backup secret and the PSG ingest token into Vault
-(like `telegram_token`) so the repo copy can be deployed as-is.
+**Secrets in Vault** (read only by `service_role` through a getter function):
+`telegram_token` → `get_telegram_token()`, `backup_secret` → `get_backup_secret()`,
+`psg_ingest_token` → `get_psg_ingest_token()`. Since 2026-12-04 every edge function in the
+repo can be deployed as-is. To rotate a secret, update it in Vault (`vault.update_secret`) —
+for the PSG token, also update the scraper that sends `x-ingest-token`.
 
 ## How to change the schema
 

@@ -10,8 +10,8 @@ pinned in `supabase/config.toml` so a CLI deploy keeps it.
 | `telegram-bot` | Telegram webhook | only answers chat id 933636460 | `/status`, `/lead`, `/log` |
 | `assign-daily-leads` | cron 06:00 IST Mon–Fri | — | Puts 15 uncontacted leads in Today |
 | `setup-webhook` | manual | — | Points the bot webhook at `telegram-bot` (run after rotating the token) |
-| `daily-backup` | cron 02:00 IST | `x-backup-secret` header | JSON backup of every public table to Storage `crm-backups` (keeps 90 days) |
-| `psg-ingest` | manual (portal scrape) | `x-ingest-token` header | Upserts PM Surya Ghar vendor snapshots / totals |
+| `daily-backup` | cron 02:00 IST | `x-backup-secret` header (Vault `backup_secret`) | JSON backup of every public table to Storage `crm-backups` (keeps 90 days) |
+| `psg-ingest` | manual (portal scrape) | `x-ingest-token` header (Vault `psg_ingest_token`) | Upserts PM Surya Ghar vendor snapshots / totals |
 | `money-ingest` | phone shortcut / SMS forwarder | `x-key` (SHA-256 in `money_settings`) | Personal/business money tracker entries |
 
 ## Shared code (`_shared/`)
@@ -35,6 +35,5 @@ The CLI bundles `_shared/` automatically. When deploying through the Supabase MC
 instead, include the shared files in the upload with their relative paths
 (e.g. `../_shared/tg.ts`) and pass `verify_jwt: false`.
 
-**Before deploying `psg-ingest` or `daily-backup`:** the repo copies have the secret
-replaced by a placeholder (see `docs/DATABASE.md`). Deploying them unchanged would make
-the ingest return 403 / the nightly backup fail with 401.
+No secrets are hardcoded in the repo copies: the Telegram token, backup secret and PSG ingest
+token are read from Vault at run time, so any function can be deployed from the repo as-is.

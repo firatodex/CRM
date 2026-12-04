@@ -1,20 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase'
+import { buildDealRow, firstMonthRow, firstPaymentRow, defaultOnboardingSteps } from '../utils/paymentPlan'
 import { paymentRecordSchema } from '../schemas/paymentRecordSchema'
-import {
-  CADENCE_OPTIONS,
-  applyDiscount,
-  cadenceLabel,
-  computeNextReminder,
-  computeNextReminderAfterFirstMonth,
-  recomputeNextReminderFromSchedule,
-  legacyPaymentType,
-  legacySubscriptionType,
-  monthsForCadence,
-  periodEnd,
-  roundMoney,
-  syncMonthlyAndTotal,
-} from '../utils/paymentMath'
+import { CADENCE_OPTIONS, applyDiscount, cadenceLabel, computeNextReminder, computeNextReminderAfterFirstMonth, monthsForCadence, roundMoney, syncMonthlyAndTotal } from '../utils/paymentMath'
 import { formatCurrency, todayStr } from '../utils'
 
 const inputStyle = { width: '100%' }
@@ -317,53 +305,7 @@ export default function PaymentRecordModal({
         if (!ok) { setSaving(false); return }
       }
 
-      const start = data.billing_start_date || today
-      const firstMonth = data.pricing_model === 'recurring' ? roundMoney(Number(data.first_month_amount) || 0) : 0
-      const cadenceChanged = !!(existingDeal && data.pricing_model === 'recurring' && (
-        existingDeal.billing_cadence !== data.billing_cadence
-        || Number(existingDeal.custom_interval_months || 0) !== Number(data.custom_interval_months || 0)
-        || (existingDeal.billing_start_date || existingDeal.subscription_start) !== start
-        || Number(existingDeal.first_month_amount || 0) !== firstMonth
-      ))
-
-      // New plans: first reminder from start. With first-month extra, regular cadence starts after that month.
-      let nextRem = null
-      if (data.pricing_model === 'recurring') {
-        if (firstMonth > 0) {
-          nextRem = computeNextReminderAfterFirstMonth(start, data.billing_cadence, data.custom_interval_months, today)
-        } else if (existingDeal && cadenceChanged) {
-          nextRem = recomputeNextReminderFromSchedule(start, data.billing_cadence, data.custom_interval_months, today)
-        } else if (existingDeal?.next_reminder_at && !cadenceChanged) {
-          nextRem = existingDeal.next_reminder_at
-        } else {
-          nextRem = computeNextReminder(start, data.billing_cadence, data.custom_interval_months, today)
-        }
-      }
-
-      const dealRow = {
-        client_id: client.id,
-        stage: 'active',
-        product_sold: data.product_sold,
-        pricing_model: data.pricing_model,
-        list_price: data.list_price,
-        discount_percent: data.discount_percent,
-        discount_amount: data.discount_amount,
-        net_price: data.net_price,
-        monthly_price: data.monthly_price,
-        net_monthly_price: data.net_monthly_price,
-        billing_cadence: data.billing_cadence,
-        custom_interval_months: data.custom_interval_months,
-        billing_start_date: start,
-        next_reminder_at: nextRem,
-        reminder_enabled: !!data.reminder_enabled,
-        first_month_amount: firstMonth > 0 ? firstMonth : null,
-        currency: 'INR',
-        deal_value: data.net_price,
-        payment_type: legacyPaymentType(data.pricing_model),
-        subscription_type: legacySubscriptionType(data.pricing_model, data.billing_cadence),
-        subscription_start: start,
-        delivery_status: existingDeal?.delivery_status ?? false,
-      }
+      const { dealRow, start, firstMonth } = buildDealRow({ data, client, existingDeal, today })
 
       let deal
       if (isEdit && existingDeal?.id) {
@@ -395,15 +337,7 @@ export default function PaymentRecordModal({
           .eq('kind', 'first_month')
           .maybeSingle()
 
-        const firstRow = {
-          deal_id: deal.id,
-          label: 'First month',
-          amount: firstMonth,
-          due_date: start,
-          kind: 'first_month',
-          period_start: start,
-          period_end: periodEnd(start, '1m', 1),
-        }
+        const firstRow = firstMonthRow(deal.id, start, firstMonth)
         if (existingFirst?.id) {
           const patch = { ...firstRow }
           if (!existingFirst.paid && data.first_month_paid_today) {
@@ -431,25 +365,7 @@ export default function PaymentRecordModal({
         .limit(1)
 
       if (!existingPayments?.length && firstMonth <= 0) {
-        const pStart = start
-        const pEnd = data.pricing_model === 'recurring'
-          ? periodEnd(start, data.billing_cadence, data.custom_interval_months)
-          : start
-        const label = data.pricing_model === 'recurring'
-          ? `${cadenceLabel(data.billing_cadence, data.custom_interval_months)} fee`
-          : 'Deal close payment'
-
-        const paymentRow = {
-          deal_id: deal.id,
-          label,
-          amount: data.net_price,
-          due_date: start,
-          paid: !!data.mark_paid_today,
-          paid_at: data.mark_paid_today ? today : null,
-          kind: data.pricing_model === 'recurring' ? 'recurring_period' : 'one_time',
-          period_start: pStart,
-          period_end: pEnd,
-        }
+        const paymentRow = firstPaymentRow({ dealId: deal.id, data, start, today })
         const { error: payErr } = await supabase.from('payments').insert(paymentRow)
         if (payErr) throw payErr
       }
@@ -461,22 +377,7 @@ export default function PaymentRecordModal({
         .eq('client_id', client.id)
         .limit(1)
       if (!steps?.length) {
-        const labels = ['Onboarding call', 'Setup & data migration', 'Training session', 'Go-live', 'Client handoff']
-        await supabase.from('onboarding_steps').insert(
-          labels.map((step_label, i) => ({
-            client_id: client.id,
-            step_order: i,
-            step_label,
-            due_date: (() => {
-              const d = new Date(start + 'T00:00:00')
-              d.setDate(d.getDate() + i * 7)
-              const y = d.getFullYear()
-              const m = String(d.getMonth() + 1).padStart(2, '0')
-              const day = String(d.getDate()).padStart(2, '0')
-              return `${y}-${m}-${day}`
-            })(),
-          }))
-        )
+        await supabase.from('onboarding_steps').insert(defaultOnboardingSteps(client.id, start))
       }
 
       onSaved?.(deal)

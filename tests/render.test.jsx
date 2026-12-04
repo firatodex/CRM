@@ -13,6 +13,8 @@ async function render(el) {
   document.body.appendChild(div)
   const root = createRoot(div)
   await act(async () => { root.render(el) })
+  // let async effects (IndexedDB counts, mocked fetches) settle before unmounting
+  await act(async () => { await new Promise(r => setTimeout(r, 50)) })
   const html = div.innerHTML
   await act(async () => root.unmount())
   div.remove()

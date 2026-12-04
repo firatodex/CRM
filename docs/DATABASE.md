@@ -44,19 +44,17 @@ blank out the secrets listed above before committing.
 
 - **Row level security is on for every table.** Tables with no policy are reachable only by
   the service role (edge functions), not by the app.
-- **Payments are not delete-protected in the database.** The rule "never delete a payment"
-  is a convention; `ClientTab.jsx` still has a one-click `×` that deletes adjustment rows.
-- **Cascades:** deleting a client deletes its deals, payments, contact log, tasks, lead
-  contacts, qual checks and geo row (`ON DELETE CASCADE`). The app's client delete button
-  therefore removes a lot of history.
+- **The app never deletes payments or clients.** The `×` on adjustment rows voids the row
+  (amount 0, paid, `Void — …`) and the client "Mark dead" button sets `stage = 'dead'`.
+- **Cascades:** a raw `delete from clients` would still delete its deals, payments, contact
+  log, tasks, lead contacts, qual checks and geo row (`ON DELETE CASCADE`) — never do that.
 - **Legacy tables still in the database** (kept, not deleted). Nothing in the code reads:
   `all_leads_backup`, `backup_*_20261026`, `clients_parked`, `clients_without_website`,
   `pm_surya_ghar_all_vendors`, `pm_surya_ghar_scan_log`, `execution_tasks`, `audit_log`,
   `health_history`, `implementation_tasks/_milestones/_blockers`, `settings`.
-- **Tables the app queries but cannot read:** `users` (Team screen, deal assignment,
-  delivery tracker), `customer_health` (Health screen), `implementations` (Delivery screen)
-  and `deal_ownership_history` have RLS on and **no policy**, so for the logged-in user
-  those screens always come back empty. Either add policies or remove those screens.
+- **Tables with RLS and no policy** (`users`, `customer_health`, `implementations`,
+  `deal_ownership_history`) are unreachable from the app. The Team, Delivery and Health
+  screens that used them were removed on 2026-12-04; the tables and their rows are kept.
 - Legacy `discovery_*` / `pain_point` columns on `clients` must not be touched; PSDM checks
   live in `qual_checks` (append-only) + `qual_checks_latest`.
 - PM Surya Ghar lookups are materialized views refreshed nightly by

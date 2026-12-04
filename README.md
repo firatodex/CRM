@@ -20,7 +20,7 @@ npm run dev
 |---|---|
 | `npm run dev` | Local dev server |
 | `npm run build` | Production build into `dist/` (not committed) |
-| `npm run lint` | ESLint (errors fail; warnings are known clean-up items) |
+| `npm run lint` | ESLint — any error or warning fails |
 | `npm test` | Unit tests for the money logic (revenue, GST, billing) |
 | `npm run check` | lint + test + build — run before pushing |
 

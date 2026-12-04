@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useRef, useEffect } from 'react'
 import { SOURCES, TEMPERATURES } from '../stages'
 import { QUAL_STATUSES, QUAL_STATUS_ORDER, qualStatusOf } from '../qualChecks'
 

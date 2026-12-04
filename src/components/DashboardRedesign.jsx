@@ -1,23 +1,12 @@
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  ComposedChart, Bar, Scatter, BarChart, Cell
+  ComposedChart, Bar, Scatter, BarChart
 } from 'recharts'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase'
 import { formatCurrency, todayStr } from '../utils'
 import { addMonths } from '../utils/paymentMath'
 import { revenueForMonth } from '../utils/revenue'
-import { PIPELINE_STAGES } from '../stages'
-
-// ════════════════════════════════════════════════════════════════════════════════════════
-// HELPER: Format date for display
-// ════════════════════════════════════════════════════════════════════════════════════════
-function toLocalDateStr(date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const dd = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${dd}`
-}
 
 // ════════════════════════════════════════════════════════════════════════════════════════
 // HELPER: Convert UTC to IST date string

@@ -115,6 +115,8 @@ export default function PaymentRecordModal({
       setFirstMonthPaidToday(false)
     }
     setError(null)
+    // Reset the form only when a different client/deal is opened, not on every parent re-render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client?.id, existingDeal?.id])
 
   const months = monthsForCadence(cadence, customMonths)

@@ -150,7 +150,7 @@ module.exports = async function handler(req, res) {
   if (!client) return res.status(400).json({ error: 'Missing client field' })
 
   var context = buildContext(client, logs)
-  var userPrompt = ''
+  var userPrompt
   var genConfig = { temperature: 0.4, maxOutputTokens: 2000 }
 
   if (feature === 'intelligence') {

@@ -425,12 +425,6 @@ export default function App() {
     }
   }
 
-  async function handleUpdateClient(id, updates) {
-    const { data, error } = await supabase
-      .from('clients').update(updates).eq('id', id).select().single()
-    if (!error && data) setClients(prev => prev.map(c => c.id === data.id ? data : c))
-  }
-
   // Instead of using native confirm(), we set the id and show ConfirmModal.
   // The actual delete runs in handleDeleteConfirmed once the user clicks Delete.
   function handleDelete(id) {

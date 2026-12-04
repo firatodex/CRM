@@ -1,6 +1,5 @@
 // ESLint flat config.
-// Errors = real bugs (undefined variables, broken hook rules) and fail CI.
-// Warnings = clean-up items (unused code, hook dependency lists); fix them as files are touched.
+// Any error or warning fails `npm run lint` (and CI), so the code stays at zero.
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

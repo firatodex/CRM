@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { TEMPERATURES, SOURCES } from '../stages'
 import { todayStr } from '../utils'
 
@@ -22,17 +22,19 @@ export default function AddClientModal({ onSave, onClose, saving }) {
   }
 
   // Submit on Enter (only from text/number/date inputs, not selects or textarea), close on Escape
+  const keyHandlers = useRef({})
+  keyHandlers.current = { save: () => handleSave(), close: () => onClose() }
   useEffect(() => {
     function handleKey(e) {
       if (e.key === 'Enter' && (e.target.tagName === 'INPUT')) {
         e.preventDefault()
-        handleSave()
+        keyHandlers.current.save()
       }
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') keyHandlers.current.close()
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [form])
+  }, [])
 
   function handleSave() {
     if (!form.name.trim()) { setNameError(true); return }

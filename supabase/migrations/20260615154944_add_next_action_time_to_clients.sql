@@ -1,0 +1,1 @@
+alter table public.clients add column if not exists next_action_time text default null;

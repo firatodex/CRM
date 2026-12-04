@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadPhonebook, phoneLines } from "./phonebook.ts";
-import { telegramToken } from "./tg.ts";
-import { revenueForMonth, MONTHLY_TARGET, targetLabel } from "./revenue.ts";
+import { loadPhonebook, phoneLines } from "../_shared/phonebook.ts";
+import { telegramToken } from "../_shared/tg.ts";
+import { revenueForMonth, MONTHLY_TARGET, targetLabel } from "../_shared/revenue.ts";
 
 serve(async () => {
   const supabase = createClient(

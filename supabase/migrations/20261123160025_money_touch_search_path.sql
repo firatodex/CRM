@@ -1,0 +1,1 @@
+alter function public.money_touch() set search_path = public;

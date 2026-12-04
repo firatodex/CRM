@@ -1,0 +1,1 @@
+ALTER TABLE pipeline_snapshots ADD COLUMN IF NOT EXISTS final_step_count integer DEFAULT 0;

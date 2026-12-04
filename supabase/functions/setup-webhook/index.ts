@@ -2,7 +2,7 @@
 // Run once after rotating the bot token.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { telegramToken } from "./tg.ts";
+import { telegramToken } from "../_shared/tg.ts";
 
 serve(async () => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

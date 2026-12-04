@@ -1,0 +1,30 @@
+# Supabase CLI config for project sqmfeumltrtluchfzhku (OpsCraft CRM).
+# Only the edge-function settings matter here. Every function does its own auth
+# (Telegram chat id, shared secret, or ingest key), so JWT verification is OFF.
+# Without these lines `supabase functions deploy` would turn it ON and break
+# the Telegram webhook, the pg_cron triggers and the ingest endpoints.
+project_id = "sqmfeumltrtluchfzhku"
+
+[functions.daily_report]
+verify_jwt = false
+
+[functions.evening-reminder]
+verify_jwt = false
+
+[functions.telegram-bot]
+verify_jwt = false
+
+[functions.assign-daily-leads]
+verify_jwt = false
+
+[functions.setup-webhook]
+verify_jwt = false
+
+[functions.daily-backup]
+verify_jwt = false
+
+[functions.psg-ingest]
+verify_jwt = false
+
+[functions.money-ingest]
+verify_jwt = false

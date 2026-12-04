@@ -1,0 +1,1 @@
+ALTER TABLE clients_with_website RENAME TO clients_without_website;

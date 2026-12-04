@@ -1,0 +1,1 @@
+ALTER TABLE contact_log ADD COLUMN IF NOT EXISTS progress boolean DEFAULT false;

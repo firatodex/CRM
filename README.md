@@ -1,69 +1,60 @@
-# Dyzen Solar Technologies CRM
+# Dyzen Solar Technologies CRM (OpsCraft CRM)
 
-Kanban pipeline + dashboard + contact history. Built on React + Vite + Supabase.
+Sales CRM for selling apps to solar EPC companies in Gujarat: lead pipeline, call log,
+deals and payments (with GST), Territory map from PM Surya Ghar data, and Telegram
+reports/reminders.
 
----
+- **Frontend:** React 18 + Vite, deployed by Vercel from `main` (`vite build` → `dist/`).
+- **Backend:** Supabase project `sqmfeumltrtluchfzhku` (Postgres + Auth + Edge Functions + pg_cron).
+- **AI endpoint:** `api/gemini.js` (Vercel serverless function, login required).
 
-## What's new in v2
+## Run locally
 
-- **Drag & drop** between pipeline stages
-- **Contact history** — log every call/WhatsApp/meeting with timestamps
-- **Dashboard** — pipeline value, conversion rate, temperature breakdown, source analysis, alerts
-- **Search** — press `/` to search leads by name, company, phone
-- **Today's reminders** — overdue and due-today actions shown at top
-- **Lead temperature** — hot / warm / cold tags
-- **Potential revenue** — track deal value, see pipeline totals
-- **Source tracking** — where each lead came from
-- **Pain point** field — what problem they need solved
-- **Website** field
-- **Active & Dead** — separate views, off the main board
-- **CSV export** — download all leads
-- **Keyboard shortcuts** — `/` to search, `Esc` to close
-
----
-
-## Setup
-
-### 1. Install
 ```bash
-npm install
-```
-
-### 2. Supabase credentials
-```bash
-cp .env.example .env.local
-```
-Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-
-### 3. Database
-
-**Fresh install:** Run `schema.sql` in Supabase → SQL Editor.
-
-**Migrating from v1:** Uncomment the ALTER TABLE statements at the bottom of `schema.sql` and run those instead. This adds new columns without losing your existing data.
-
-### 4. Run
-```bash
+npm ci
+cp .env.example .env.local   # fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
 npm run dev
 ```
 
----
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local dev server |
+| `npm run build` | Production build into `dist/` (not committed) |
+| `npm run lint` | ESLint (errors fail; warnings are known clean-up items) |
+| `npm test` | Unit tests for the money logic (revenue, GST, billing) |
+| `npm run check` | lint + test + build — run before pushing |
 
-## File structure
+CI runs `npm run check` on every push and pull request (`.github/workflows/ci.yml`).
+
+## Where things live
+
 ```
 src/
-  App.jsx                    # Main app, state, data fetching
-  supabase.js                # Supabase client
-  stages.js                  # Stage, temperature, source configs
-  utils.js                   # Date formatting, CSV export, helpers
-  index.css                  # Full design system
-  components/
-    KanbanColumn.jsx         # Pipeline column with drag-drop
-    ClientCard.jsx            # Lead card with temp badge, revenue
-    AddClientModal.jsx        # Quick-add (name + phone minimum)
-    DetailModal.jsx           # Full edit + contact history log
-    SearchBar.jsx             # Spotlight-style search
-    RemindersPanel.jsx        # Today's due/overdue bar
-    Dashboard.jsx             # Metrics, charts, alerts
-    ActiveDeadPanel.jsx       # Table view for active/archived
-schema.sql                   # Supabase table definitions
+  main.jsx, App.jsx        entry point; App holds navigation and most shared state
+  components/              one file per screen / modal (DetailModal = lead screen)
+  utils/                   pure logic: paymentMath, salesMetrics, collectionQueue, ...
+  utils.js                 formatting helpers (dates, ₹, phone) — reuse these
+  supabase.js              Supabase client
+  qualChecks.js            PSDM Discovery checks (append-only table)
+  territoryData.js         Gujarat map data
+api/gemini.js              Vercel function (Gemini proxy)
+supabase/
+  functions/               Edge functions (Deno); shared helpers in functions/_shared/
+  migrations/              every migration applied to the live DB, exactly as applied
+  schema/live_schema.sql   full snapshot of the live schema (reference only)
+  config.toml              keeps verify_jwt = false for all functions on deploy
+tests/                     Vitest unit tests
+docs/
+  DATABASE.md              how the database is managed — read before changing it
+  EDGE_FUNCTIONS.md        what each function does and how to deploy safely
+  BACKUPS.md               nightly JSON backups to Storage
+  archive/                 old reports and superseded SQL, kept for history only
 ```
+
+## Ground rules
+
+- **Data is never deleted.** Payments are voided (amount 0, paid, label `Void — …`), not deleted.
+- **Schema changes go through a migration file** in `supabase/migrations/` — see `docs/DATABASE.md`.
+- **No secrets in git.** Tokens live in Supabase Vault / edge-function secrets / Vercel env vars.
+- Phones are matched on the last 10 digits.
+- Before removing code, check nothing imports it; before adding a helper, check `src/utils*`.

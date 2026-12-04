@@ -356,7 +356,7 @@ function RevenueRealization({ deals, payments }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 2, background: 'var(--primary)', borderRadius: 1 }} />
-              Monthly revenue booked
+              Monthly revenue (new deals + money received)
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 2, background: '#5E8FC0', borderRadius: 1, opacity: 0.6 }} />
@@ -965,7 +965,7 @@ function BottleneckAnalysis({ clients, contactLogs }) {
   }
 
   // Overdue follow-ups
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayStr()
   const overdue = clients.filter(c => 
     !['active', 'dead'].includes(c.stage) && 
     c.next_action_due && 

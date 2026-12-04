@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import {
+  dealPricingModel,
   addMonths,
   cadenceLabel,
   monthsForCadence,
@@ -103,11 +104,6 @@ export async function completePaymentReminder(deal, opts = {}) {
 /** Derive badge for an active client from all their deals + payment rows. */
 export function dealsForClient(clientId, deals) {
   return (deals || []).filter(d => d.client_id === clientId)
-}
-
-function dealPricingModel(deal) {
-  return deal?.pricing_model
-    || (deal?.subscription_type === 'one_time' ? 'one_time' : deal?.subscription_type ? 'recurring' : null)
 }
 
 /** One-time with no unpaid rows (and at least one payment or zero value) = settled. Recurring with no unpaid / overdue reminder = current/settled for badge. */

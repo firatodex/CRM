@@ -34,19 +34,18 @@ describe('day helpers', () => {
     expect(dueStatus(null, today).key).toBe('open')
   })
 
-  // KNOWN BUG (left unchanged on purpose — fixing it changes what the Payments/Today screens show):
-  // addDaysIso converts local midnight to UTC, so in IST it lands one day early.
-  // Effect: the 7-day queue really covers 6 days, and the Today view (horizon 0) uses
-  // "yesterday" as its cut-off, so bills due TODAY are left out. Remove `.fails` once fixed.
-  it.fails('addDaysIso adds days in IST (currently one day short)', () => {
+  it('addDaysIso adds calendar days in IST', () => {
     expect(addDaysIso('2026-12-04', 1)).toBe('2026-12-05')
+    expect(addDaysIso('2026-12-31', 1)).toBe('2027-01-01')
+    expect(addDaysIso('2026-03-01', -1)).toBe('2026-02-28')
   })
-  it.fails('Today view (horizon 0) includes a bill due today (currently left out)', () => {
+  it('Today view (horizon 0) includes a bill due today', () => {
     const q = buildCollectionQueue({ payments: [{ id: 't', deal_id: 'd2', amount: 1, paid: false, due_date: today }], deals, clients, today, horizonDays: 0 })
     expect(q.map(i => i.key)).toContain('pay-t')
   })
-  it('documents current behaviour of addDaysIso in IST', () => {
-    expect(addDaysIso('2026-12-04', 1)).toBe('2026-12-04')
+  it('7-day queue includes a bill due on day 7', () => {
+    const q = buildCollectionQueue({ payments: [{ id: 'w', deal_id: 'd2', amount: 1, paid: false, due_date: '2026-12-11' }], deals, clients, today, horizonDays: 7 })
+    expect(q.map(i => i.key)).toContain('pay-w')
   })
 })
 

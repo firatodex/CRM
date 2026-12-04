@@ -441,13 +441,16 @@ export default function App() {
     setConfirmDelete(id)
   }
 
+  // Clients are never deleted (that would cascade to deals, payments and call history).
+  // "Delete" marks the client dead; everything stays and can be revived by changing the stage.
   async function handleDeleteConfirmed() {
     if (!confirmDelete) return
     setSaving(true)
-    const { error } = await supabase.from('clients').delete().eq('id', confirmDelete)
+    const { data, error } = await supabase
+      .from('clients').update({ stage: 'dead' }).eq('id', confirmDelete).select().single()
     if (error) setError(error.message)
     else {
-      setClients(prev => prev.filter(c => c.id !== confirmDelete))
+      setClients(prev => prev.map(c => c.id === data.id ? data : c))
       setSelected(null)
     }
     setSaving(false)
@@ -897,9 +900,9 @@ export default function App() {
       {/* Proper delete confirmation modal — replaces native confirm() */}
       {confirmDelete && (
         <ConfirmModal
-          title="Delete this client?"
-          message="This will permanently remove the client and all their contact history. This cannot be undone."
-          confirmLabel="Delete"
+          title="Mark this client as dead?"
+          message="They leave your active lists. Nothing is erased — deals, payments and call history stay, and you can bring them back by changing the stage."
+          confirmLabel="Mark dead"
           onConfirm={handleDeleteConfirmed}
           onCancel={() => setConfirmDelete(null)}
         />

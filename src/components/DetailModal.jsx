@@ -1020,9 +1020,11 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
         {/* Footer — single Save button handles everything */}
         <div className="modal-actions">
-          <button className="btn btn-danger btn-sm" onClick={() => onDelete(client.id)} disabled={saving}>
-            Delete
-          </button>
+          {client.stage !== 'dead' && (
+            <button className="btn btn-danger btn-sm" onClick={() => onDelete(client.id)} disabled={saving}>
+              Mark dead
+            </button>
+          )}
           <div className="spacer" />
           <span style={{ fontSize: 12, color: 'var(--success)', opacity: savedFlash ? 1 : 0, transition: 'opacity 0.3s' }}>
             ✓ Saved

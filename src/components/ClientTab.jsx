@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { supabase } from '../supabase'
-import { formatCurrency, todayStr } from '../utils'
+import { formatCurrency, todayStr, addDays } from '../utils'
 import PaymentRecordModal from './PaymentRecordModal'
 import RecordPaymentConfirm from './RecordPaymentConfirm'
 import PaymentToast from './PaymentToast'
@@ -21,12 +21,6 @@ const DEFAULT_ONBOARDING_STEPS = [
   'Go-live',
   'Client handoff',
 ]
-
-function addDays(date, n) {
-  const d = new Date(date)
-  d.setDate(d.getDate() + n)
-  return d.toISOString().slice(0, 10)
-}
 
 function formatDisplayDate(iso) {
   if (!iso) return '—'
@@ -265,9 +259,13 @@ export default function ClientTab({ client }) {
     await supabase.from('payments').update(updated).eq('id', id)
   }
 
-  async function deletePayment(id) {
-    await supabase.from('payments').delete().eq('id', id)
-    setAllPayments(prev => prev.filter(p => p.id !== id))
+  // Payments are never deleted: removing an adjustment voids it (amount 0, paid, label "Void — …").
+  async function voidPayment(p) {
+    if (!window.confirm(`Void "${p.label || 'adjustment'}"? It stays in history with amount ₹0.`)) return
+    const updated = { amount: 0, paid: true, label: `Void — ${p.label || 'adjustment'}` }
+    const { error } = await supabase.from('payments').update(updated).eq('id', p.id)
+    if (error) { window.alert(`Could not void: ${error.message}`); return }
+    setAllPayments(prev => prev.map(x => x.id === p.id ? { ...x, ...updated } : x))
   }
 
   async function toggleStep(step) {
@@ -629,9 +627,9 @@ export default function ClientTab({ client }) {
                           />
                           <button
                             type="button"
-                            onClick={() => deletePayment(p.id)}
+                            onClick={() => voidPayment(p)}
                             style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }}
-                            title="Remove"
+                            title="Void (keeps it in history at ₹0)"
                           >
                             ×
                           </button>

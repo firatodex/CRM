@@ -1,12 +1,8 @@
-import { cadenceLabel } from './paymentMath'
-import { todayStr } from '../utils'
+import { cadenceLabel, dealPricingModel } from './paymentMath'
+import { todayStr, addDays } from '../utils'
 
-/** Add calendar days to YYYY-MM-DD. */
-export function addDaysIso(iso, n) {
-  const d = new Date(iso + 'T00:00:00')
-  d.setDate(d.getDate() + n)
-  return d.toISOString().slice(0, 10)
-}
+/** Add calendar days to YYYY-MM-DD (kept for existing callers). */
+export const addDaysIso = addDays
 
 export function daysUntil(iso, today) {
   if (!iso) return null
@@ -26,11 +22,6 @@ export function dueStatus(dueDate, today = todayStr()) {
   if (days === 0) return { key: 'today', label: 'Due today', days }
   if (days <= 7) return { key: 'soon', label: 'Due soon', days }
   return { key: 'upcoming', label: 'Upcoming', days }
-}
-
-function dealPricingModel(deal) {
-  return deal.pricing_model
-    || (deal.subscription_type === 'one_time' ? 'one_time' : deal.subscription_type ? 'recurring' : null)
 }
 
 /**

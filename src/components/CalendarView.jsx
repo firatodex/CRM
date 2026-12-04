@@ -5,10 +5,6 @@ import { AddTaskForm } from './TasksView'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
-function isoDate(d) {
-  return d.toISOString().slice(0, 10)
-}
-
 function addDays(dateStr, n) {
   const [y, m, d] = dateStr.split('-').map(Number)
   const ms = Date.UTC(y, m - 1, d + n, 12, 0, 0)

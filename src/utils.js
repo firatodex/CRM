@@ -2,11 +2,21 @@
 // Previously used toISOString() which returns UTC — in IST (UTC+5:30)
 // this caused "today" to flip to tomorrow after 6:30 PM, hiding overdue items.
 export function todayStr() {
-  const d = new Date()
+  return localDateStr(new Date())
+}
+
+/** A Date → YYYY-MM-DD in LOCAL (IST) time. Never use toISOString() for this: it gives the UTC date. */
+export function localDateStr(d) {
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${y}-${m}-${day}`
+}
+
+/** YYYY-MM-DD + n calendar days (n may be negative). */
+export function addDays(iso, n) {
+  const [y, m, d] = String(iso).split('-').map(Number)
+  return localDateStr(new Date(y, m - 1, d + Number(n)))
 }
 
 export function formatDue(due) {

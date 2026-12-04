@@ -2,38 +2,46 @@ import { describe, it, expect } from 'vitest'
 import { revenueForMonth as dashboardRevenue } from '../src/utils/revenue'
 import { revenueForMonth as telegramRevenue, MONTHLY_TARGET, targetLabel } from '../supabase/functions/_shared/revenue.ts'
 
-// The dashboard and the Telegram report count revenue differently on purpose.
-// These tests pin both rules so a change to either one is deliberate.
+// One revenue rule everywhere: deals created in the month + money RECEIVED in the month on older deals.
+// The dashboard (src/utils/revenue.js) and the Telegram report (_shared/revenue.ts) must agree.
 
+// Timestamps as the database returns them (it runs in Asia/Kolkata).
 const deals = [
   { id: 'new1', created_at: '2026-12-02T10:00:00+05:30', deal_value: 50000 },
+  { id: 'edge', created_at: '2026-12-01T00:00:00+05:30', deal_value: 10000 }, // first minute of December IST
+  { id: 'nov', created_at: '2026-11-30T23:59:00+05:30', deal_value: 7000 },   // last minute of November IST
   { id: 'old1', created_at: '2026-10-15T10:00:00+05:30', deal_value: 30000 },
 ]
 const payments = [
-  { deal_id: 'old1', kind: 'recurring_period', amount: 5900, due_date: '2026-12-15', paid: false },
-  { deal_id: 'old1', kind: 'first_month', amount: 1000, due_date: '2026-12-01', paid: true },
-  { deal_id: 'old1', kind: 'recurring_period', amount: 0, due_date: '2026-12-20', paid: true, label: 'Void — duplicate' },
-  { deal_id: 'old1', kind: 'adjustment', amount: 777, due_date: '2026-12-10', paid: true },
-  { deal_id: 'old1', kind: 'recurring_period', amount: 5900, due_date: '2027-01-15', paid: false },
-  { deal_id: 'new1', kind: 'first_month', amount: 2000, due_date: '2026-12-02', paid: true },
-  { deal_id: 'gone', kind: 'recurring_period', amount: 999, due_date: '2026-12-05', paid: false },
+  { deal_id: 'old1', amount: 5900, paid: true, paid_at: '2026-12-15', due_date: '2026-12-15' },  // counts
+  { deal_id: 'old1', amount: 5900, paid: false, paid_at: null, due_date: '2026-12-20' },         // unpaid: no
+  { deal_id: 'old1', amount: 0, paid: true, paid_at: '2026-12-20', label: 'Void — duplicate' }, // void: no
+  { deal_id: 'old1', amount: 4000, paid: true, paid_at: '2026-11-28' },                          // November: no
+  { deal_id: 'nov', amount: 1500, paid: true, paid_at: '2026-12-03' },                           // older deal: counts
+  { deal_id: 'new1', amount: 2000, paid: true, paid_at: '2026-12-02' },                          // already in deal value: no
 ]
+const EXPECTED_DEC = 50000 + 10000 + 5900 + 1500
 
-describe('dashboard revenue (deals created + recurring bills DUE in the month)', () => {
-  it('counts new deal value plus recurring bills due on older deals, paid or not', () => {
+describe('dashboard revenue', () => {
+  it('counts new deal value plus money received on older deals', () => {
     const r = dashboardRevenue(deals, payments, '2026-12')
-    expect(r.newValue).toBe(50000)
-    expect(r.recurring).toBe(6900) // 5900 unpaid + 1000 paid; void, adjustment, new-deal and unknown-deal rows ignored
-    expect(r.total).toBe(56900)
-    expect(r.newDeals.map(d => d.id)).toEqual(['new1'])
+    expect(r.newValue).toBe(60000)
+    expect(r.receivedOnOlder).toBe(7400)
+    expect(r.total).toBe(EXPECTED_DEC)
+    expect(r.newDeals.map(d => d.id)).toEqual(['new1', 'edge'])
+  })
+  it('November', () => {
+    expect(dashboardRevenue(deals, payments, '2026-11').total).toBe(7000 + 4000)
   })
   it('empty month → 0', () => {
     expect(dashboardRevenue(deals, payments, '2026-08').total).toBe(0)
   })
 })
 
-// Minimal fake of the supabase-js query builder: records filters, resolves to { data }.
+// Minimal fake of the supabase-js query builder. Postgres compares timestamptz as instants,
+// so the fake compares created_at as Dates; paid_at is a plain date column.
 function fakeSupabase(tables) {
+  const val = (c, v) => (c === 'created_at' ? new Date(v).getTime() : v)
   return {
     from(table) {
       const filters = []
@@ -41,8 +49,8 @@ function fakeSupabase(tables) {
         select: () => b,
         eq: (c, v) => (filters.push(r => r[c] === v), b),
         gt: (c, v) => (filters.push(r => r[c] > v), b),
-        gte: (c, v) => (filters.push(r => r[c] >= v), b),
-        lt: (c, v) => (filters.push(r => r[c] < v), b),
+        gte: (c, v) => (filters.push(r => r[c] != null && val(c, r[c]) >= val(c, v)), b),
+        lt: (c, v) => (filters.push(r => r[c] != null && val(c, r[c]) < val(c, v)), b),
         then: (res, rej) => Promise.resolve({ data: tables[table].filter(r => filters.every(f => f(r))) }).then(res, rej),
       }
       return b
@@ -50,24 +58,14 @@ function fakeSupabase(tables) {
   }
 }
 
-describe('Telegram revenue (deals created + money RECEIVED in the month)', () => {
-  const db = fakeSupabase({
-    deals: [
-      // created_at compared as UTC ISO strings, like Postgres timestamptz
-      { id: 'new1', created_at: '2026-12-02T04:30:00.000Z', deal_value: 50000 },
-      { id: 'edge', created_at: '2026-11-30T18:30:00.000Z', deal_value: 10000 }, // 00:00 IST 1 Dec → December
-      { id: 'old1', created_at: '2026-10-15T04:30:00.000Z', deal_value: 30000 },
-    ],
-    payments: [
-      { deal_id: 'old1', amount: 5900, paid: true, paid_at: '2026-12-15' },
-      { deal_id: 'old1', amount: 5900, paid: false, paid_at: null },
-      { deal_id: 'old1', amount: 0, paid: true, paid_at: '2026-12-20' },
-      { deal_id: 'old1', amount: 4000, paid: true, paid_at: '2026-11-28' },
-      { deal_id: 'new1', amount: 2000, paid: true, paid_at: '2026-12-02' },
-    ],
+describe('Telegram revenue agrees with the dashboard', () => {
+  const db = fakeSupabase({ deals, payments })
+  it('December', async () => {
+    expect(await telegramRevenue(db, '2026-12')).toBe(EXPECTED_DEC)
+    expect(await telegramRevenue(db, '2026-12')).toBe(dashboardRevenue(deals, payments, '2026-12').total)
   })
-  it('counts new deals (IST month) plus payments received on older deals', async () => {
-    expect(await telegramRevenue(db, '2026-12')).toBe(50000 + 10000 + 5900)
+  it('November', async () => {
+    expect(await telegramRevenue(db, '2026-11')).toBe(dashboardRevenue(deals, payments, '2026-11').total)
   })
   it('target is ₹2L', () => {
     expect(MONTHLY_TARGET).toBe(200000)

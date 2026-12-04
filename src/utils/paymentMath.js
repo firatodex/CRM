@@ -1,4 +1,5 @@
 /** Linked pricing + discount helpers for Payment Record (Phase 1). */
+import { todayStr as localToday } from '../utils'
 
 export const CADENCE_OPTIONS = [
   { key: '1m', label: 'Monthly', months: 1 },
@@ -147,12 +148,10 @@ export function periodEnd(startDate, cadence, customMonths) {
   return `${yy}-${mm}-${dd}`
 }
 
-function localToday() {
-  const d = new Date()
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
+/** 'recurring' | 'one_time' | null — also understands the legacy subscription_type column. */
+export function dealPricingModel(deal) {
+  return deal?.pricing_model
+    || (deal?.subscription_type === 'one_time' ? 'one_time' : deal?.subscription_type ? 'recurring' : null)
 }
 
 /** Map to legacy subscription_type / payment_type columns. */

@@ -94,6 +94,10 @@ describe('next reminder', () => {
   it('after a first-month charge, the regular cycle starts one period later', () => {
     expect(computeNextReminderAfterFirstMonth('2026-12-04', '1m', null, today)).toBe('2027-01-04')
   })
+  it('works without an explicit today (uses the real date)', () => {
+    expect(computeNextReminder('2999-01-01', '1m')).toBe('2999-01-01')
+    expect(recomputeNextReminderFromSchedule('2999-01-01', '1m')).toBe('2999-01-01')
+  })
   it('no start date → no reminder', () => {
     expect(computeNextReminder(null, '1m')).toBe(null)
     expect(recomputeNextReminderFromSchedule('', '1m')).toBe(null)

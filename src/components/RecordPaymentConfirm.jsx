@@ -1,16 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { formatCurrency, todayStr } from '../utils'
-
-function formatDisplayDate(iso) {
-  if (!iso) return '—'
-  try {
-    return new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'short', year: 'numeric',
-    })
-  } catch {
-    return iso
-  }
-}
+import { formatCurrency, todayStr, formatDisplayDate } from '../utils'
 
 /**
  * Simple confirm sheet: Mark as paid?

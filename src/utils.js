@@ -19,6 +19,23 @@ export function addDays(iso, n) {
   return localDateStr(new Date(y, m - 1, d + Number(n)))
 }
 
+/** '2026-12-04' → '4 Dec 2026' (also accepts full timestamps). */
+export function formatDisplayDate(iso) {
+  if (!iso) return '—'
+  try {
+    return new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric',
+    })
+  } catch {
+    return iso
+  }
+}
+
+/** Today + n days, as YYYY-MM-DD. */
+export function daysFromToday(n) {
+  return addDays(todayStr(), n)
+}
+
 export function formatDue(due) {
   if (!due) return null
   const d = new Date(due + 'T00:00:00')

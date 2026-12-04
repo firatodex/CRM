@@ -40,3 +40,8 @@ export const TASK_TYPES = [
   { key: 'call',      label: 'Follow-up call', emoji: '📞' },
   { key: 'custom',    label: 'Custom',         emoji: '✅' },
 ]
+
+/** Task type entry for a key (falls back to the last type, "Other"). */
+export function taskTypeInfo(type) {
+  return TASK_TYPES.find(t => t.key === type) || TASK_TYPES[TASK_TYPES.length - 1]
+}

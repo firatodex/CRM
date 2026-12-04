@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { supabase } from '../supabase'
-import { formatCurrency, todayStr } from '../utils'
+import { formatCurrency, todayStr, formatDisplayDate } from '../utils'
 import { CADENCE_OPTIONS, cadenceLabel } from '../utils/paymentMath'
 import {
   buildCollectionQueue,
@@ -24,17 +24,6 @@ const AGING_CHIPS = [
   { key: 'today', label: 'Today' },
   { key: 'week', label: 'Next 7 days' },
 ]
-
-function formatDisplayDate(iso) {
-  if (!iso) return '—'
-  try {
-    return new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'short', year: 'numeric',
-    })
-  } catch {
-    return iso
-  }
-}
 
 export default function PaymentsPage({
   clients = [],

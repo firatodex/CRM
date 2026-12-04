@@ -1,16 +1,9 @@
 import { useMemo, useState } from 'react'
-import { TASK_TYPES } from '../stages'
-import { todayStr } from '../utils'
+import { taskTypeInfo } from '../stages'
+import { todayStr, addDays } from '../utils'
 import { AddTaskForm } from './TasksView'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
-
-function addDays(dateStr, n) {
-  const [y, m, d] = dateStr.split('-').map(Number)
-  const ms = Date.UTC(y, m - 1, d + n, 12, 0, 0)
-  const dt = new Date(ms)
-  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
-}
 
 function timeToMinutes(t) {
   if (!t) return null
@@ -24,10 +17,6 @@ function fmtTime(t) {
   const ampm = h >= 12 ? 'pm' : 'am'
   const hh = h % 12 || 12
   return `${hh}${m ? ':' + String(m).padStart(2, '0') : ''}${ampm}`
-}
-
-function taskTypeInfo(type) {
-  return TASK_TYPES.find(t => t.key === type) || TASK_TYPES[TASK_TYPES.length - 1]
 }
 
 // ── MiniCalendar ─────────────────────────────────────────────────────────────

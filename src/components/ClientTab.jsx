@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { supabase } from '../supabase'
-import { formatCurrency, todayStr, addDays } from '../utils'
+import { formatCurrency, todayStr, addDays, formatDisplayDate } from '../utils'
 import PaymentRecordModal from './PaymentRecordModal'
 import RecordPaymentConfirm from './RecordPaymentConfirm'
 import PaymentToast from './PaymentToast'
@@ -21,17 +21,6 @@ const DEFAULT_ONBOARDING_STEPS = [
   'Go-live',
   'Client handoff',
 ]
-
-function formatDisplayDate(iso) {
-  if (!iso) return '—'
-  try {
-    return new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'short', year: 'numeric',
-    })
-  } catch {
-    return iso
-  }
-}
 
 export default function ClientTab({ client }) {
   const [deals, setDeals] = useState([])

@@ -1,16 +1,5 @@
-import { formatCurrency } from '../utils'
+import { formatCurrency, formatDisplayDate } from '../utils'
 import { dueStatus } from '../utils/collectionQueue'
-
-function formatDisplayDate(iso) {
-  if (!iso) return '—'
-  try {
-    return new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'short', year: 'numeric',
-    })
-  } catch {
-    return iso
-  }
-}
 
 /**
  * Shared collection queue list — same rows on Payments and Today.

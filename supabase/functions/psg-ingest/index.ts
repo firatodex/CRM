@@ -1,16 +1,15 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-// The real ingest token lives only in the deployed copy of this function (it is not in git).
-// Before redeploying from the repo, put the real value back here — or better, move it to an
-// edge-function secret / Vault like the Telegram token. Deploying this placeholder makes every request 403.
-const TOKEN = '__INGEST_TOKEN_NOT_IN_REPO__';
+// The ingest token lives in Supabase Vault ('psg_ingest_token'), read via get_psg_ingest_token()
+// (service_role only). Nothing secret is in git.
 const cors = { 'Access-Control-Allow-Origin': 'https://pmsuryaghar.gov.in', 'Access-Control-Allow-Headers': 'content-type, x-ingest-token', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  if (req.headers.get('x-ingest-token') !== TOKEN) return new Response('forbidden', { status: 403, headers: cors });
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const { data: token } = await sb.rpc('get_psg_ingest_token');
+  if (!token || req.headers.get('x-ingest-token') !== token) return new Response('forbidden', { status: 403, headers: cors });
   const body = await req.json();
   const { snapshot_date, district, rows, target } = body;
   if (!snapshot_date || !Array.isArray(rows)) return new Response('bad', { status: 400, headers: cors });
-  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   let table: string, conflict: string, recs: any[];
   if (target === 'totals') {
     table = 'psg_epc_totals'; conflict = 'snapshot_date,vendor_id';

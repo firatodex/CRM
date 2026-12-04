@@ -11,20 +11,19 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2"
 
-// The real secret lives only in the deployed copy of this function and in trigger_daily_backup()
-// (it is not in git). Before redeploying from the repo, put the real value back here — or better,
-// move it to Vault. Deploying this placeholder makes the nightly backup fail with 401.
-const BACKUP_SECRET = "__BACKUP_SECRET_NOT_IN_REPO__"
+// The shared secret lives in Supabase Vault ('backup_secret'), read via get_backup_secret()
+// (service_role only). trigger_daily_backup() reads the same Vault entry, so nothing secret is in git.
 
 Deno.serve(async (req) => {
-  const authHeader = req.headers.get("x-backup-secret")
-  if (authHeader !== BACKUP_SECRET) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 })
-  }
-
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
   const supabase = createClient(supabaseUrl, serviceRoleKey)
+
+  const { data: secret, error: secretErr } = await supabase.rpc("get_backup_secret")
+  const authHeader = req.headers.get("x-backup-secret")
+  if (secretErr || !secret || authHeader !== secret) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 })
+  }
 
   // Discover every table in the public schema dynamically, so new tables
   // added later are automatically backed up without editing this function.

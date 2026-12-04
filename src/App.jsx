@@ -381,8 +381,11 @@ export default function App() {
     }
   }
 
-  async function handlePaymentRecordSaved(deal) {
+  async function handlePaymentRecordSaved(deal, updatedClient) {
     setPaymentPrompt(null)
+    if (updatedClient?.id) {
+      setClients(prev => prev.map(c => c.id === updatedClient.id ? { ...c, ...updatedClient } : c))
+    }
     if (deal) {
       setDeals(prev => {
         const idx = prev.findIndex(d => d.id === deal.id)

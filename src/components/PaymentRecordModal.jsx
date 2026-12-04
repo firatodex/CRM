@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase'
-import { buildDealRow, firstMonthRow, firstPaymentRow, defaultOnboardingSteps } from '../utils/paymentPlan'
+import { buildDealRow, firstMonthRow, firstPaymentRow, defaultOnboardingSteps, wonClientPatch } from '../utils/paymentPlan'
 import { paymentRecordSchema } from '../schemas/paymentRecordSchema'
 import { CADENCE_OPTIONS, applyDiscount, cadenceLabel, computeNextReminder, computeNextReminderAfterFirstMonth, monthsForCadence, roundMoney, syncMonthlyAndTotal } from '../utils/paymentMath'
 import { formatCurrency, todayStr } from '../utils'
@@ -380,7 +380,19 @@ export default function PaymentRecordModal({
         await supabase.from('onboarding_steps').insert(defaultOnboardingSteps(client.id, start))
       }
 
-      onSaved?.(deal)
+      // Won-deal rule: potential_revenue = finalized amount, tag app-user
+      const { data: clientDeals, error: dealsErr } = await supabase
+        .from('deals')
+        .select('net_price')
+        .eq('client_id', client.id)
+      if (dealsErr) throw dealsErr
+      const clientPatch = wonClientPatch(client, clientDeals)
+      if (clientPatch) {
+        const { error: clientErr } = await supabase.from('clients').update(clientPatch).eq('id', client.id)
+        if (clientErr) throw clientErr
+      }
+
+      onSaved?.(deal, clientPatch ? { ...client, ...clientPatch } : client)
     } catch (err) {
       const msg = err?.message || 'Failed to save payment record'
       setError(msg)

@@ -39,7 +39,6 @@ export function buildDealRow({ data, client, existingDeal = null, today }) {
 
   const dealRow = {
     client_id: client.id,
-    stage: 'active',
     product_sold: data.product_sold,
     pricing_model: data.pricing_model,
     list_price: data.list_price,
@@ -102,4 +101,19 @@ export function defaultOnboardingSteps(clientId, start) {
     step_label,
     due_date: addDays(start, i * 7),
   }))
+}
+
+/**
+ * Won-deal rule: what the client row gets once a plan is saved.
+ * potential_revenue = the finalized amount (sum of net_price over all the client's deals,
+ * so a second project adds to the first); the client is tagged `app-user`.
+ * Returns null when nothing would change.
+ */
+export function wonClientPatch(client, deals) {
+  const total = roundMoney((deals || []).reduce((s, d) => s + (Number(d.net_price) || 0), 0))
+  const tags = Array.isArray(client.tags) ? client.tags : []
+  const patch = {}
+  if (Number(client.potential_revenue) !== total) patch.potential_revenue = total
+  if (!tags.includes('app-user')) patch.tags = [...tags, 'app-user']
+  return Object.keys(patch).length ? patch : null
 }

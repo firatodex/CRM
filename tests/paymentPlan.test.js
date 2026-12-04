@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildDealRow, firstMonthRow, firstPaymentRow, defaultOnboardingSteps } from '../src/utils/paymentPlan'
+import { buildDealRow, firstMonthRow, firstPaymentRow, defaultOnboardingSteps, wonClientPatch } from '../src/utils/paymentPlan'
 
 const today = '2026-12-04'
 const client = { id: 'c1' }
@@ -19,8 +19,9 @@ describe('buildDealRow', () => {
     const { dealRow, start, firstMonth } = buildDealRow({ data: recurring, client, today })
     expect(start).toBe('2026-12-10')
     expect(firstMonth).toBe(0)
+    expect(dealRow).not.toHaveProperty('stage') // deals has no stage column
     expect(dealRow).toMatchObject({
-      client_id: 'c1', stage: 'active', deal_value: 6000, next_reminder_at: '2026-12-10',
+      client_id: 'c1', deal_value: 6000, next_reminder_at: '2026-12-10',
       payment_type: 'monthly', subscription_type: 'monthly', currency: 'INR', delivery_status: false,
     })
   })
@@ -68,5 +69,21 @@ describe('payment rows', () => {
     const steps = defaultOnboardingSteps('c1', '2026-12-28')
     expect(steps.map(s => s.due_date)).toEqual(['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'])
     expect(steps[0]).toMatchObject({ client_id: 'c1', step_order: 0, step_label: 'Onboarding call' })
+  })
+})
+
+describe('wonClientPatch', () => {
+  it('sets potential_revenue to the finalized amount and adds the app-user tag', () => {
+    expect(wonClientPatch({ potential_revenue: 50000, tags: ['PB pending installs'] }, [{ net_price: '41299' }]))
+      .toEqual({ potential_revenue: 41299, tags: ['PB pending installs', 'app-user'] })
+  })
+  it('sums every deal of the client (second project adds to the first)', () => {
+    expect(wonClientPatch({ potential_revenue: 15000, tags: ['app-user'] }, [{ net_price: 15000 }, { net_price: '5310' }]))
+      .toEqual({ potential_revenue: 20310 })
+  })
+  it('handles missing tags and returns null when nothing changes', () => {
+    expect(wonClientPatch({ potential_revenue: null, tags: null }, [{ net_price: 1000 }]))
+      .toEqual({ potential_revenue: 1000, tags: ['app-user'] })
+    expect(wonClientPatch({ potential_revenue: '4130', tags: ['app-user'] }, [{ net_price: '4130' }])).toBeNull()
   })
 })

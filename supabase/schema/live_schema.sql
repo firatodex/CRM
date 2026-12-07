@@ -841,6 +841,37 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.client_installs(p_client uuid)
+ RETURNS TABLE(vendor_id integer, vendor_name text, snapshot_date date, gujarat_installs integer, india_installs integer, prev_snapshot_date date, prev_gujarat_installs integer, prev_india_installs integer)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  with phones as (
+    select right(regexp_replace(coalesce(phone,''),'\D','','g'),10) m from clients where id = p_client
+    union
+    select right(regexp_replace(coalesce(phone,''),'\D','','g'),10) from lead_contacts where client_id = p_client
+  ),
+  latest as (select max(e.snapshot_date) d from psg_epc_totals e),
+  prev as (
+    select coalesce(
+      (select max(e.snapshot_date) from psg_epc_totals e, latest where e.snapshot_date <= latest.d - 25),
+      (select max(e.snapshot_date) from psg_epc_totals e, latest where e.snapshot_date < latest.d)) d
+  ),
+  hit as (
+    select e.* from psg_epc_totals e, latest
+    where e.snapshot_date = latest.d
+      and right(regexp_replace(coalesce(e.mobile,''),'\D','','g'),10) in (select m from phones where length(m) = 10)
+    order by e.gujarat_installs desc
+    limit 1
+  )
+  select h.vendor_id, h.vendor_name, h.snapshot_date, h.gujarat_installs, h.india_installs,
+         p.snapshot_date, p.gujarat_installs, p.india_installs
+  from hit h
+  left join psg_epc_totals p on p.vendor_id = h.vendor_id and p.snapshot_date = (select d from prev)
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.compute_client_geo(p_ids uuid[] DEFAULT NULL::uuid[])
  RETURNS integer
  LANGUAGE plpgsql

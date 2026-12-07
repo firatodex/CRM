@@ -7,6 +7,7 @@ import DiscoveryTab from './DiscoveryTab'
 import { LeadContactsSection, DialedPicker } from './lead/PhoneNumbers'
 import { DistrictField } from './lead/DistrictField'
 import { NearbyClients } from './lead/NearbyClients'
+import { PortalInstalls } from './lead/PortalInstalls'
 
 const DEBRIEF_FIELDS = [
   { n: 1, key: 'wanted', hint: 'What I wanted from this call' },
@@ -333,6 +334,8 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
             </div>
 
             <DistrictField client={client} value={form.district || ''} onChange={v => set('district', v)} />
+
+            <PortalInstalls client={client} />
 
             <div className="section-label">Strategy</div>
             {form.stage === 'proposal' && (

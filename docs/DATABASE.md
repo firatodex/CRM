@@ -71,6 +71,10 @@ blank out the secrets listed above before committing.
   screens that used them were removed on 2026-12-04; the tables and their rows are kept.
 - Legacy `discovery_*` / `pain_point` columns on `clients` must not be touched; PSDM checks
   live in `qual_checks` (append-only) + `qual_checks_latest`.
+- The lead screen's **PM Surya Ghar** block calls `client_installs(client_id)`: it matches the
+  lead's phone numbers (incl. extra contacts) to the latest `psg_epc_totals` snapshot and returns
+  total installs plus the previous snapshot (≥25 days older) for "last month". It needs a new
+  totals snapshot each month to stay current. The portal scrape has no registration date.
 - PM Surya Ghar lookups are materialized views refreshed nightly by
   `refresh-psg-lookups-nightly` (21:00 UTC). After loading a new snapshot, run
   `select refresh_psg_lookups(); select compute_client_geo();`.

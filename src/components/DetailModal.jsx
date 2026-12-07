@@ -312,6 +312,8 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
               onDial={setDialedPhone}
             />
 
+            <PortalInstalls client={client} />
+
             <div className="section-label">Business</div>
             <div className="field-row">
               <div className="field">
@@ -337,9 +339,6 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
             <DistrictField client={client} value={form.district || ''} onChange={v => set('district', v)} />
 
-            <PortalInstalls client={client} />
-
-            <div className="section-label">Strategy</div>
             {form.stage === 'proposal' && (
               <div className="field">
                 <label>Proposal value (₹)</label>
@@ -351,18 +350,6 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
                 />
               </div>
             )}
-            <div className="field">
-              <label>Pain point</label>
-              <input value={form.pain_point || ''} onChange={e => set('pain_point', e.target.value)} placeholder="What problem are they trying to solve?" />
-            </div>
-            <div className="field">
-              <label>Current solution</label>
-              <input value={form.current_solution || ''} onChange={e => set('current_solution', e.target.value)} placeholder="What CRM / tool are they using now?" />
-            </div>
-            <div className="field">
-              <label>Main objection</label>
-              <input value={form.objection || ''} onChange={e => set('objection', e.target.value)} placeholder="Price too high, needs approval, etc." />
-            </div>
 
             <div className="section-label">Notes</div>
             <div className="field">

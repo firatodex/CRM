@@ -17,6 +17,29 @@
 
 -- ── Tables ──────────────────────────────────────────
 
+create table public.agreements (
+  id uuid default gen_random_uuid() not null,
+  client_id uuid not null,
+  deal_id uuid,
+  version integer default 1 not null,
+  status text default 'draft'::text not null,
+  content jsonb not null,
+  token text default replace(replace(encode(gen_random_bytes(24), 'base64'::text), '/'::text, '_'::text), '+'::text, '-'::text) not null,
+  expires_at timestamp with time zone,
+  sent_at timestamp with time zone,
+  emailed_to text,
+  viewed_at timestamp with time zone,
+  signed_at timestamp with time zone,
+  signer_name text,
+  signature_png text,
+  signer_ip text,
+  signer_user_agent text,
+  doc_hash text,
+  pdf_path text,
+  created_at timestamp with time zone default now() not null,
+  updated_at timestamp with time zone default now() not null
+);
+
 create table public.all_leads_backup (
   id uuid,
   name text,
@@ -42,6 +65,12 @@ create table public.all_leads_backup (
   tags text[],
   source_table text,
   backed_up_at timestamp with time zone
+);
+
+create table public.app_settings (
+  key text not null,
+  value jsonb not null,
+  updated_at timestamp with time zone default now() not null
 );
 
 create table public.audit_log (
@@ -123,6 +152,27 @@ create table public.client_geo (
   lng double precision not null,
   place text,
   "precision" text not null,
+  updated_at timestamp with time zone default now() not null
+);
+
+create table public.client_journal (
+  id uuid default gen_random_uuid() not null,
+  client_id uuid not null,
+  category text not null,
+  note text not null,
+  rating smallint,
+  recorded_by uuid default auth.uid(),
+  recorded_by_email text default (auth.jwt() ->> 'email'::text),
+  created_at timestamp with time zone default now() not null
+);
+
+create table public.client_profile (
+  client_id uuid not null,
+  ease_rating smallint,
+  decision_maker text,
+  daily_user text,
+  work_again text,
+  referral text,
   updated_at timestamp with time zone default now() not null
 );
 
@@ -620,10 +670,26 @@ create table public.users (
 
 -- ── Constraints (primary keys, foreign keys, checks) ──────────────────────────────────────────
 
+alter table public.agreements add constraint agreements_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id);
+alter table public.agreements add constraint agreements_deal_id_fkey FOREIGN KEY (deal_id) REFERENCES deals(id);
+alter table public.agreements add constraint agreements_pkey PRIMARY KEY (id);
+alter table public.agreements add constraint agreements_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'signed'::text, 'cancelled'::text])));
+alter table public.agreements add constraint agreements_token_key UNIQUE (token);
+alter table public.app_settings add constraint app_settings_pkey PRIMARY KEY (key);
 alter table public.audit_log add constraint audit_log_pkey PRIMARY KEY (id);
 alter table public.audit_log add constraint audit_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id);
 alter table public.client_geo add constraint client_geo_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE;
 alter table public.client_geo add constraint client_geo_pkey PRIMARY KEY (client_id);
+alter table public.client_journal add constraint client_journal_category_check CHECK ((category = ANY (ARRAY['good'::text, 'problem'::text, 'lesson'::text, 'payment'::text, 'people'::text, 'upsell'::text, 'note'::text])));
+alter table public.client_journal add constraint client_journal_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id);
+alter table public.client_journal add constraint client_journal_note_check CHECK ((length(TRIM(BOTH FROM note)) > 0));
+alter table public.client_journal add constraint client_journal_pkey PRIMARY KEY (id);
+alter table public.client_journal add constraint client_journal_rating_check CHECK (((rating >= 1) AND (rating <= 5)));
+alter table public.client_profile add constraint client_profile_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id);
+alter table public.client_profile add constraint client_profile_ease_rating_check CHECK (((ease_rating >= 1) AND (ease_rating <= 5)));
+alter table public.client_profile add constraint client_profile_pkey PRIMARY KEY (client_id);
+alter table public.client_profile add constraint client_profile_referral_check CHECK ((referral = ANY (ARRAY['yes'::text, 'later'::text, 'no'::text])));
+alter table public.client_profile add constraint client_profile_work_again_check CHECK ((work_again = ANY (ARRAY['yes'::text, 'maybe'::text, 'no'::text])));
 alter table public.clients_without_website add constraint clients_stage_check CHECK ((stage = ANY (ARRAY['lead'::text, 'contacted'::text, 'proposal'::text, 'active'::text, 'dead'::text])));
 alter table public.clients_without_website add constraint clients_with_website_pkey PRIMARY KEY (id);
 alter table public.clients add constraint clients_pkey PRIMARY KEY (id);
@@ -718,6 +784,8 @@ alter table public.users add constraint users_pkey PRIMARY KEY (id);
 
 -- ── Indexes ──────────────────────────────────────────
 
+CREATE INDEX agreements_client_idx ON public.agreements USING btree (client_id, created_at DESC);
+CREATE INDEX client_journal_client_idx ON public.client_journal USING btree (client_id, created_at DESC);
 CREATE INDEX clients_with_website_is_new_pm_surya_lead_idx ON public.clients_without_website USING btree (is_new_pm_surya_lead);
 CREATE INDEX clients_with_website_next_action_due_idx ON public.clients_without_website USING btree (next_action_due);
 CREATE INDEX clients_with_website_pm_surya_ghar_vendor_id_idx ON public.clients_without_website USING btree (pm_surya_ghar_vendor_id);
@@ -804,6 +872,42 @@ create view public.qual_checks_latest as
 
 
 -- ── Functions ──────────────────────────────────────────
+
+CREATE OR REPLACE FUNCTION public.agreements_guard()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+begin
+  if old.status = 'signed' then
+    if new.pdf_path is distinct from old.pdf_path
+       and (to_jsonb(new) - 'pdf_path' - 'updated_at') = (to_jsonb(old) - 'pdf_path' - 'updated_at') then
+      new.updated_at := now(); return new;
+    end if;
+    raise exception 'A signed agreement cannot be changed: create a new version instead';
+  end if;
+  if old.status <> 'draft' and new.content is distinct from old.content then
+    raise exception 'Agreement already sent: cancel it and create a new version to change the content';
+  end if;
+  if old.status = 'cancelled' and new.status <> 'cancelled' then
+    raise exception 'A cancelled agreement cannot be reopened';
+  end if;
+  new.updated_at := now();
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.app_secret_status()
+ RETURNS TABLE(name text, is_set boolean, updated_at timestamp with time zone)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select n, s.id is not null, s.updated_at
+  from unnest(array['email_api_key']) n
+  left join vault.secrets s on s.name = n
+$function$
+;
 
 CREATE OR REPLACE FUNCTION public.block_delete()
  RETURNS trigger
@@ -915,6 +1019,16 @@ begin
   select count(*) into n from up;
   return n;
 end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.get_app_secret(p_name text)
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select decrypted_secret from vault.decrypted_secrets where name = p_name and p_name in ('email_api_key') limit 1
+$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.get_backup_secret()
@@ -1084,6 +1198,25 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.set_app_secret(p_name text, p_value text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare sid uuid;
+begin
+  if p_name not in ('email_api_key') then raise exception 'Unknown secret %', p_name; end if;
+  if coalesce(trim(p_value), '') = '' then raise exception 'Empty value'; end if;
+  select id into sid from vault.secrets where name = p_name;
+  if sid is null then
+    perform vault.create_secret(trim(p_value), p_name, 'Set from the CRM Settings tab');
+  else
+    perform vault.update_secret(sid, trim(p_value));
+  end if;
+end $function$
+;
+
 CREATE OR REPLACE FUNCTION public.set_proposal_sent_at()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -1219,9 +1352,13 @@ $function$
 
 -- ── Triggers ──────────────────────────────────────────
 
+CREATE TRIGGER agreements_guard BEFORE UPDATE ON public.agreements FOR EACH ROW EXECUTE FUNCTION agreements_guard();
 CREATE TRIGGER clients_updated_at BEFORE UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 CREATE TRIGGER money_sync_payment AFTER INSERT OR DELETE OR UPDATE ON public.payments FOR EACH ROW EXECUTE FUNCTION money_sync_payment();
 CREATE TRIGGER money_txns_touch BEFORE UPDATE ON public.money_txns FOR EACH ROW EXECUTE FUNCTION money_touch();
+CREATE TRIGGER no_delete_agreements BEFORE DELETE ON public.agreements FOR EACH ROW EXECUTE FUNCTION block_delete();
+CREATE TRIGGER no_delete_client_journal BEFORE DELETE ON public.client_journal FOR EACH ROW EXECUTE FUNCTION block_delete();
+CREATE TRIGGER no_delete_client_profile BEFORE DELETE ON public.client_profile FOR EACH ROW EXECUTE FUNCTION block_delete();
 CREATE TRIGGER no_delete_clients BEFORE DELETE ON public.clients FOR EACH ROW EXECUTE FUNCTION block_delete();
 CREATE TRIGGER no_delete_deals BEFORE DELETE ON public.deals FOR EACH ROW EXECUTE FUNCTION block_delete();
 CREATE TRIGGER no_delete_payments BEFORE DELETE ON public.payments FOR EACH ROW EXECUTE FUNCTION block_delete();
@@ -1232,12 +1369,16 @@ CREATE TRIGGER trg_set_proposal_sent_at BEFORE UPDATE OF stage ON public.clients
 
 -- ── Row level security ──────────────────────────────────────────
 
+alter table public.agreements enable row level security;
 alter table public.all_leads_backup enable row level security;
+alter table public.app_settings enable row level security;
 alter table public.audit_log enable row level security;
 alter table public.backup_clients_parked_20261026 enable row level security;
 alter table public.backup_clients_schedule_20261026 enable row level security;
 alter table public.backup_rk_referral_20261026 enable row level security;
 alter table public.client_geo enable row level security;
+alter table public.client_journal enable row level security;
+alter table public.client_profile enable row level security;
 alter table public.clients enable row level security;
 alter table public.clients_parked enable row level security;
 alter table public.clients_without_website enable row level security;
@@ -1273,6 +1414,9 @@ alter table public.users enable row level security;
 
 -- ── RLS policies ──────────────────────────────────────────
 
+create policy authenticated_full_access_agreements on public.agreements as permissive for ALL to authenticated using (true) with check (true);
+create policy authenticated_full_access_app_settings on public.app_settings as permissive for ALL to authenticated using (true) with check (true);
+create policy authenticated_full_access_client_profile on public.client_profile as permissive for ALL to authenticated using (true) with check (true);
 create policy authenticated_full_access_clients on public.clients as permissive for ALL to authenticated using (true) with check (true);
 create policy authenticated_full_access_contact_log on public.contact_log as permissive for ALL to authenticated using (true) with check (true);
 create policy authenticated_full_access_deals on public.deals as permissive for ALL to authenticated using (true) with check (true);
@@ -1286,6 +1430,8 @@ create policy authenticated_full_access_payments on public.payments as permissiv
 create policy authenticated_full_access_pipeline_snapshots on public.pipeline_snapshots as permissive for ALL to authenticated using (true) with check (true);
 create policy authenticated_full_access_qual_checks on public.qual_checks as permissive for ALL to authenticated using (true) with check (true);
 create policy authenticated_full_access_tasks on public.tasks as permissive for ALL to authenticated using (true) with check (true);
+create policy journal_insert on public.client_journal as permissive for INSERT to authenticated with check (true);
+create policy journal_read on public.client_journal as permissive for SELECT to authenticated using (true);
 
 
 -- ── Scheduled jobs (pg_cron) ──────────────────────────────────────────

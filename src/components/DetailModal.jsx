@@ -7,6 +7,8 @@ import DiscoveryTab from './DiscoveryTab'
 import { LeadContactsSection, DialedPicker } from './lead/PhoneNumbers'
 import { DistrictField } from './lead/DistrictField'
 import { NearbyClients } from './lead/NearbyClients'
+import { AgreementTab } from './agreement/AgreementTab'
+import { JournalTab } from './journal/JournalTab'
 import { PortalInstalls } from './lead/PortalInstalls'
 
 const DEBRIEF_FIELDS = [
@@ -388,7 +390,9 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
             {/* Tab bar */}
             {(() => {
-              const tabs = ['Log', 'History', 'Nearby', 'Discovery', ...(client.stage === 'active' ? ['Client'] : [])]
+              const tabs = ['Log', 'History', 'Nearby', 'Discovery',
+                ...(['proposal', 'active'].includes(client.stage) ? ['Agreement'] : []),
+                ...(client.stage === 'active' ? ['Client', 'Journal'] : [])]
               
               return (
                 <div style={{ display: 'flex', gap: 2, marginBottom: 12, background: 'var(--bg-light)', borderRadius: 8, padding: 3, flexShrink: 0 }}>
@@ -676,6 +680,8 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
             {/* Tab: Discovery — PSDM qualification checks (new experiment, table qual_checks) */}
             {rightTab === 'Discovery' && <DiscoveryTab client={client} />}
+            {rightTab === 'Agreement' && <AgreementTab client={client} />}
+            {rightTab === 'Journal' && <JournalTab client={client} />}
 
             {rightTab === 'Client' && (
               <ClientTab client={client} />

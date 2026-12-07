@@ -12,6 +12,7 @@ pinned in `supabase/config.toml` so a CLI deploy keeps it.
 | `setup-webhook` | manual | — | Points the bot webhook at `telegram-bot` (run after rotating the token) |
 | `daily-backup` | cron 02:00 IST | `x-backup-secret` header (Vault `backup_secret`) | JSON backup of every public table to Storage `crm-backups` (keeps 90 days) |
 | `psg-ingest` | manual (portal scrape) | `x-ingest-token` header (Vault `psg_ingest_token`) | Upserts PM Surya Ghar vendor snapshots / totals |
+| `agreements` | CRM (Agreement tab, Settings) + client's signing page `/agree/<token>` | `send`/`test_email`: CRM login (user JWT checked in code); `view`/`sign`: the agreement's random token | Sends the signing link by email, serves the agreement, records the finger signature (name, time, IP, device, SHA-256 of the content), makes the signed PDF (Storage `agreements`), emails it, Telegram alert |
 | `money-ingest` | phone shortcut / SMS forwarder | `x-key` (SHA-256 in `money_settings`) | Personal/business money tracker entries |
 
 ## Shared code (`_shared/`)

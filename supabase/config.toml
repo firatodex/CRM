@@ -28,3 +28,6 @@ verify_jwt = false
 
 [functions.money-ingest]
 verify_jwt = false
+
+[functions.agreements]
+verify_jwt = false

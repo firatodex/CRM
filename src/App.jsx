@@ -22,6 +22,8 @@ import TopBar from './components/TopBar'
 import { todayStr } from './utils'
 import PaymentRecordModal from './components/PaymentRecordModal'
 import PaymentsPage from './components/PaymentsPage'
+import SettingsPage from './components/settings/SettingsPage'
+import LessonsPage from './components/journal/LessonsPage'
 import { getRequirePaymentPlan } from './utils/crmPolicies'
 import { isDealSettled } from './utils/paymentReminders'
 
@@ -556,6 +558,12 @@ export default function App() {
           </div>
         ) : view === 'territory' ? (
           <TerritoryView clients={clients} onOpenClient={setSelected} />
+        ) : view === 'settings' ? (
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}><SettingsPage /></div>
+        ) : view === 'lessons' ? (
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+            <LessonsPage onOpenClient={id => { const c = clients.find(x => x.id === id); if (c) setSelected(c) }} />
+          </div>
         ) : view === 'payments' ? (
           <PaymentsPage
             clients={clients}

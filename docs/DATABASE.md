@@ -71,6 +71,20 @@ blank out the secrets listed above before committing.
   screens that used them were removed on 2026-12-04; the tables and their rows are kept.
 - Legacy `discovery_*` / `pain_point` columns on `clients` must not be touched; PSDM checks
   live in `qual_checks` (append-only) + `qual_checks_latest`.
+- **Settings tab** (`app_settings`, one JSON value per key): `company`, `email` (provider, from
+  address — no secrets), `agreement_defaults`, `agreement_terms` ({version, text}; a changed text
+  is saved as the next version) and `product_templates`. The email **API key** goes to Vault
+  (`email_api_key`) through `set_app_secret()`; the app can only see whether it is set
+  (`app_secret_status()`), the `agreements` edge function reads it with `get_app_secret()`
+  (service role only).
+- **Agreements** (`agreements`): scope + commercials + terms frozen in `content` (jsonb). A trigger
+  (`agreements_guard`) allows edits only while `draft`; once `sent` the content is locked, and a
+  `signed` row never changes again except for `pdf_path`. Changing scope = withdraw (`cancelled`)
+  and create the next `version`. Signed PDFs are in the private Storage bucket `agreements`
+  (readable by logged-in users through signed URLs). The public page `/agree/<token>` needs no login.
+- **Company journal**: `client_journal` is append-only (insert + read policies only, deletes
+  blocked); `client_profile` is one editable row per client. The Lessons page lists every entry.
+- Deletes are also blocked on `agreements`, `client_journal` and `client_profile`.
 - The lead screen's **PM Surya Ghar** block calls `client_installs(client_id)`: it matches the
   lead's phone numbers (incl. extra contacts) to the latest `psg_epc_totals` snapshot and returns
   total installs plus the previous snapshot (≥25 days older) for "last month". It needs a new

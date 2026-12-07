@@ -33,6 +33,9 @@ src/
   main.jsx, App.jsx        entry point; App holds navigation and most shared state
   components/              one file per screen / modal (DetailModal = lead screen)
   utils/                   pure logic: paymentMath, collectionQueue, revenue, ...
+  components/agreement/    client agreement: builder tab, public signing page (/agree/<token>)
+  components/settings/     Settings tab (company, email + API key, terms, scope templates)
+  components/journal/      company journal tab + Lessons page
   utils.js                 formatting helpers (dates, ₹, phone) — reuse these
   supabase.js              Supabase client
   qualChecks.js            PSDM Discovery checks (append-only table)

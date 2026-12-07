@@ -37,6 +37,12 @@ export default function TopBar({
         <button className={`nav-btn ${view === 'territory' ? 'active' : ''}`} onClick={() => onNavigate('territory')}>
           Territory
         </button>
+        <button className={`nav-btn ${view === 'lessons' ? 'active' : ''}`} onClick={() => onNavigate('lessons')}>
+          Lessons
+        </button>
+        <button className={`nav-btn ${view === 'settings' ? 'active' : ''}`} onClick={() => onNavigate('settings')} title="Settings">
+          ⚙ Settings
+        </button>
         {SHOW_DESK_NAV && (
           <button className={`nav-btn ${view === 'tasks' ? 'active' : ''}`} onClick={() => onNavigate('tasks')}>
             Desk

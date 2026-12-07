@@ -1,0 +1,28 @@
+.agr-page { min-height: 100vh; background: #f3f4f6; padding: 16px 12px 48px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111827; }
+.agr-card { max-width: 760px; margin: 0 auto 14px; background: #fff; border-radius: 14px; padding: 20px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.agr-center { text-align: center; padding: 40px 18px; color: #4b5563; }
+.agr-banner { max-width: 760px; margin: 0 auto 12px; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.agr-ok { background: #dcfce7; color: #166534; }
+.agr-warn { background: #fef3c7; color: #92400e; }
+.agr-doc { font-size: 14px; line-height: 1.55; }
+.agr-company { font-size: 20px; font-weight: 800; }
+.agr-title { font-size: 18px; margin: 16px 0 2px; }
+.agr-muted { color: #6b7280; font-size: 12.5px; }
+.agr-h { font-size: 15px; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #e5e7eb; }
+.agr-list { margin: 0; padding-left: 20px; }
+.agr-list li { margin: 3px 0; }
+.agr-block div { margin: 1px 0; }
+.agr-table { width: 100%; border-collapse: collapse; }
+.agr-table td { padding: 6px 4px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+.agr-table td:first-child { color: #4b5563; width: 42%; }
+.agr-terms { white-space: pre-wrap; font-size: 12.5px; color: #374151; background: #f9fafb; border-radius: 8px; padding: 12px; max-height: 420px; overflow-y: auto; }
+.agr-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 6px 0 14px; }
+.agr-check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+.agr-label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 6px; }
+.agr-input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; }
+.agr-btn { width: 100%; margin-top: 14px; padding: 14px; font-size: 16px; font-weight: 700; color: #fff; background: #16a34a; border: none; border-radius: 10px; cursor: pointer; }
+.agr-btn:disabled { opacity: .6; }
+.agr-btn-light { background: #e5e7eb; color: #111827; width: auto; padding: 10px 16px; font-size: 14px; }
+.agr-error { color: #b91c1c; font-size: 13.5px; margin-top: 10px; }
+.agr-signed { margin-top: 8px; }
+@media print { .agr-page { background: #fff; padding: 0; } .agr-card { box-shadow: none; } .agr-btn, .agr-banner { display: none; } .agr-terms { max-height: none; overflow: visible; } }

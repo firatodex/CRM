@@ -274,6 +274,8 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
               </div>
             </FoldSection>
 
+            <PortalInstalls client={client} />
+
             <FoldSection title="Business" summary={[form.company, form.business_type, form.district].filter(Boolean).join(' · ')}>
               <div className="field-row">
                 <div className="field">
@@ -309,11 +311,6 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                 </div>
               </div>
               <DistrictField client={client} value={form.district || ''} onChange={v => set('district', v)} />
-              <PortalInstalls client={client} />
-            </FoldSection>
-
-            <FoldSection title="Sales notes" defaultOpen={client.stage !== 'active'}
-              summary={[form.pain_point, form.objection].filter(Boolean).join(' · ') || 'Pain, current tool, objection'}>
               {form.stage === 'proposal' && (
                 <div className="field">
                   <label>Proposal value (₹)</label>
@@ -325,18 +322,6 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                   />
                 </div>
               )}
-              <div className="field">
-                <label>Pain point</label>
-                <input value={form.pain_point || ''} onChange={e => set('pain_point', e.target.value)} placeholder="What problem are they trying to solve?" />
-              </div>
-              <div className="field">
-                <label>Current solution</label>
-                <input value={form.current_solution || ''} onChange={e => set('current_solution', e.target.value)} placeholder="What CRM / tool are they using now?" />
-              </div>
-              <div className="field">
-                <label>Main objection</label>
-                <input value={form.objection || ''} onChange={e => set('objection', e.target.value)} placeholder="Price too high, needs approval, etc." />
-              </div>
             </FoldSection>
 
             <FoldSection title="Notes" summary={form.notes ? String(form.notes).slice(0, 60) : 'None yet'}>

@@ -27,21 +27,17 @@ serve(async () => {
 
   // How many new ones to assign today
   const toAssign = Math.max(0, TARGET - (carryOver || 0));
+  let busy = 0;
 
   if (toAssign > 0) {
-    // Fetch random uncontacted leads with no next_action_due set yet
-    const { data: pool } = await supabase
-      .from('clients')
-      .select('id')
-      .eq('stage', 'lead')
-      .is('last_contacted_at', null)
-      .is('next_action_due', null)
-      .limit(toAssign * 5); // fetch extra pool for random selection
+    // Pick uncontacted, unassigned leads ranked by installs added between the two
+    // latest PM Surya Ghar snapshots (>30 added and <=2000 total first; then busiest; then random).
+    const { data: picked, error: pickErr } = await supabase.rpc('pick_daily_leads', { p_limit: toAssign });
+    if (pickErr) console.error('pick_daily_leads failed', pickErr);
 
-    if (pool && pool.length > 0) {
-      // Shuffle and take toAssign
-      const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, toAssign);
-      const ids = shuffled.map((r: any) => r.id);
+    if (picked && picked.length > 0) {
+      const ids = picked.map((r: any) => r.id);
+      busy = picked.filter((r: any) => (r.installs_added ?? 0) > 30).length;
 
       await supabase
         .from('clients')
@@ -65,7 +61,7 @@ serve(async () => {
     `*Daily leads assigned*`,
     ``,
     `Carried over: ${carryOver || 0}`,
-    `New assigned: ${toAssign}`,
+    `New assigned: ${toAssign} (${busy} with 30+ installs last month)`,
     `Total in Today: ${Math.min(TARGET, (carryOver || 0) + toAssign)}`,
   ].join('\n');
 

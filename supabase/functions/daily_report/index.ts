@@ -34,7 +34,7 @@ serve(async () => {
   let hot=0,warm=0,cold=0;
   temps?.forEach((t: any) => { if(t.temperature==="hot") hot++; else if(t.temperature==="warm") warm++; else cold++; });
 
-  // New deals this month + money received this month on older deals (unpaid bills not counted)
+  // One-time deals: full price in the month closed. Recurring: money received this month.
   const mtdRevenue = await revenueForMonth(supabase, today.slice(0, 7));
 
   const endOfMonth = new Date(istNow.getFullYear(), istNow.getMonth()+1, 0).toISOString().slice(0,10);

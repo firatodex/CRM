@@ -19,7 +19,7 @@ export function RevenueRealization({ deals, payments }) {
     month: m.label,
     revenue: Math.round(m.total / 1000), // in thousands for readability
     dealCount: m.newDeals.length,
-    avgDeal: m.newDeals.length ? Math.round(m.newValue / m.newDeals.length) : 0,
+    avgDeal: m.oneTimeDeals.length ? Math.round(m.oneTimeValue / m.oneTimeDeals.length) : 0,
   }))
 
   const totalRevenue = monthly.reduce((s, m) => s + m.total, 0)
@@ -114,7 +114,7 @@ export function RevenueRealization({ deals, payments }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 2, background: 'var(--primary)', borderRadius: 1 }} />
-              Monthly revenue (new deals + money received)
+              Monthly revenue (one-time: full deal price · recurring: money received)
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 2, background: '#5E8FC0', borderRadius: 1, opacity: 0.6 }} />

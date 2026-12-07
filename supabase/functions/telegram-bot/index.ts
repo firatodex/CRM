@@ -49,7 +49,7 @@ serve(async (req) => {
         supabase.from("clients").select("*", { count: "exact", head: true }).eq("stage", "lead").is("last_contacted_at", null),
         supabase.from("clients").select("*", { count: "exact", head: true }).in("stage", ["lead","contacted","proposal"]).not("next_action_due","is",null).lte("next_action_due", today),
         supabase.from("clients").select("temperature").in("stage",["lead","contacted","proposal"]).not("next_action_due","is",null).lte("next_action_due", today),
-        revenueForMonth(supabase, today.slice(0, 7)), // new deals + money received this month
+        revenueForMonth(supabase, today.slice(0, 7)), // one-time: full deal price; recurring: money received
         supabase.from("payments").select("amount").eq("paid",false).lte("due_date", new Date(istNow.getFullYear(), istNow.getMonth()+1, 0).toISOString().slice(0,10)),
       ]);
 

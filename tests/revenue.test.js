@@ -2,36 +2,42 @@ import { describe, it, expect } from 'vitest'
 import { revenueForMonth as dashboardRevenue } from '../src/utils/revenue'
 import { revenueForMonth as telegramRevenue, MONTHLY_TARGET, targetLabel } from '../supabase/functions/_shared/revenue.ts'
 
-// One revenue rule everywhere: deals created in the month + money RECEIVED in the month on older deals.
+// One revenue rule everywhere: one-time deals count their FULL price in the month closed;
+// recurring deals count only money RECEIVED in the month.
 // The dashboard (src/utils/revenue.js) and the Telegram report (_shared/revenue.ts) must agree.
 
 // Timestamps as the database returns them (it runs in Asia/Kolkata).
 const deals = [
-  { id: 'new1', created_at: '2026-12-02T10:00:00+05:30', deal_value: 50000 },
-  { id: 'edge', created_at: '2026-12-01T00:00:00+05:30', deal_value: 10000 }, // first minute of December IST
-  { id: 'nov', created_at: '2026-11-30T23:59:00+05:30', deal_value: 7000 },   // last minute of November IST
-  { id: 'old1', created_at: '2026-10-15T10:00:00+05:30', deal_value: 30000 },
+  { id: 'new1', created_at: '2026-12-02T10:00:00+05:30', deal_value: 50000, pricing_model: 'one_time' },
+  { id: 'edge', created_at: '2026-12-01T00:00:00+05:30', deal_value: 10000, pricing_model: null },      // first minute of December IST; null = one-time
+  { id: 'nov', created_at: '2026-11-30T23:59:00+05:30', deal_value: 7000, pricing_model: 'one_time' },  // last minute of November IST
+  { id: 'old1', created_at: '2026-10-15T10:00:00+05:30', deal_value: 30000, pricing_model: 'one_time' },
+  { id: 'rec', created_at: '2026-12-05T10:00:00+05:30', deal_value: 5900, pricing_model: 'recurring' },
+  { id: 'recOld', created_at: '2026-10-01T10:00:00+05:30', deal_value: 5900, pricing_model: 'recurring' },
 ]
 const payments = [
-  { deal_id: 'old1', amount: 5900, paid: true, paid_at: '2026-12-15', due_date: '2026-12-15' },  // counts
-  { deal_id: 'old1', amount: 5900, paid: false, paid_at: null, due_date: '2026-12-20' },         // unpaid: no
-  { deal_id: 'old1', amount: 0, paid: true, paid_at: '2026-12-20', label: 'Void — duplicate' }, // void: no
-  { deal_id: 'old1', amount: 4000, paid: true, paid_at: '2026-11-28' },                          // November: no
-  { deal_id: 'nov', amount: 1500, paid: true, paid_at: '2026-12-03' },                           // older deal: counts
-  { deal_id: 'new1', amount: 2000, paid: true, paid_at: '2026-12-02' },                          // already in deal value: no
+  { deal_id: 'old1', amount: 5900, paid: true, paid_at: '2026-12-15' },        // one-time balance: never counted again
+  { deal_id: 'nov', amount: 1500, paid: true, paid_at: '2026-12-03' },         // one-time balance: no
+  { deal_id: 'new1', amount: 25000, paid: true, paid_at: '2026-12-02' },       // advance: already in full price
+  { deal_id: 'rec', amount: 5900, paid: true, paid_at: '2026-12-05' },         // recurring received: counts
+  { deal_id: 'rec', amount: 5900, paid: false, paid_at: null, due_date: '2026-12-20' }, // unpaid: no
+  { deal_id: 'recOld', amount: 5900, paid: true, paid_at: '2026-12-01' },      // recurring received: counts
+  { deal_id: 'recOld', amount: 0, paid: true, paid_at: '2026-12-20', label: 'Void — duplicate' }, // void: no
+  { deal_id: 'recOld', amount: 5900, paid: true, paid_at: '2026-11-01' },      // November
 ]
-const EXPECTED_DEC = 50000 + 10000 + 5900 + 1500
+const EXPECTED_DEC = 50000 + 10000 + 5900 + 5900
 
 describe('dashboard revenue', () => {
-  it('counts new deal value plus money received on older deals', () => {
+  it('one-time full price + recurring money received', () => {
     const r = dashboardRevenue(deals, payments, '2026-12')
-    expect(r.newValue).toBe(60000)
-    expect(r.receivedOnOlder).toBe(7400)
+    expect(r.oneTimeValue).toBe(60000)
+    expect(r.recurringReceived).toBe(11800)
     expect(r.total).toBe(EXPECTED_DEC)
-    expect(r.newDeals.map(d => d.id)).toEqual(['new1', 'edge'])
+    expect(r.newDeals.map(d => d.id)).toEqual(['new1', 'edge', 'rec'])
+    expect(r.oneTimeDeals.map(d => d.id)).toEqual(['new1', 'edge'])
   })
   it('November', () => {
-    expect(dashboardRevenue(deals, payments, '2026-11').total).toBe(7000 + 4000)
+    expect(dashboardRevenue(deals, payments, '2026-11').total).toBe(7000 + 5900)
   })
   it('empty month → 0', () => {
     expect(dashboardRevenue(deals, payments, '2026-08').total).toBe(0)

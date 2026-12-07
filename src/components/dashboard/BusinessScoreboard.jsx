@@ -68,8 +68,8 @@ export function BusinessScoreboard({ clients, deals, payments, gstPaid = [] }) {
   const wonThisMonth = active.filter(c => monthOf(c.won_at) === thisMonth).length
   const wonLastMonth = active.filter(c => monthOf(c.won_at) === lastMonth).length
 
-  const avgDeal = revThis.newDeals.length ? sum(revThis.newDeals, 'deal_value') / revThis.newDeals.length : 0
-  const avgDealLast = revLast.newDeals.length ? sum(revLast.newDeals, 'deal_value') / revLast.newDeals.length : 0
+  const avgDeal = revThis.oneTimeDeals.length ? revThis.oneTimeValue / revThis.oneTimeDeals.length : 0
+  const avgDealLast = revLast.oneTimeDeals.length ? revLast.oneTimeValue / revLast.oneTimeDeals.length : 0
 
   const closedCount = active.length + dead.length
   const winRate = closedCount > 0 ? Math.round((active.length / closedCount) * 100) : null

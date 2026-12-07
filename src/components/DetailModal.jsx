@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { ALL_STAGES, TEMPERATURES, SOURCES, TASK_TYPES } from '../stages'
-import { waLink, formatDateTime, todayStr, formatPhoneDisplay, samePhone, daysFromToday } from '../utils'
+import { formatDateTime, todayStr, formatPhoneDisplay, samePhone, daysFromToday } from '../utils'
 import { SmartNoteDumper } from './LeadIntelligencePanel'
 import ClientTab from './ClientTab'
 import DiscoveryTab from './DiscoveryTab'
@@ -10,6 +10,9 @@ import { NearbyClients } from './lead/NearbyClients'
 import { AgreementTab } from './agreement/AgreementTab'
 import { JournalTab } from './journal/JournalTab'
 import { PortalInstalls } from './lead/PortalInstalls'
+import { LeadHeader } from './lead/LeadHeader'
+import { FoldSection } from './lead/FoldSection'
+import { tabsForStage, defaultTabForStage, validTab, clientMoneySummary } from '../utils/leadLayout'
 
 const DEBRIEF_FIELDS = [
   { n: 1, key: 'wanted', hint: 'What I wanted from this call' },
@@ -35,7 +38,7 @@ function getLastMethod() {
   try { return localStorage.getItem('lastLogMethod') || 'Phone call' } catch { return 'Phone call' }
 }
 
-export default function DetailModal({ client, contactLogs, tasks = [], onSave, onPostLogUpdate, onDelete, onLogContact, onClose, saving }) {
+export default function DetailModal({ client, contactLogs, tasks = [], deals = [], payments = [], onSave, onPostLogUpdate, onDelete, onLogContact, onClose, saving }) {
   const [form, setForm] = useState({ ...client })
   const [logMethod, setLogMethod] = useState(getLastMethod)
   const [logWhatHappened, setLogWhatHappened] = useState('')
@@ -46,7 +49,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
   const [logDue, setLogDue]                   = useState('')
   const [logTime, setLogTime]                  = useState('')
   const [showSmartDump, setShowSmartDump]     = useState(false)
-  const [rightTab, setRightTab]               = useState('Log')
+  const [rightTab, setRightTab]               = useState(() => defaultTabForStage(client.stage))
   const [saveWarning, setSaveWarning]         = useState(null)
   const [altContacts, setAltContacts]         = useState([])
 
@@ -75,7 +78,6 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
   const lastDialedLabel = lastDialedLog
     ? (dialNumbers.find(n => samePhone(n.phone, lastDialedLog.dialed_phone))?.label || 'removed number')
     : null
-  const firstInputRef = useRef(null)
 
   function handleSetLogMethod(m) {
     setLogMethod(m)
@@ -97,8 +99,13 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
   function set(key, val) { setForm(f => ({ ...f, [key]: val })) }
 
-  const wa        = waLink(client.phone)
-  const emailLink = client.email ? `mailto:${client.email}` : null
+  // Tabs follow the saved stage (Agreement/Journal need the client to be saved as proposal/active)
+  const tabs = tabsForStage(client.stage)
+  const tab = validTab(rightTab, client.stage)
+  const money = useMemo(
+    () => (client.stage === 'active' ? clientMoneySummary(client.id, deals, payments) : null),
+    [client.stage, client.id, deals, payments]
+  )
 
   // Unified save: saves contact fields + log entry (if What happened has text)
   const handleSave = useCallback(async () => {
@@ -223,142 +230,124 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
 
   return (
     <div className="overlay" onClick={handleBackdropClick}>
-      <div className="modal modal-lg">
+      <div className="modal modal-lg lead-modal">
 
-        {/* Header */}
-        <div className="detail-header">
-          <div>
-            <div className="modal-title" style={{ margin: 0 }}>{client.name}</div>
-            {client.company && <div className="detail-company">{client.company}</div>}
-          </div>
-          <div className="detail-header-actions">
-            {wa && (
-              <button
-                className="btn btn-whatsapp btn-sm"
-                onClick={e => { e.stopPropagation(); window.open(wa, 'whatsapp') }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-                </svg>
-                WhatsApp
-              </button>
-            )}
-            {emailLink && (
-              <a href={emailLink} className="btn btn-email btn-sm" onClick={e => e.stopPropagation()}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="2" y="4" width="20" height="16" rx="2"/>
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                </svg>
-                Email
-              </a>
-            )}
-          </div>
-        </div>
+        <LeadHeader form={form} money={money} onDial={setDialedPhone} />
 
         {/* Two-column grid */}
-        <div className="detail-grid detail-grid-wide">
+        <div className="detail-grid lead-grid">
 
-          {/* Left: fields */}
+          {/* Left: fields, grouped into folding sections */}
           <div className="detail-fields">
             <div className="field-row">
-              <div className="field">
-                <label>Name</label>
-                <input ref={firstInputRef} value={form.name || ''} onChange={e => set('name', e.target.value)} />
-              </div>
               <div className="field">
                 <label>Stage</label>
                 <select value={form.stage} onChange={e => set('stage', e.target.value)}>
                   {ALL_STAGES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
                 </select>
               </div>
+              {form.stage !== 'active' && (
+                <div className="field">
+                  <label>Temperature</label>
+                  <select value={form.temperature || ''} onChange={e => set('temperature', e.target.value)}>
+                    <option value="">—</option>
+                    {TEMPERATURES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
+                  </select>
+                </div>
+              )}
             </div>
 
-            <div className="field-row">
-              <div className="field">
-                <label>Temperature</label>
-                <select value={form.temperature || ''} onChange={e => set('temperature', e.target.value)}>
-                  <option value="">—</option>
-                  {TEMPERATURES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
-                </select>
-              </div>
-              <div className="field">
-                <label>Source</label>
-                <select value={form.source || ''} onChange={e => set('source', e.target.value)}>
-                  <option value="">—</option>
-                  {SOURCES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-            </div>
-
-            <div className="section-label">Contact</div>
-            <div className="field-row">
-              <div className="field">
-                <label>Phone</label>
-                <input value={form.phone || ''} onChange={e => set('phone', e.target.value)} placeholder="Mobile number" />
-              </div>
+            <FoldSection title="Contact" summary={[formatPhoneDisplay(form.phone), form.email, altContacts.length ? `+${altContacts.length} more` : null].filter(Boolean).join(' · ')}>
+              {/* Main number plus other people at this company you may speak to */}
+              <LeadContactsSection
+                clientId={client.id}
+                mainPhone={form.phone}
+                onMainPhoneChange={v => set('phone', v)}
+                onContactsChange={setAltContacts}
+                lastDialed={dialNumbers.length > 1 ? lastDialedLog : null}
+                lastDialedLabel={lastDialedLabel}
+                onDial={setDialedPhone}
+              />
               <div className="field">
                 <label>Email</label>
                 <input value={form.email || ''} onChange={e => set('email', e.target.value)} placeholder="Email address" />
               </div>
-            </div>
+            </FoldSection>
 
-            {/* Additional contacts — other people at this company you may speak to */}
-            <LeadContactsSection
-              clientId={client.id}
-              mainPhone={form.phone}
-              onContactsChange={setAltContacts}
-              lastDialed={dialNumbers.length > 1 ? lastDialedLog : null}
-              lastDialedLabel={lastDialedLabel}
-              onDial={setDialedPhone}
-            />
+            <FoldSection title="Business" summary={[form.company, form.business_type, form.district].filter(Boolean).join(' · ')}>
+              <div className="field-row">
+                <div className="field">
+                  <label>Contact name</label>
+                  <input value={form.name || ''} onChange={e => set('name', e.target.value)} />
+                </div>
+                <div className="field">
+                  <label>Company</label>
+                  <input value={form.company || ''} onChange={e => set('company', e.target.value)} placeholder="Business name" />
+                </div>
+              </div>
+              <div className="field-row">
+                <div className="field">
+                  <label>Business type</label>
+                  <input value={form.business_type || ''} onChange={e => set('business_type', e.target.value)} placeholder="e.g. Solar EPC" />
+                </div>
+                <div className="field">
+                  <label>Source</label>
+                  <select value={form.source || ''} onChange={e => set('source', e.target.value)}>
+                    <option value="">—</option>
+                    {SOURCES.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="field-row">
+                <div className="field">
+                  <label>Potential revenue (₹)</label>
+                  <input value={form.potential_revenue || ''} onChange={e => set('potential_revenue', e.target.value)} placeholder="e.g. 50000" type="number" />
+                </div>
+                <div className="field">
+                  <label>Website</label>
+                  <input value={form.website || ''} onChange={e => set('website', e.target.value)} placeholder="https://..." />
+                </div>
+              </div>
+              <DistrictField client={client} value={form.district || ''} onChange={v => set('district', v)} />
+              <PortalInstalls client={client} />
+            </FoldSection>
 
-            <PortalInstalls client={client} />
-
-            <div className="section-label">Business</div>
-            <div className="field-row">
+            <FoldSection title="Sales notes" defaultOpen={client.stage !== 'active'}
+              summary={[form.pain_point, form.objection].filter(Boolean).join(' · ') || 'Pain, current tool, objection'}>
+              {form.stage === 'proposal' && (
+                <div className="field">
+                  <label>Proposal value (₹)</label>
+                  <input
+                    type="number"
+                    value={form.proposal_value || ''}
+                    onChange={e => set('proposal_value', e.target.value ? Number(e.target.value) : null)}
+                    placeholder="Amount quoted in proposal"
+                  />
+                </div>
+              )}
               <div className="field">
-                <label>Company</label>
-                <input value={form.company || ''} onChange={e => set('company', e.target.value)} placeholder="Business name" />
+                <label>Pain point</label>
+                <input value={form.pain_point || ''} onChange={e => set('pain_point', e.target.value)} placeholder="What problem are they trying to solve?" />
               </div>
               <div className="field">
-                <label>Business type</label>
-                <input value={form.business_type || ''} onChange={e => set('business_type', e.target.value)} placeholder="e.g. FMCG Distributor" />
-              </div>
-            </div>
-
-            <div className="field-row">
-              <div className="field">
-                <label>Potential revenue (₹)</label>
-                <input value={form.potential_revenue || ''} onChange={e => set('potential_revenue', e.target.value)} placeholder="e.g. 50000" type="number" />
+                <label>Current solution</label>
+                <input value={form.current_solution || ''} onChange={e => set('current_solution', e.target.value)} placeholder="What CRM / tool are they using now?" />
               </div>
               <div className="field">
-                <label>Website</label>
-                <input value={form.website || ''} onChange={e => set('website', e.target.value)} placeholder="https://..." />
+                <label>Main objection</label>
+                <input value={form.objection || ''} onChange={e => set('objection', e.target.value)} placeholder="Price too high, needs approval, etc." />
               </div>
-            </div>
+            </FoldSection>
 
-            <DistrictField client={client} value={form.district || ''} onChange={v => set('district', v)} />
-
-            {form.stage === 'proposal' && (
+            <FoldSection title="Notes" summary={form.notes ? String(form.notes).slice(0, 60) : 'None yet'}>
               <div className="field">
-                <label>Proposal value (₹)</label>
-                <input
-                  type="number"
-                  value={form.proposal_value || ''}
-                  onChange={e => set('proposal_value', e.target.value ? Number(e.target.value) : null)}
-                  placeholder="Amount quoted in proposal"
-                />
+                <textarea value={form.notes || ''} onChange={e => set('notes', e.target.value)} placeholder="Context, observations, address, city, anything relevant..." rows={4} />
               </div>
-            )}
-
-            <div className="section-label">Notes</div>
-            <div className="field">
-              <textarea value={form.notes || ''} onChange={e => set('notes', e.target.value)} placeholder="Context, observations, address, city, anything relevant..." rows={4} />
-            </div>
+            </FoldSection>
           </div>
 
           {/* Right: tabbed panel */}
-          <div className="detail-history detail-history-wide" style={{ position: 'relative' }}>
+          <div className="detail-history lead-panel" style={{ position: 'relative' }}>
 
 
             {/* Field-save-failed warning — persists until dismissed, since it's
@@ -375,44 +364,19 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
               </div>
             )}
 
-            {/* Tab bar */}
-            {(() => {
-              const tabs = ['Log', 'History', 'Nearby', 'Discovery',
-                ...(['proposal', 'active'].includes(client.stage) ? ['Agreement'] : []),
-                ...(client.stage === 'active' ? ['Client', 'Journal'] : [])]
-              
-              return (
-                <div style={{ display: 'flex', gap: 2, marginBottom: 12, background: 'var(--bg-light)', borderRadius: 8, padding: 3, flexShrink: 0 }}>
-                  {tabs.map(tab => (
-                    <button
-                      key={tab}
-                      onClick={() => setRightTab(tab)}
-                      style={{
-                        flex: 1, padding: '5px 0', fontSize: 12, fontWeight: 600,
-                        border: 'none', borderRadius: 6, cursor: 'pointer',
-                        background: rightTab === tab ? 'var(--bg-white)' : 'transparent',
-                        color: rightTab === tab ? 'var(--primary)' : 'var(--text-light)',
-                        boxShadow: rightTab === tab ? 'var(--shadow-sm)' : 'none',
-                        transition: 'all 0.15s',
-                      }}
-                    >
-                      {tab === 'Nearby' ? '📍 Nearby' : tab}
-                      {tab === 'History' && contactLogs.length > 0 && (
-                        <span style={{
-                          marginLeft: 4, fontSize: 10, background: 'var(--border-light)',
-                      color: 'var(--text-muted)', borderRadius: 10, padding: '0 5px',
-                    }}>
-                      {contactLogs.length}
-                    </span>
-                  )}
+            {/* Tab bar: only the tabs that matter for this stage, always on one line */}
+            <div className="lead-tabs" role="tablist">
+              {tabs.map(t => (
+                <button key={t} type="button" role="tab" aria-selected={tab === t}
+                  className={`lead-tab ${tab === t ? 'lead-tab-on' : ''}`} onClick={() => setRightTab(t)}>
+                  {t}
+                  {t === 'History' && contactLogs.length > 0 && <span className="lead-tab-count">{contactLogs.length}</span>}
                 </button>
               ))}
             </div>
-              )
-            })()}
 
             {/* Tab: Log */}
-            {rightTab === 'Log' && (
+            {tab === 'Log' && (
               <div style={{ overflowY: 'auto', flex: 1, minHeight: 0, paddingRight: 2 }}>
                 {(form.next_action || form.next_action_due) && (
                   <div className="next-action-summary" style={{ marginBottom: 10 }}>
@@ -652,7 +616,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
             )}
 
             {/* Tab: History */}
-            {rightTab === 'History' && (
+            {tab === 'History' && (
               <div className="history-list">
                 {contactLogs.length === 0 ? (
                   <div className="empty-history">No contact history yet</div>
@@ -663,14 +627,14 @@ export default function DetailModal({ client, contactLogs, tasks = [], onSave, o
             )}
 
             {/* Tab: Nearby — nearest active clients, to name on the call */}
-            {rightTab === 'Nearby' && <NearbyClients client={client} />}
+            {tab === 'Nearby' && <NearbyClients client={client} />}
 
             {/* Tab: Discovery — PSDM qualification checks (new experiment, table qual_checks) */}
-            {rightTab === 'Discovery' && <DiscoveryTab client={client} />}
-            {rightTab === 'Agreement' && <AgreementTab client={client} />}
-            {rightTab === 'Journal' && <JournalTab client={client} />}
+            {tab === 'Discovery' && <DiscoveryTab client={client} />}
+            {tab === 'Agreement' && <AgreementTab client={client} />}
+            {tab === 'Journal' && <JournalTab client={client} />}
 
-            {rightTab === 'Client' && (
+            {tab === 'Client' && (
               <ClientTab client={client} />
             )}
           </div>

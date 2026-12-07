@@ -43,9 +43,9 @@ export default function DiscoveryTab({ client }) {
   const passCount = QUAL_CHECKS.filter(c => latest[c.key]?.passed).length
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', paddingRight: 2 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', paddingRight: 2, minHeight: 0 }}>
       {/* Status */}
-      <div style={{ background: QUAL_STATUSES[status].bg, borderLeft: `3px solid ${QUAL_STATUSES[status].color}`, borderRadius: 8, padding: '10px 12px' }}>
+      <div style={{ background: QUAL_STATUSES[status].bg, borderLeft: `3px solid ${QUAL_STATUSES[status].color}`, borderRadius: 8, padding: '8px 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <QualStatusBadge status={status} size="lg" />
           <span style={{ fontSize: 12, color: 'var(--text-light)' }}>{passCount}/4 pass{latest.D ? (latest.D.passed ? ' · D ✓' : ' · D ✗') : ''}</span>
@@ -70,6 +70,7 @@ export default function DiscoveryTab({ client }) {
 
 function CheckRow({ check, history, clientId, onRecorded, onError }) {
   const [note, setNote] = useState('')
+  const [showNote, setShowNote] = useState(false)
   const [installs, setInstalls] = useState('')
   const [saving, setSaving] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
@@ -83,7 +84,7 @@ function CheckRow({ check, history, clientId, onRecorded, onError }) {
     setSaving(true)
     try {
       await recordQualCheck({ clientId, key: check.key, passed, note, installs })
-      setNote(''); setInstalls('')
+      setNote(''); setInstalls(''); setShowNote(false)
       await onRecorded()
     } catch (e) {
       onError(`Couldn’t save ${check.title}: ${e.message || e}`)
@@ -91,78 +92,120 @@ function CheckRow({ check, history, clientId, onRecorded, onError }) {
   }
 
   return (
-    <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 8, padding: '10px 12px' }}>
-      {/* Header: check name + latest result */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-dark)' }}>
-          <span style={{ display: 'inline-block', width: 20, color: 'var(--primary)' }}>{check.key}</span>{check.title}
+    <div className="qual-row">
+      {/* One line: check name · latest result · record buttons */}
+      <div className="qual-row-head">
+        <div className="qual-row-title">
+          <span className="qual-row-key">{check.key}</span>{check.title}
         </div>
         {latest ? (
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, opacity: stale ? 0.5 : 1 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: latest.passed ? '#15803D' : '#B91C1C' }}>
+          <span className="qual-row-latest" style={{ opacity: stale ? 0.5 : 1 }}
+            title={stale ? `Older than ${STALE_AFTER_DAYS} days: re-check` : undefined}>
+            <b style={{ color: latest.passed ? '#15803D' : '#B91C1C' }}>
               {latest.passed ? 'Pass' : 'Fail'}
               {isSize && latest.installs_per_month != null ? ` (${latest.installs_per_month}/mo)` : ''}
-            </span>
-            <span style={{ fontSize: 11.5, color: 'var(--text-light)' }}>· {fmtDate(latest.recorded_at)}</span>
+            </b>
+            {' · '}{fmtDate(latest.recorded_at)}{stale ? ' · re-check' : ''}
           </span>
         ) : (
-          <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Not recorded</span>
+          <span className="qual-row-latest">Not recorded</span>
         )}
+        <div className="qual-row-actions">
+          {isSize ? (
+            <>
+              <input type="number" inputMode="numeric" min="0" value={installs} onChange={e => setInstalls(e.target.value)}
+                placeholder="/mo" aria-label="Installs per month" className="qual-installs" />
+              <button type="button" className="qual-btn" disabled={saving || installs === ''} onClick={() => save(autoPass)}
+                title="Record installs per month"
+                style={installs === '' ? undefined : autoPass
+                  ? { background: '#E8F9EE', color: '#15803D', borderColor: '#BBE5C8' }
+                  : { background: '#FDECEC', color: '#B91C1C', borderColor: '#F3C4C4' }}>
+                {installs === '' ? 'Save' : autoPass ? '✓ Save' : '✗ Save'}
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="qual-btn qual-pass" disabled={saving} onClick={() => save(true)} title="Pass" aria-label={`${check.title}: pass`}>✓</button>
+              <button type="button" className="qual-btn qual-fail" disabled={saving} onClick={() => save(false)} title="Fail" aria-label={`${check.title}: fail`}>✗</button>
+            </>
+          )}
+        </div>
       </div>
-      {stale && <div style={{ fontSize: 11, color: '#B45309', marginTop: 2, textAlign: 'right' }}>Older than {STALE_AFTER_DAYS} days: re-check</div>}
-      {latest?.note && <div style={{ fontSize: 12, color: 'var(--text-body)', marginTop: 4, opacity: stale ? 0.6 : 1 }}>“{latest.note}”</div>}
+      {latest?.note && <div className="qual-row-note" style={{ opacity: stale ? 0.6 : 1 }}>“{latest.note}”</div>}
 
-      {/* Prompt + pass hint for the caller */}
-      <div style={{ fontSize: 11.5, color: 'var(--text-light)', marginTop: 6, lineHeight: 1.45 }}>{check.prompt}</div>
-      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.4 }}>Pass: {check.passHint}</div>
+      {/* Question to ask, and what counts as a pass */}
+      <div className="qual-row-prompt">{check.prompt}</div>
+      <div className="qual-row-hint">Pass: {check.passHint}</div>
 
-      {/* Inputs */}
-      <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-        {isSize && (
-          <input type="number" inputMode="numeric" min="0" value={installs} onChange={e => setInstalls(e.target.value)}
-            placeholder="Installs/mo" style={{ width: 104, fontSize: 13, padding: '7px 8px' }} />
-        )}
-        <input value={note} onChange={e => setNote(e.target.value)} placeholder="Note (optional)"
-          style={{ flex: '1 1 140px', minWidth: 0, fontSize: 13, padding: '7px 8px' }} />
-      </div>
-      <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-        {isSize ? (
-          <button type="button" className="btn btn-sm" disabled={saving || installs === ''} onClick={() => save(autoPass)}
-            style={{ flex: 1, minHeight: 36, fontWeight: 600,
-              background: installs === '' ? 'var(--bg-light)' : autoPass ? '#E8F9EE' : '#FDECEC',
-              color: installs === '' ? 'var(--text-muted)' : autoPass ? '#15803D' : '#B91C1C', border: '1px solid var(--border-light)' }}>
-            {installs === '' ? 'Enter installs/month' : `Record → ${autoPass ? 'Pass' : 'Fail'}`}
-          </button>
+      <div className="qual-row-links">
+        {showNote ? (
+          <input autoFocus value={note} onChange={e => setNote(e.target.value)} placeholder="Note (saved with the next ✓ or ✗)"
+            className="qual-note" />
         ) : (
-          <>
-            <button type="button" className="btn btn-sm" disabled={saving} onClick={() => save(true)}
-              style={{ flex: 1, minHeight: 36, fontWeight: 600, background: '#E8F9EE', color: '#15803D', border: '1px solid #BBE5C8' }}>✓ Pass</button>
-            <button type="button" className="btn btn-sm" disabled={saving} onClick={() => save(false)}
-              style={{ flex: 1, minHeight: 36, fontWeight: 600, background: '#FDECEC', color: '#B91C1C', border: '1px solid #F3C4C4' }}>✗ Fail</button>
-          </>
+          <button type="button" className="qual-link" onClick={() => setShowNote(true)}>+ note</button>
         )}
-      </div>
-
-      {/* History */}
-      {history.length > 0 && (
-        <div style={{ marginTop: 6 }}>
-          <button type="button" onClick={() => setShowHistory(s => !s)}
-            style={{ background: 'none', border: 'none', padding: 0, fontSize: 11.5, color: 'var(--primary)', cursor: 'pointer' }}>
+        {history.length > 0 && (
+          <button type="button" className="qual-link" onClick={() => setShowHistory(s => !s)}>
             {showHistory ? '▾' : '▸'} History ({history.length})
           </button>
-          {showHistory && (
-            <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {history.map(h => (
-                <div key={h.id} style={{ fontSize: 11.5, color: 'var(--text-body)', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <span style={{ color: 'var(--text-light)', minWidth: 46 }}>{fmtDate(h.recorded_at)}</span>
-                  <span style={{ fontWeight: 600, color: h.passed ? '#15803D' : '#B91C1C' }}>{h.passed ? 'Pass' : 'Fail'}</span>
-                  {h.installs_per_month != null && <span>{h.installs_per_month}/mo</span>}
-                  {h.note && <span style={{ color: 'var(--text-body)' }}>“{h.note}”</span>}
-                  {who(h.recorded_by_email) && <span style={{ color: 'var(--text-muted)' }}>· {who(h.recorded_by_email)}</span>}
-                </div>
-              ))}
+        )}
+      </div>
+
+      {showHistory && (
+        <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {history.map(h => (
+            <div key={h.id} style={{ fontSize: 11.5, color: 'var(--text-body)', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <span style={{ color: 'var(--text-light)', minWidth: 46 }}>{fmtDate(h.recorded_at)}</span>
+              <span style={{ fontWeight: 600, color: h.passed ? '#15803D' : '#B91C1C' }}>{h.passed ? 'Pass' : 'Fail'}</span>
+              {h.installs_per_month != null && <span>{h.installs_per_month}/mo</span>}
+              {h.note && <span style={{ color: 'var(--text-body)' }}>“{h.note}”</span>}
+              {who(h.recorded_by_email) && <span style={{ color: 'var(--text-muted)' }}>· {who(h.recorded_by_email)}</span>}
             </div>
-          )}
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Read-only summary of the sales-call checks, shown in the Journal of an active client
+// (the Discovery tab itself is hidden once a client is active).
+export function DiscoverySummary({ clientId }) {
+  const [latest, setLatest] = useState(null)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    supabase.from('qual_checks').select('*').eq('client_id', clientId)
+      .order('recorded_at', { ascending: false })
+      .then(({ data }) => {
+        const m = {}
+        ;(data || []).forEach(r => { if (!m[r.check_key]) m[r.check_key] = r })
+        setLatest(m)
+      })
+  }, [clientId])
+  if (!latest || Object.keys(latest).length === 0) return null
+  return (
+    <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 8, padding: '8px 10px' }}>
+      <button type="button" className="qual-link" onClick={() => setOpen(o => !o)}
+        style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-dark)' }}>
+        {open ? '▾' : '▸'} From the sales calls (Discovery) <QualStatusBadge status={computeQualStatus(latest)} />
+      </button>
+      {open && (
+        <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {QUAL_CHECKS.map(c => {
+            const r = latest[c.key]
+            return (
+              <div key={c.key} style={{ fontSize: 12, color: 'var(--text-body)' }}>
+                <b style={{ color: 'var(--primary)', marginRight: 6 }}>{c.key}</b>{c.title}:{' '}
+                {r ? (
+                  <>
+                    <b style={{ color: r.passed ? '#15803D' : '#B91C1C' }}>{r.passed ? 'Pass' : 'Fail'}</b>
+                    {r.installs_per_month != null ? ` (${r.installs_per_month}/mo)` : ''}
+                    {r.note ? ` · “${r.note}”` : ''}
+                  </>
+                ) : <span style={{ color: 'var(--text-muted)' }}>not recorded</span>}
+              </div>
+            )
+          })}
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../supabase'
 import { todayStr } from '../../utils'
 import { JOURNAL_CATEGORIES, categoryOf, paymentBehaviour } from '../../utils/journal'
+import { DiscoverySummary } from '../DiscoveryTab'
 
 const fmt = iso => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 const TONE = { good: '#16A34A', warn: '#D97706', bad: '#DC2626' }
@@ -35,6 +36,7 @@ export function JournalTab({ client }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', paddingRight: 2 }}>
       <ProfileCard key={client.id} profile={profile} pay={pay} onSaved={setProfile} />
+      <DiscoverySummary clientId={client.id} />
       <AddEntry clientId={client.id} onAdded={e => setEntries(prev => [e, ...prev])} />
       {entries.length === 0
         ? <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>No entries yet. Note how they behave, what went well, what to do differently.</div>

@@ -37,7 +37,7 @@ export function CopyNumber({ phone }) {
   )
 }
 
-export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, editable, onEdit }) {
+export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, editable, onEdit, onPhoneChange }) {
   return (
     <div style={{
       ...NUMBER_GRID, padding: '7px 10px', borderRadius: 6, marginBottom: 4,
@@ -58,7 +58,11 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{role}</div>
         )}
       </div>
-      {phone ? (
+      {onPhoneChange ? (
+        <input value={phone || ''} onChange={e => onPhoneChange(e.target.value)} placeholder="Add number" inputMode="tel"
+          aria-label="Main number"
+          style={{ ...cellInput, fontSize: 13, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums' }} />
+      ) : phone ? (
         <a href={`tel:${phone.replace(/\s/g, '')}`} onClick={e => { e.stopPropagation(); onDial?.(phone) }}
           title="Tap to call"
           style={{ fontSize: 13, color: 'var(--primary)', textDecoration: 'none', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.3px' }}>
@@ -77,7 +81,7 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
   )
 }
 
-export function LeadContactsSection({ clientId, mainPhone, onContactsChange, lastDialed, lastDialedLabel, onDial }) {
+export function LeadContactsSection({ clientId, mainPhone, onMainPhoneChange, onContactsChange, lastDialed, lastDialedLabel, onDial }) {
   const [contacts, setContacts] = useState([])
   const [adding, setAdding]     = useState(false)
   const [newContact, setNewContact] = useState({ name: '', designation: '', phone: '' })
@@ -118,7 +122,9 @@ export function LeadContactsSection({ clientId, mainPhone, onContactsChange, las
 
   return (
     <div style={{ marginBottom: 10, width: '100%' }}>
-      {mainPhone && (
+      {onMainPhoneChange ? (
+        <NumberRow name="Main number" role="Primary" phone={mainPhone} dialedLast={isLast(mainPhone)} onPhoneChange={onMainPhoneChange} />
+      ) : mainPhone && (
         <NumberRow name="Main number" role="Primary" phone={mainPhone} dialedLast={isLast(mainPhone)} onDial={onDial} />
       )}
       {contacts.map(c => (

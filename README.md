@@ -36,6 +36,8 @@ src/
   components/agreement/    client agreement: builder tab, public signing page (/agree/<token>)
   components/settings/     Settings tab (company, email + API key, terms, scope templates)
   components/journal/      company journal tab + Lessons page
+  components/lead/         lead screen parts: header, folding sections, phone numbers, installs, nearby
+                           (tabs per stage and the header money line: utils/leadLayout.js)
   utils.js                 formatting helpers (dates, ₹, phone) — reuse these
   supabase.js              Supabase client
   qualChecks.js            PSDM Discovery checks (append-only table)

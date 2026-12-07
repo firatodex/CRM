@@ -635,6 +635,8 @@ export default function App() {
           client={selected}
           contactLogs={contactLogs.filter(l => l.client_id === selected.id)}
           tasks={tasks.filter(t => t.client_id === selected.id && !t.done)}
+          deals={deals}
+          payments={payments}
           onAddTask={handleAddTask}
           onSave={handleSave}
           onPostLogUpdate={handlePostLogUpdate}

@@ -89,6 +89,9 @@ blank out the secrets listed above before committing.
   lead's phone numbers (incl. extra contacts) to the latest `psg_epc_totals` snapshot and returns
   total installs plus the previous snapshot (≥25 days older) for "last month". It needs a new
   totals snapshot each month to stay current. The portal scrape has no registration date.
+- The Pipeline's **Lead** column is sorted busiest first by `lead_activity()`: the same matching
+  for every lead in stage `lead` at once, returning installs added last month and total installs.
+  Leads with no portal match go to the bottom. Each lead card shows the figure (☀ +N last month).
 - PM Surya Ghar lookups are materialized views refreshed nightly by
   `refresh-psg-lookups-nightly` (21:00 UTC). After loading a new snapshot, run
   `select refresh_psg_lookups(); select compute_client_geo();`.

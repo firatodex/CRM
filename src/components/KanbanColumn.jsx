@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import ClientCard from './ClientCard'
 
-export default function KanbanColumn({ stage, clients, onCardClick, onDragStart, onDrop, isDragTarget }) {
+export default function KanbanColumn({ stage, clients, activity, onCardClick, onDragStart, onDrop, isDragTarget }) {
   const [dragOver, setDragOver] = useState(false)
 
   function handleDragOver(e) {
@@ -41,6 +41,7 @@ export default function KanbanColumn({ stage, clients, onCardClick, onDragStart,
               <ClientCard
                 key={c.id}
                 client={c}
+                installs={activity?.[c.id]}
                 onClick={onCardClick}
                 onDragStart={onDragStart}
               />

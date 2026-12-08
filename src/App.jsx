@@ -26,6 +26,7 @@ import SettingsPage from './components/settings/SettingsPage'
 import LessonsPage from './components/journal/LessonsPage'
 import { getRequirePaymentPlan } from './utils/crmPolicies'
 import { isDealSettled } from './utils/paymentReminders'
+import { useLeadActivity, sortByActivity } from './utils/leadActivity'
 
 
 // Fallback UUID generator for browsers without crypto.randomUUID (pre-Chrome 92).
@@ -50,6 +51,7 @@ export default function App() {
   const [tasksViewMode, setTasksViewMode] = useState('list') // 'list' | 'calendar' | 'final_step'
   const [filters, setFilters] = useState({ search: '', temperature: '', source: '', overdueOnly: false, qualStatus: '' })
   const qualLatest = useQualLatest()
+  const leadActivity = useLeadActivity()
   const [saving, setSaving] = useState(false)
 
   const [showAdd, setShowAdd] = useState(false)
@@ -507,17 +509,20 @@ export default function App() {
             <FilterBar clients={clients} filters={filters} onChange={setFilters} />
             <div className="board" style={{ flex: 1 }}>
               {PIPELINE_STAGES.map(stage => {
-                const stageClients = applyFilters(
+                const filtered = applyFilters(
                   clients.filter(c => c.stage === stage.key),
                   filters,
                   todayStr(),
                   qualLatest
                 )
+                // New leads: busiest on the PM Surya Ghar portal last month first
+                const stageClients = stage.key === 'lead' ? sortByActivity(filtered, leadActivity) : filtered
                 return (
                   <KanbanColumn
                     key={stage.key}
                     stage={stage}
                     clients={stageClients}
+                    activity={stage.key === 'lead' ? leadActivity : null}
                     onCardClick={setSelected}
                     onDragStart={setDraggedClient}
                     onDrop={handleDrop}

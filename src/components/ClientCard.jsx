@@ -3,7 +3,7 @@ import { TEMPERATURES } from '../stages'
 import { useQualLatest, qualStatusOf } from '../qualChecks'
 import { QualStatusBadge } from './DiscoveryTab'
 
-export default function ClientCard({ client, onClick, onDragStart }) {
+export default function ClientCard({ client, installs, onClick, onDragStart }) {
   const due = client.next_action_due ? formatDue(client.next_action_due) : null
   const wa = waLink(client.phone)
   const temp = TEMPERATURES.find(t => t.key === client.temperature)
@@ -78,6 +78,12 @@ export default function ClientCard({ client, onClick, onDragStart }) {
           </span>
         )}
         {lastContact && <span className="card-last-contact">Last: {lastContact}</span>}
+        {installs?.added != null && (
+          <span className={`card-installs ${installs.added > 0 ? 'card-installs-up' : ''}`}
+            title={`PM Surya Ghar: ${installs.added} installs added last month · ${installs.total} total (Gujarat)`}>
+            ☀ {installs.added > 0 ? `+${installs.added}` : installs.added} last month
+          </span>
+        )}
         <span style={{ marginLeft: 'auto' }} title="PSDM qualification status"><QualStatusBadge status={qualStatus} /></span>
       </div>
     </div>

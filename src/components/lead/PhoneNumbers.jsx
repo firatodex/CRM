@@ -5,7 +5,7 @@ import { supabase } from '../../supabase'
 // ── Phone numbers for a lead: the main number plus other contact people ──────
 // Every number gets the same row layout (name · role · number · remove), so the
 // columns line up. The last dialed number gets a green edge and one caption below.
-export const NUMBER_GRID = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 118px 22px 16px', alignItems: 'center', columnGap: 10 }
+export const NUMBER_GRID = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 118px 22px 14px 14px', alignItems: 'center', columnGap: 10 }
 
 export const cellInput = { width: '100%', minWidth: 0, border: 'none', background: 'transparent', fontFamily: 'var(--font)', padding: 0 }
 
@@ -37,8 +37,9 @@ export function CopyNumber({ phone }) {
   )
 }
 
-export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, editable, onEdit, onPhoneChange }) {
-  // Main number: shown like every other number (two halves, tap to call); ✎ switches it to a text box
+export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, editable, onEdit, onPhoneChange, onPhoneCommit }) {
+  // Every number shows in two halves (tap to call); ✎ switches it to a text box.
+  // onPhoneChange updates as you type; onPhoneCommit (optional) saves once you leave the box.
   const [editingPhone, setEditingPhone] = useState(false)
   const showPhoneInput = onPhoneChange && (editingPhone || !phone)
   return (
@@ -63,7 +64,8 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
       </div>
       {showPhoneInput ? (
         <input value={phone || ''} onChange={e => onPhoneChange(e.target.value)} placeholder="Add number" inputMode="tel"
-          aria-label="Main number" autoFocus={editingPhone} onBlur={() => setEditingPhone(false)}
+          aria-label={`Phone: ${name || 'contact'}`} autoFocus={editingPhone}
+          onBlur={() => { setEditingPhone(false); onPhoneCommit?.(phone || '') }}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur() }}
           style={{ ...cellInput, fontSize: 13, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums' }} />
       ) : phone ? (
@@ -72,15 +74,13 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
           style={{ fontSize: 13, color: 'var(--primary)', textDecoration: 'none', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.3px' }}>
           📞 {formatPhoneDisplay(phone)}
         </a>
-      ) : editable ? (
-        <input value="" onChange={e => onEdit('phone', e.target.value)} placeholder="Phone"
-          style={{ ...cellInput, fontSize: 13, color: 'var(--text-body)' }} />
       ) : <span />}
       <CopyNumber phone={phone} />
       {onPhoneChange && !showPhoneInput ? (
-        <button type="button" onClick={() => setEditingPhone(true)} title="Edit main number" aria-label="Edit main number"
+        <button type="button" onClick={() => setEditingPhone(true)} title="Edit number" aria-label={`Edit phone: ${name || 'contact'}`}
           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, padding: 0 }}>✎</button>
-      ) : onRemove ? (
+      ) : <span />}
+      {onRemove ? (
         <button onClick={onRemove} title="Remove"
           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, padding: 0 }}>×</button>
       ) : <span />}
@@ -138,6 +138,8 @@ export function LeadContactsSection({ clientId, mainPhone, onMainPhoneChange, on
         <NumberRow key={c.id} editable name={c.name} role={c.designation || ''} phone={c.phone}
           dialedLast={isLast(c.phone)} onDial={onDial}
           onEdit={(field, value) => updateContact(c.id, field, value)}
+          onPhoneChange={value => setContacts(prev => prev.map(x => x.id === c.id ? { ...x, phone: value } : x))}
+          onPhoneCommit={value => updateContact(c.id, 'phone', value.trim() || null)}
           onRemove={() => deleteContact(c.id)} />
       ))}
       {lastDialed && (

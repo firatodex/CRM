@@ -38,6 +38,9 @@ export function CopyNumber({ phone }) {
 }
 
 export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, editable, onEdit, onPhoneChange }) {
+  // Main number: shown like every other number (two halves, tap to call); ✎ switches it to a text box
+  const [editingPhone, setEditingPhone] = useState(false)
+  const showPhoneInput = onPhoneChange && (editingPhone || !phone)
   return (
     <div style={{
       ...NUMBER_GRID, padding: '7px 10px', borderRadius: 6, marginBottom: 4,
@@ -58,9 +61,10 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
           <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{role}</div>
         )}
       </div>
-      {onPhoneChange ? (
+      {showPhoneInput ? (
         <input value={phone || ''} onChange={e => onPhoneChange(e.target.value)} placeholder="Add number" inputMode="tel"
-          aria-label="Main number"
+          aria-label="Main number" autoFocus={editingPhone} onBlur={() => setEditingPhone(false)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur() }}
           style={{ ...cellInput, fontSize: 13, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums' }} />
       ) : phone ? (
         <a href={`tel:${phone.replace(/\s/g, '')}`} onClick={e => { e.stopPropagation(); onDial?.(phone) }}
@@ -73,7 +77,10 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
           style={{ ...cellInput, fontSize: 13, color: 'var(--text-body)' }} />
       ) : <span />}
       <CopyNumber phone={phone} />
-      {onRemove ? (
+      {onPhoneChange && !showPhoneInput ? (
+        <button type="button" onClick={() => setEditingPhone(true)} title="Edit main number" aria-label="Edit main number"
+          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, padding: 0 }}>✎</button>
+      ) : onRemove ? (
         <button onClick={onRemove} title="Remove"
           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, padding: 0 }}>×</button>
       ) : <span />}
@@ -123,7 +130,7 @@ export function LeadContactsSection({ clientId, mainPhone, onMainPhoneChange, on
   return (
     <div style={{ marginBottom: 10, width: '100%' }}>
       {onMainPhoneChange ? (
-        <NumberRow name="Main number" role="Primary" phone={mainPhone} dialedLast={isLast(mainPhone)} onPhoneChange={onMainPhoneChange} />
+        <NumberRow name="Main number" role="Primary" phone={mainPhone} dialedLast={isLast(mainPhone)} onDial={onDial} onPhoneChange={onMainPhoneChange} />
       ) : mainPhone && (
         <NumberRow name="Main number" role="Primary" phone={mainPhone} dialedLast={isLast(mainPhone)} onDial={onDial} />
       )}

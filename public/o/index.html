@@ -114,14 +114,9 @@
     root.appendChild(s1);
 
     root.appendChild(sec("02","Company logo","Appears on the quotations you create in your app. PNG is best.",null,true,[picker("logo","🖼️","Choose logo (PNG)","Square or wide, both are fine","image/png,image/jpeg")]));
-    root.appendChild(sec("03","Bank proof","A photo of a cancelled cheque or the first page of your passbook, so your quotations show your bank details.",null,true,[picker("cheque","🏦","Take or choose a photo","Cheque leaf or passbook page","image/*,application/pdf",true)]));
+    root.appendChild(sec("03","Bank details","Upload a photo of a cancelled cheque or the first page of your passbook. We use it to put your bank details on the quotations you create in your app.",null,true,[picker("cheque","🏦","Take or choose a photo","Cheque leaf or passbook page","image/*,application/pdf",true)]));
     var dob=el("input",{type:"date",max:new Date().toISOString().slice(0,10)});
     root.appendChild(sec("04","Owner's date of birth","So we can send you a birthday wish.",null,true,[dob]));
-
-    var agree=el("input",{type:"checkbox"});
-    var tx=el("div",{class:"terms"});tx.textContent=d.terms&&d.terms.text||"";
-    var det=el("details",{},[el("summary",{text:"Read the terms and conditions"}),tx]);
-    root.appendChild(sec("05","Terms and conditions","Please read and accept to continue.",null,false,[det,el("label",{class:"agree"},[agree,el("span",{text:"I have read and agree to the terms and conditions of Dyzen Solar Technologies."})])]));
 
     var btn=el("button",{class:"go",type:"button",text:"Submit"});
     var msg=el("div",{class:"msg"}),bar=el("div",{class:"bar"},[el("i")]);
@@ -130,9 +125,8 @@
     btn.addEventListener("click",function(){
       msg.className="msg";msg.textContent="";
       if(hasGst&&!files.gst){return fail("Please choose your GST certificate PDF, or tick “I don't have a GST number”.");}
-      if(!agree.checked){return fail("Please tick the box to accept the terms.");}
       var fd=new FormData();
-      fd.append("token",token);fd.append("has_gst",hasGst?"yes":"no");fd.append("agree","true");
+      fd.append("token",token);fd.append("has_gst",hasGst?"yes":"no");
       if(dob.value)fd.append("dob",dob.value);
       if(hasGst&&files.gst)fd.append("gst_pdf",files.gst,files.gst.name||"gst.pdf");
       if(files.logo)fd.append("logo",files.logo,files.logo.name||"logo");

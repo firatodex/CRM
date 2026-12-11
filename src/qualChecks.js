@@ -77,6 +77,7 @@ export function refreshQualChecks() {
         .from('qual_checks_latest')
         .select('client_id, check_key, passed, installs_per_month, recorded_at')
         .order('client_id')
+        .order('check_key') // tie-breaker: several rows per client, pages must not overlap
         .range(from, from + PAGE - 1)
       if (error) { console.error('qual_checks_latest', error); loading = null; return }
       ;(data || []).forEach(r => { (next[r.client_id] ??= {})[r.check_key] = r })

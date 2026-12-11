@@ -7,6 +7,12 @@ import { todayStr } from '../utils'
  * Final Step list, pipeline snapshots) and records today's pipeline snapshot once a day.
  * Returns the data, its setters (for optimistic updates) and the fetchers (for reloads).
  */
+// Safety net for paginated loads: keep the first copy of each row id.
+function dedupeById(rows) {
+  const seen = new Set()
+  return rows.filter(r => (seen.has(r.id) ? false : (seen.add(r.id), true)))
+}
+
 export function useCrmData() {
   const [clients, setClients] = useState([])
   const [contactLogs, setContactLogs] = useState([])
@@ -99,6 +105,7 @@ export function useCrmData() {
       const { data, error } = await supabase
         .from('clients').select('*')
         .order('created_at', { ascending: false })
+        .order('id', { ascending: true }) // tie-breaker: bulk imports share one created_at, and without it pages overlap (duplicate cards, missing leads)
         .range(from, from + batchSize - 1)
       if (isCancelled()) return
       if (error) { setError(error.message); break }
@@ -107,7 +114,7 @@ export function useCrmData() {
       if (data.length < batchSize) break
       from += batchSize
     }
-    setClients(allClients)
+    setClients(dedupeById(allClients))
     setLoading(false)
   }
 
@@ -122,6 +129,7 @@ export function useCrmData() {
       const { data, error } = await supabase
         .from('contact_log').select('*')
         .order('contacted_at', { ascending: false })
+        .order('id', { ascending: true }) // tie-breaker so pages never overlap
         .range(from, from + batchSize - 1)
       if (isCancelled()) return
       if (error) break
@@ -130,7 +138,7 @@ export function useCrmData() {
       if (data.length < batchSize) break
       from += batchSize
     }
-    setContactLogs(allLogs)
+    setContactLogs(dedupeById(allLogs))
   }
 
   async function fetchTasks(isCancelled = () => false) {

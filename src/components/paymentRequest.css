@@ -259,8 +259,8 @@
 }
 
 .payreq-top {
-  height: 22px;
-  background: #101c35;
+  height: 14px;
+  background: linear-gradient(90deg, #212c40 0 60%, #fa8b0f 60% 82%, #1b57d3 82% 100%);
   flex-shrink: 0;
 }
 
@@ -280,9 +280,57 @@
   flex-shrink: 0;
 }
 
+.payreq-brand {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.payreq-logo {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+}
+
+.payreq-brand p.payreq-seller {
+  margin: 4px 0 0;
+  color: #5f6b80;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.45;
+  max-width: 420px;
+}
+
+.payreq-seller strong {
+  color: #212c40;
+}
+
+.payreq-billto {
+  border-left: 3px solid #fa8b0f;
+  padding: 2px 0 2px 12px;
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+
+.payreq-billto-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #212c40;
+}
+
+.payreq-billto-line {
+  font-size: 10.5px;
+  color: #5f6b80;
+  margin-top: 2px;
+  line-height: 1.45;
+  max-width: 520px;
+}
+
 .payreq-brand h1 {
   margin: 0;
-  color: #101c35;
+  color: #212c40;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.3px;
@@ -306,7 +354,7 @@
 
 .payreq-doc h2 {
   margin: 0;
-  color: #ef772f;
+  color: #d9730a;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
@@ -315,6 +363,7 @@
 
 .payreq-doc p {
   margin: 4px 0 0;
+  line-height: 1.4;
   color: #748198;
   font-size: 10px;
 }
@@ -331,7 +380,7 @@
 }
 
 .payreq-eyebrow {
-  color: #ef772f;
+  color: #d9730a;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.6px;
@@ -343,7 +392,7 @@
   margin: 0;
   font-size: 26px;
   line-height: 1.2;
-  color: #101c35;
+  color: #212c40;
   font-weight: 700;
   letter-spacing: -0.5px;
   font-family: Arial, Helvetica, sans-serif;
@@ -361,13 +410,13 @@
   margin-top: 24px;
   border-radius: 10px;
   padding: 24px 28px;
-  background: #101c35;
+  background: #212c40;
   color: #fff;
   flex-shrink: 0;
 }
 
 .payreq-hero-label {
-  color: #ffc45d;
+  color: #fa8b0f;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.3px;
@@ -410,7 +459,7 @@
 
 .payreq-card h3 {
   margin: 0 0 14px;
-  color: #101c35;
+  color: #212c40;
   font-size: 14px;
   font-weight: 700;
   font-family: Arial, Helvetica, sans-serif;
@@ -446,8 +495,8 @@
   margin-top: 14px;
   padding: 14px 16px;
   border-radius: 8px;
-  background: #fff5e9;
-  border: 1px solid #ffd8a2;
+  background: #fff4e6;
+  border: 1px solid #fdd3a1;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -462,7 +511,7 @@
 }
 
 .payreq-total strong {
-  color: #d65e26;
+  color: #d9730a;
   font-size: 19px;
   font-weight: 800;
 }
@@ -524,9 +573,9 @@
 .payreq-upi {
   margin-top: auto;
   padding: 10px;
-  background: #eef3fb;
+  background: #eaf1fd;
   border-radius: 7px;
-  color: #33445f;
+  color: #1b57d3;
   font-size: 10.5px;
   font-weight: 700;
 }
@@ -551,12 +600,12 @@
 }
 
 .payreq-footer strong {
-  color: #101c35;
+  color: #212c40;
   font-size: 11px;
 }
 
 .payreq-thanks {
-  color: #ef772f;
+  color: #d9730a;
   font-weight: 800;
   white-space: nowrap;
 }

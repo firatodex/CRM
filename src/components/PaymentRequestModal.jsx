@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import QRCode from 'qrcode'
+import { supabase } from '../supabase'
 import {
+  billToFromProfile,
   fileToQrDataUrl,
+  formatDocDate,
   formatInrExact,
+  SELLER,
+  upiPayUrl,
   getPaymentRequestPayin,
   paymentRequestTotals,
   sanitizePdfName,
@@ -14,7 +20,7 @@ const COPY = {
   advance: {
     docSubtitle: 'Advance payment · Project kickoff',
     mainTitle: "Let's kick-start your project.",
-    mainSub: 'Thank you for choosing DYZEN Solar Technologies. Please use the details below to make the advance payment and confirm project commencement.',
+    mainSub: 'Thank you for choosing Dyzen Solar Technologies. Please use the details below to make the advance payment and confirm project commencement.',
     heroLabel: 'Requested advance',
     heroNote: 'Project advance before commencement',
     baseAmountLabel: 'Base amount (₹)',
@@ -24,8 +30,8 @@ const COPY = {
   },
   general: {
     docSubtitle: 'Payment request',
-    mainTitle: 'Your payment request from DYZEN.',
-    mainSub: 'Thank you for choosing DYZEN Solar Technologies. Please use the details below to complete your payment at your convenience.',
+    mainTitle: 'Your payment request from Dyzen.',
+    mainSub: 'Thank you for choosing Dyzen Solar Technologies. Please use the details below to complete your payment at your convenience.',
     heroLabel: 'Requested amount',
     heroNote: 'Payment request',
     baseAmountLabel: 'Amount (₹)',
@@ -33,12 +39,6 @@ const COPY = {
     totalLabel: 'Amount payable',
     modeStatus: 'General request',
   },
-}
-
-function eyebrowFor(client) {
-  if (!client) return 'Payment request'
-  if (client.company) return client.company
-  return client.name
 }
 
 function rupee(n) {
@@ -62,7 +62,12 @@ function PaymentRequestSheet({
   totals,
   gstEnabled,
   payin,
+  billTo,
+  upiQr,
+  issueDate,
+  dueDate,
 }) {
+  const qrSrc = upiQr || payin.qrDataUrl
   const baseText = rupee(totals.base)
   const gstText = rupee(totals.gst)
   const totalText = rupee(totals.total)
@@ -85,19 +90,36 @@ function PaymentRequestSheet({
         <div className="payreq-wrap">
           <div className="payreq-header">
             <div className="payreq-brand">
-              <h1>DYZEN Solar Technologies</h1>
-              <p>Powering a brighter tomorrow</p>
+              <img className="payreq-logo" src="/dyzen-logo.png" alt="" />
+              <div>
+                <h1>{SELLER.name}</h1>
+                <p className="payreq-seller">{SELLER.address}</p>
+                <p className="payreq-seller">
+                  GSTIN <strong>{SELLER.gstin}</strong> · {SELLER.phone} · {SELLER.email}
+                </p>
+              </div>
             </div>
             <div className="payreq-doc">
               <h2>PAYMENT REQUEST</h2>
               <p>{mode.docSubtitle}</p>
+              <p>Date: <strong>{formatDocDate(issueDate)}</strong></p>
+              {dueDate ? <p>Due by: <strong>{formatDocDate(dueDate)}</strong></p> : null}
             </div>
           </div>
 
           <div className="payreq-rule" />
 
+          {billTo?.name ? (
+            <div className="payreq-billto">
+              <div className="payreq-eyebrow">Billed to</div>
+              <div className="payreq-billto-name">{billTo.name}</div>
+              {billTo.contact ? <div className="payreq-billto-line">Attn: {billTo.contact}</div> : null}
+              {billTo.gstin ? <div className="payreq-billto-line">GSTIN {billTo.gstin}</div> : null}
+              {billTo.address ? <div className="payreq-billto-line">{billTo.address}</div> : null}
+            </div>
+          ) : null}
+
           <div className="payreq-intro">
-            <div className="payreq-eyebrow">{eyebrowFor(client)}</div>
             <h2 className="payreq-title">{mode.mainTitle}</h2>
             <p className="payreq-sub">{mode.mainSub}</p>
           </div>
@@ -107,7 +129,6 @@ function PaymentRequestSheet({
             <div className="payreq-hero-amount" data-field="hero">{heroAmount}</div>
             <div className="payreq-hero-note">
               {note || mode.heroNote}
-              {client?.name ? ` · ${client.name}` : ''}
             </div>
           </div>
 
@@ -141,13 +162,13 @@ function PaymentRequestSheet({
             <div className="payreq-card payreq-qr-card">
               <h3>Scan &amp; pay via UPI</h3>
               <div className="payreq-qr-box">
-                {payin.qrDataUrl
-                  ? <img src={payin.qrDataUrl} alt="" crossOrigin="anonymous" />
+                {qrSrc
+                  ? <img src={qrSrc} alt="" crossOrigin="anonymous" />
                   : <span className="payreq-qr-placeholder">QR CODE</span>}
               </div>
               <div className="payreq-qr-caption">
-                PhonePe • UPI transfer
-                {payin.upiId ? <><br />{payin.upiId}</> : null}
+                {upiQr ? 'Scan with any UPI app – amount is filled in' : 'Scan with any UPI app'}
+                {payin.upiId ? <><br />UPI ID: {payin.upiId}</> : null}
               </div>
               <div className="payreq-upi" data-field="upi">Pay {totalText} via UPI</div>
             </div>
@@ -179,8 +200,8 @@ function PaymentRequestSheet({
 
           <div className="payreq-footer">
             <div className="payreq-footer-left">
-              <strong>DYZEN Solar Technologies</strong><br />
-              This is a payment request, not a tax invoice.
+              <strong>{SELLER.name}</strong> · GSTIN {SELLER.gstin} · {SELLER.website}<br />
+              This is a payment request, not a tax invoice. A GST tax invoice is issued once payment is received.
             </div>
             <div className="payreq-thanks">Thank you for your business!</div>
           </div>
@@ -211,6 +232,20 @@ export default function PaymentRequestModal({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [savedFlash, setSavedFlash] = useState(false)
+  const [profile, setProfile] = useState(null)
+  const [upiQr, setUpiQr] = useState('')
+  const [dueDate, setDueDate] = useState('')
+  const issueDate = useMemo(() => new Date(), [])
+
+  // Client's GST billing details — shown on the PDF only when verified.
+  useEffect(() => {
+    let alive = true
+    if (!client?.id) { setProfile(null); return undefined }
+    supabase.from('client_billing_profile').select('*').eq('client_id', client.id).maybeSingle()
+      .then(({ data }) => { if (alive) setProfile(data || null) })
+    return () => { alive = false }
+  }, [client?.id])
+  const billTo = useMemo(() => billToFromProfile(client, profile), [client, profile])
 
   useEffect(() => {
     setPayin(getPaymentRequestPayin())
@@ -221,6 +256,22 @@ export default function PaymentRequestModal({
     () => paymentRequestTotals({ base: baseAmount, gstRate, gstEnabled }),
     [baseAmount, gstRate, gstEnabled]
   )
+
+  // UPI QR with the exact amount filled in, regenerated whenever the total changes.
+  useEffect(() => {
+    let alive = true
+    const url = upiPayUrl({
+      upiId: payin.upiId,
+      payeeName: payin.accountHolder,
+      amount: totals.total,
+      note: billTo.name ? `Dyzen - ${billTo.name}` : 'Dyzen payment',
+    })
+    if (!url || !(totals.total > 0)) { setUpiQr(''); return undefined }
+    QRCode.toDataURL(url, { margin: 1, width: 360, errorCorrectionLevel: 'M', color: { dark: '#212c40', light: '#ffffff' } })
+      .then(d => { if (alive) setUpiQr(d) })
+      .catch(() => { if (alive) setUpiQr('') })
+    return () => { alive = false }
+  }, [payin.upiId, payin.accountHolder, totals.total, billTo.name])
 
   function patchPayin(partial) {
     setPayin(prev => ({ ...prev, ...partial }))
@@ -457,8 +508,17 @@ export default function PaymentRequestModal({
             <span>{mode.totalLabel}{gstEnabled ? ` (incl. ${totals.gstRate}% GST)` : ''}</span>
             <strong>{rupee(totals.total)}</strong>
           </div>
+          <div className="payreq-editors-row" style={{ marginTop: 10 }}>
+            <div className="payreq-field">
+              <label htmlFor="payreq-due">Due by (optional)</label>
+              <input id="payreq-due" type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
+            </div>
+          </div>
           <small className="payreq-hint">
             Enter the amount above — that exact figure goes into the PDF. Not a tax invoice.
+            {client ? (billTo.gstin
+              ? ' Client GSTIN and address are printed (verified).'
+              : ' Client GSTIN is not printed: none verified for this client yet.') : ''}
           </small>
 
           <div className="payreq-divider" />
@@ -505,7 +565,7 @@ export default function PaymentRequestModal({
                     />
                   </div>
                   <div className="payreq-field">
-                    <label>UPI ID (optional)</label>
+                    <label>UPI ID (makes a QR with the amount filled in)</label>
                     <input
                       value={payin.upiId}
                       onChange={e => patchPayin({ upiId: e.target.value })}
@@ -560,6 +620,10 @@ export default function PaymentRequestModal({
           totals={totals}
           gstEnabled={gstEnabled}
           payin={payin}
+          billTo={billTo}
+          upiQr={upiQr}
+          issueDate={issueDate}
+          dueDate={dueDate}
         />,
         document.body
       )}

@@ -7,7 +7,7 @@ export const DEFAULT_PAYIN = {
   bankName: 'ICICI Bank',
   accountNumber: '058601526858',
   ifsc: 'ICIC0003245',
-  upiId: '',
+  upiId: 'dosaniafzal5a@ibl',
   qrDataUrl: '',
 }
 
@@ -16,7 +16,10 @@ export function getPaymentRequestPayin() {
     const raw = localStorage.getItem(PAYIN_KEY)
     if (!raw) return { ...DEFAULT_PAYIN }
     const parsed = JSON.parse(raw)
-    return { ...DEFAULT_PAYIN, ...(parsed && typeof parsed === 'object' ? parsed : {}) }
+    const merged = { ...DEFAULT_PAYIN, ...(parsed && typeof parsed === 'object' ? parsed : {}) }
+    // older saves had no UPI ID, or the wrong handle (@ybl); the PhonePe QR is dosaniafzal5a@ibl
+    if (!merged.upiId || merged.upiId === 'dosaniafzal5a@ybl') merged.upiId = DEFAULT_PAYIN.upiId
+    return merged
   } catch {
     return { ...DEFAULT_PAYIN }
   }
@@ -97,4 +100,38 @@ export function fileToQrDataUrl(file) {
     }
     img.src = url
   })
+}
+
+/** Dyzen's own details, printed on every customer-facing document. */
+export const SELLER = {
+  name: 'Dyzen Solar Technologies',
+  address: '607, Shreeji Signature Complex, Opp. Aashka Hospital, Sargasan, Gandhinagar – 382421, Gujarat',
+  gstin: '24CNIPD2882E1Z7',
+  phone: '+91 83202 27903',
+  email: 'afzal@afzaldosani.in',
+  website: 'dyzensolar.com',
+}
+
+/** UPI deep link with the amount filled in, for a scannable QR. */
+export function upiPayUrl({ upiId, payeeName, amount, note }) {
+  if (!upiId) return ''
+  const params = new URLSearchParams({ pa: upiId, pn: payeeName || SELLER.name, cu: 'INR' })
+  const n = Number(amount)
+  if (Number.isFinite(n) && n > 0) params.set('am', n.toFixed(2))
+  if (note) params.set('tn', String(note).slice(0, 60))
+  return `upi://pay?${params.toString()}`
+}
+
+/** Bill-to block: GSTIN and address appear only when they are verified for this client. */
+export function billToFromProfile(client, profile) {
+  const name = profile?.trade_name || client?.company || client?.name || ''
+  const contact = client?.name && client?.company ? client.name : ''
+  if (!profile || !profile.gst_verified) return { name, contact, gstin: '', address: '' }
+  return { name, contact, gstin: profile.gstin || '', address: profile.billing_address || '' }
+}
+
+export function formatDocDate(d) {
+  const dt = d instanceof Date ? d : new Date(d)
+  if (Number.isNaN(dt.getTime())) return ''
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 }

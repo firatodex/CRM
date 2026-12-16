@@ -12,6 +12,8 @@ import { JournalTab } from './journal/JournalTab'
 import { PortalInstalls } from './lead/PortalInstalls'
 import { LeadHeader } from './lead/LeadHeader'
 import { FoldSection } from './lead/FoldSection'
+import { CallInsightPlus } from './lead/CallInsightPlus'
+import { supabase } from '../supabase'
 import { tabsForStage, defaultTabForStage, validTab, clientMoneySummary } from '../utils/leadLayout'
 
 const DEBRIEF_FIELDS = [
@@ -52,6 +54,15 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
   const [rightTab, setRightTab]               = useState(() => defaultTabForStage(client.stage))
   const [saveWarning, setSaveWarning]         = useState(null)
   const [altContacts, setAltContacts]         = useState([])
+  const [insights, setInsights]               = useState([])
+
+  // Echo/Claude call analysis for this lead (read-only; fails quietly)
+  useEffect(() => {
+    let cancelled = false
+    supabase.from('call_insights').select('*').eq('client_id', client.id)
+      .then(({ data, error }) => { if (!cancelled && !error && data) setInsights(data) })
+    return () => { cancelled = true }
+  }, [client.id])
 
   // Last number actually dialed for this lead (from the call history)
   const lastDialedLog = useMemo(
@@ -216,6 +227,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
         )}
         {whatHappened && <div className="history-note">{whatHappened}</div>}
         {whatNext && <div className="history-next-action">→ {whatNext}</div>}
+        <CallInsightPlus insight={insights.find(i => i.contact_log_id === log.id)} />
         <div className="history-time">{formatDateTime(log.contacted_at)}</div>
       </div>
     )

@@ -101,71 +101,77 @@ body {
 .app { display: flex; flex-direction: column; min-height: 100vh; }
 
 .topbar {
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--border-light);
+  background: var(--navy);
   padding: 0 24px;
-  height: 52px;
+  height: 56px;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
+  gap: 16px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
   z-index: 100;
 }
 
-.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+/* The mark has a navy centre, so it sits on a white tile to stay true to the logo */
+.topbar-mark {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  background: #fff;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
 
 .topbar-logo {
   font-size: 15px;
-  font-weight: 800;
-  color: var(--link);
-  letter-spacing: -0.4px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.2px;
   white-space: nowrap;
 }
 
 .topbar-nav {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 2px;
-  background: var(--bg-light);
-  border-radius: 8px;
-  padding: 3px;
 }
 
 .nav-btn {
+  position: relative;
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
-  color: var(--text-light);
+  color: #C3CDDD;
   background: none;
   border: none;
-  border-radius: 6px;
-  padding: 5px 14px;
+  padding: 0 13px;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: color var(--transition), background var(--transition);
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
-.nav-btn:hover { color: var(--text-dark); }
+.nav-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 
 .nav-btn.active {
-  background: var(--bg-white);
-  color: var(--text-dark);
+  color: #fff;
   font-weight: 600;
-  box-shadow: var(--shadow-sm), inset 0 -2px 0 var(--primary);
+  box-shadow: inset 0 -3px 0 var(--orange);
 }
 
 .nav-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 10px;
   line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
 .nav-badge.green { background: var(--success-bg); color: var(--success); }
@@ -175,36 +181,64 @@ body {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .topbar-revenue {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-dark);
-  background: var(--bg-light);
-  padding: 4px 10px;
-  border-radius: 6px;
-  letter-spacing: -0.2px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.10);
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .btn-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
   background: none;
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
-  color: var(--text-light);
+  color: #C3CDDD;
+  flex-shrink: 0;
   transition: all var(--transition);
 }
 
 .btn-icon:hover {
-  background: var(--bg-light);
-  color: var(--text-dark);
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+}
+
+/* Tablets and phones: brand and actions on the first row, all tabs on a second row */
+@media (max-width: 1220px) {
+  .topbar { height: auto; flex-wrap: wrap; gap: 0 12px; padding: 0 16px; }
+  .topbar-left, .topbar-right { height: 52px; }
+  .topbar-nav {
+    order: 3;
+    flex: 1 0 calc(100% + 32px);
+    margin: 0 -16px;
+    padding: 0 6px;
+    height: 44px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .topbar-nav::-webkit-scrollbar { display: none; }
+  .btn-icon { width: 40px; height: 40px; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 0 12px; }
+  .topbar-nav { flex-basis: calc(100% + 24px); margin: 0 -12px; padding: 0 2px; }
+  .topbar-logo { font-size: 13px; line-height: 1.2; white-space: normal; width: 84px; }
+  .topbar-revenue { display: none; }
+  .topbar-right { gap: 0; }
+  .nav-btn { padding: 0 12px; }
 }
 
 .main { flex: 1; padding: 16px 24px 24px; display: flex; flex-direction: column; min-height: 0; }
@@ -1426,13 +1460,6 @@ body.modal-open {
 .flex-3 { flex: 3; }
 
 @media (max-width: 768px) {
-  .topbar-logo {
-    font-size: 12px;
-    max-width: 140px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   .dash-row {
     flex-direction: column;
   }
@@ -1602,15 +1629,12 @@ body.modal-open {
 
 /* ═══════════════ RESPONSIVE ═══════════════ */
 @media (max-width: 640px) {
-  .topbar { padding: 0 12px; height: 48px; }
-  .topbar-revenue { display: none; }
   .main { padding: 12px; }
   .board { gap: 8px; }
   .column { min-width: 200px; padding: 10px; }
   .modal { padding: 16px; }
   .detail-grid { grid-template-columns: 1fr; }
   .dash-hero { grid-template-columns: 1fr 1fr; }
-  .nav-btn { padding: 4px 10px; font-size: 12px; }
 }
 
 /* ── Board: full-height columns with per-column scroll ── */
@@ -1944,43 +1968,43 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, var(--bg-light) 0%, var(--border-light) 100%);
+  background: var(--navy);
   padding: 24px;
 }
 .login-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-white);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border-radius: 16px;
   box-shadow: var(--shadow-lg);
-  padding: 36px 32px;
+  padding: 40px 32px 28px;
   width: 100%;
-  max-width: 360px;
+  max-width: 380px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-top: 3px solid var(--primary);
 }
+/* Brand strip, as on the invoices: navy, orange, blue */
+.login-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, var(--navy) 0 34%, var(--orange) 34% 67%, var(--blue) 67%);
+}
+.login-mark { margin-bottom: 10px; }
 .login-title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
   letter-spacing: -0.4px;
   color: var(--text-dark);
   line-height: 1.25;
 }
-.login-title::after {
-  content: '';
-  display: block;
-  width: 28px;
-  height: 3px;
-  background: var(--primary);
-  border-radius: 2px;
-  margin-top: 10px;
-}
 .login-subtitle {
-  font-size: 13px;
-  color: var(--text-muted);
-  margin: 12px 0 8px;
+  font-size: 14px;
+  color: var(--text-light);
+  margin: 0 0 8px;
 }
 .login-label {
   font-size: 12px;

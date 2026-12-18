@@ -13,9 +13,10 @@ export default function TopBar({
   return (
     <div className="topbar">
       <div className="topbar-left">
+        <img className="topbar-mark" src="/dyzen-logo.svg" alt="" width="34" height="34" />
         <span className="topbar-logo">Dyzen Solar Technologies</span>
       </div>
-      <nav className="topbar-nav">
+      <nav className="topbar-nav" aria-label="Main">
         <button className={`nav-btn ${view === 'pipeline' ? 'active' : ''}`} onClick={() => onNavigate('pipeline')}>
           Pipeline
         </button>
@@ -41,7 +42,7 @@ export default function TopBar({
           Lessons
         </button>
         <button className={`nav-btn ${view === 'settings' ? 'active' : ''}`} onClick={() => onNavigate('settings')} title="Settings">
-          ⚙ Settings
+          Settings
         </button>
         {SHOW_DESK_NAV && (
           <button className={`nav-btn ${view === 'tasks' ? 'active' : ''}`} onClick={() => onNavigate('tasks')}>
@@ -73,18 +74,18 @@ export default function TopBar({
             {formatCurrency(pipelineRevenue)}
           </span>
         )}
-        <button className="btn-icon" onClick={onSearch} title="Search (/)">
+        <button className="btn-icon" onClick={onSearch} title="Search (/)" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
           </svg>
         </button>
-        <button className="btn-icon" onClick={onExport} title="Export data">
+        <button className="btn-icon" onClick={onExport} title="Export data" aria-label="Export data">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
           </svg>
         </button>
-        <button className="btn btn-primary btn-sm" onClick={onAddLead}>+ Add lead</button>
-        <button className="btn-icon" onClick={() => supabase.auth.signOut()} title="Sign out">
+        <button className="btn btn-primary btn-sm topbar-add" onClick={onAddLead}>+ Add lead</button>
+        <button className="btn-icon" onClick={() => supabase.auth.signOut()} title="Sign out" aria-label="Sign out">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
           </svg>

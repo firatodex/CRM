@@ -27,6 +27,7 @@ export default function Login() {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={handleSubmit}>
+        <img className="login-mark" src="/dyzen-logo.svg" alt="" width="56" height="56" />
         <h1 className="login-title">Dyzen Solar Technologies</h1>
         <p className="login-subtitle">{forgot ? 'Get a link to set a new password' : 'Sign in to continue'}</p>
 

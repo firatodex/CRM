@@ -10,27 +10,13 @@ export function toISTDateStr(contactedAtString) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════════════════
-export function MetricCard({ label, value, comparison, color = 'var(--text-dark)', trend = null, borderColor = 'var(--primary)' }) {
+export function MetricCard({ label, value, comparison, color = 'var(--text-dark)', trend = null, borderColor = 'var(--navy)' }) {
   return (
-    <div style={{
-      background: 'var(--bg-white)',
-      border: '1px solid var(--border-light)',
-      borderTop: `3px solid ${borderColor}`,
-      borderRadius: 12,
-      padding: '16px',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 8,
-      minWidth: 140,
-    }}>
-      <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-        {label}
-      </div>
-      <div style={{ fontSize: 24, fontWeight: 800, color, lineHeight: 1.2 }}>
-        {value}
-      </div>
+    <div className="kpi" style={{ borderTopColor: borderColor }}>
+      <div className="kpi-label">{label}</div>
+      <div className="kpi-value" style={{ color }}>{value}</div>
       {comparison && (
-        <div style={{ fontSize: 12, color: trend === 'up' ? 'var(--success)' : trend === 'down' ? 'var(--error)' : 'var(--text-muted)' }}>
+        <div className={`kpi-note ${trend ? `kpi-${trend}` : ''}`}>
           {trend === 'up' && '↑ '}{trend === 'down' && '↓ '}{comparison}
         </div>
       )}

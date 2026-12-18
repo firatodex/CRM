@@ -88,19 +88,19 @@ export function BusinessScoreboard({ clients, deals, payments, gstPaid = [] }) {
 
   return (
     <div className="dash-card">
-      <div className="dash-card-title" style={{ marginBottom: 16 }}>Business Scoreboard</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+      <div className="dash-card-title" >Business Scoreboard</div>
+      <div className="kpi-grid">
         <MetricCard
-          label="Revenue This Month"
+          label="Revenue this month"
           value={formatCurrency(revThis.total)}
           comparison={revLast.total > 0
             ? `${pctChange(revThis.total, revLast.total)}% vs ${monthName(lastMonth)} (${formatCurrency(revLast.total)})`
             : `nothing in ${monthName(lastMonth)}`}
           trend={revThis.total >= revLast.total ? 'up' : 'down'}
-          borderColor="var(--primary)"
+          borderColor="var(--navy)"
         />
         <MetricCard
-          label="Cash Collected"
+          label="Cash collected"
           value={formatCurrency(cashGross - cashGst)}
           comparison={cashGst > 0
             ? `yours, after ${formatCurrency(cashGst)} GST (${formatCurrency(cashGross)} received)`
@@ -109,13 +109,13 @@ export function BusinessScoreboard({ clients, deals, payments, gstPaid = [] }) {
           borderColor="var(--success)"
         />
         <MetricCard
-          label="Pending Collection"
+          label="Pending collection"
           value={formatCurrency(pendingTotal)}
           comparison={pendingPayments.length > 0
             ? `${pendingPayments.length} unpaid${overdueCount ? ` · ${overdueCount} overdue` : ''}`
             : 'All paid'}
           color={pendingTotal > 0 ? 'var(--warning)' : 'var(--success)'}
-          borderColor="var(--warning)"
+          borderColor="var(--orange)"
         />
         {lastMonthGstOpen ? (
           <MetricCard
@@ -125,7 +125,7 @@ export function BusinessScoreboard({ clients, deals, payments, gstPaid = [] }) {
               ? `overdue since ${gstDue} · mark it paid below once filed`
               : `due ${gstDue} · mark it paid below once filed`}
             color={gstOverdue ? 'var(--error)' : 'var(--warning)'}
-            borderColor={gstOverdue ? 'var(--error)' : 'var(--warning)'}
+            borderColor={gstOverdue ? 'var(--error)' : 'var(--orange)'}
           />
         ) : (
           <MetricCard
@@ -135,53 +135,50 @@ export function BusinessScoreboard({ clients, deals, payments, gstPaid = [] }) {
               ? `collected so far, due ${fmtDue(gstDueDate(thisMonth))} · ${monthName(lastMonth)} paid ✓`
               : `collected so far · keep aside, due ${fmtDue(gstDueDate(thisMonth))}`}
             color="var(--warning)"
-            borderColor="var(--warning)"
+            borderColor="var(--orange)"
           />
         )}
         <MetricCard
-          label="Deals Won This Month"
+          label="Deals won this month"
           value={wonThisMonth}
           comparison={`${wonLastMonth} in ${monthName(lastMonth)}`}
           trend={wonThisMonth >= wonLastMonth ? 'up' : 'down'}
-          borderColor="var(--primary)"
+          borderColor="var(--navy)"
         />
         <MetricCard
-          label="Average Deal Value"
+          label="Average deal value"
           value={formatCurrency(avgDeal)}
           comparison={avgDealLast > 0 ? `${formatCurrency(avgDealLast)} in ${monthName(lastMonth)}` : `nothing in ${monthName(lastMonth)}`}
-          color="var(--primary)"
-          borderColor="var(--primary)"
+          borderColor="var(--navy)"
         />
         <MetricCard
-          label="Win Rate"
+          label="Win rate"
           value={winRate === null ? '—' : `${winRate}%`}
           comparison={`${active.length} won, ${dead.length} lost`}
-          color={winRate > 30 ? 'var(--success)' : winRate > 10 ? 'var(--primary)' : 'var(--error)'}
-          borderColor="var(--chart-second)"
+          color={winRate > 30 ? 'var(--success)' : winRate > 10 ? 'var(--text-dark)' : 'var(--error)'}
+          borderColor="var(--blue)"
         />
         <MetricCard
-          label="Pipeline Reserve"
+          label="Pipeline reserve"
           value={`${reservePoints} pts`}
           comparison={`${contacted} contacted + ${freshProposals} fresh proposals × 7`}
-          color="var(--primary)"
-          borderColor="var(--primary)"
+          borderColor="var(--navy)"
         />
         <MetricCard
-          label="Active Proposals"
+          label="Active proposals"
           value={proposals.length}
           comparison={proposalValue > 0 ? `${formatCurrency(proposalValue)} potential` : 'no value entered'}
-          color="var(--primary)"
-          borderColor="var(--chart-second)"
+          borderColor="var(--blue)"
         />
         <MetricCard
-          label="GST Paid"
+          label="GST paid"
           value={latestGstPaid ? formatCurrency(latestGstPaid.amount) : '—'}
           comparison={latestGstPaid
             ? `${monthName(latestGstPaid.period)} · paid ${new Date(latestGstPaid.paid_at + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${formatCurrency(totalGstPaid)} total`
               + (unpaidMonths.length ? ` · not recorded: ${unpaidMonths.map(monthName).join(', ')}` : '')
             : 'none recorded yet'}
           color="var(--text-dark)"
-          borderColor="var(--warning)"
+          borderColor="var(--orange)"
         />
       </div>
     </div>

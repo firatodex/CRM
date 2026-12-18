@@ -48,11 +48,11 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
   return (
     <div className="dash-card">
       <div className="dash-card-title">Sales Funnel & Bottleneck Analysis</div>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>
+      <div className="dash-card-sub">
         Where is the pipeline leaking? Where are conversions stalling?
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+      <div className="dash-split">
         {/* Funnel */}
         <div>
           {funnel.map((item, idx) => {
@@ -62,10 +62,10 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
               <div key={item.stage} style={{ marginBottom: 12 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                   <div style={{ fontSize: 12, fontWeight: 600 }}>{item.stage}</div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--primary)' }}>{item.count}</div>
+                  <div style={{ fontSize: 12, fontWeight: 700 }}>{item.count}</div>
                 </div>
                 <div style={{
-                  height: 24,
+                  height: 18,
                   background: 'var(--bg-light)',
                   borderRadius: 6,
                   overflow: 'hidden',
@@ -73,7 +73,7 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
                   <div style={{
                     height: '100%',
                     width: `${width}%`,
-                    background: idx === 3 ? 'var(--success)' : 'var(--primary)',
+                    background: idx === 3 ? 'var(--success)' : 'var(--chart-main)',
                     transition: 'width 0.3s',
                   }} />
                 </div>
@@ -95,31 +95,31 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
               borderRadius: 8,
               padding: '12px',
             }}>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Lead → Contacted</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>{leadToContact}%</div>
+              <div className="stat-label">Lead → Contacted</div>
+              <div className="stat-value">{leadToContact}%</div>
             </div>
             <div style={{
               background: 'var(--bg-light)',
               borderRadius: 8,
               padding: '12px',
             }}>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Contacted → Proposal</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>{contactToProposal}%</div>
+              <div className="stat-label">Contacted → Proposal</div>
+              <div className="stat-value">{contactToProposal}%</div>
             </div>
             <div style={{
               background: 'var(--bg-light)',
               borderRadius: 8,
               padding: '12px',
             }}>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Proposal → Won</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: proposalToWon > 20 ? 'var(--success)' : 'var(--primary)', lineHeight: 1 }}>{proposalToWon}%</div>
+              <div className="stat-label">Proposal → Won</div>
+              <div className="stat-value" style={{ color: proposalToWon > 20 ? 'var(--success)' : 'var(--text-dark)' }}>{proposalToWon}%</div>
             </div>
           </div>
         </div>
       </div>
 
       {bottleneck && (
-        <div style={{ marginTop: 16, padding: '12px', background: 'var(--warning-bg)', borderRadius: 8, fontSize: 12, color: 'var(--warning)' }}>
+        <div className="dash-warning">
           {bottleneck}
         </div>
       )}

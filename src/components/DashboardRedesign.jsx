@@ -22,14 +22,14 @@ export default function DashboardRedesign({ clients = [], contactLogs = [], deal
 
   if (isLoading) {
     return (
-      <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>
-        Loading dashboard…
+      <div className="loading">
+        <div className="loading-spinner" />Loading dashboard…
       </div>
     )
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, padding: '24px' }}>
+    <div className="dashboard-page">
       {/* Section 1: Business Scoreboard */}
       <BusinessScoreboard clients={clients} deals={deals} payments={payments} gstPaid={gstPaid} />
 
@@ -47,7 +47,7 @@ export default function DashboardRedesign({ clients = [], contactLogs = [], deal
       <SalesCycleAnalysis clients={clients} contactLogs={contactLogs} />
 
       {/* Section 4: Sales Funnel & Bottleneck Analysis */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+      <div className="dash-two">
         <BottleneckAnalysis clients={clients} contactLogs={contactLogs} />
         <PipelineAge clients={clients} />
       </div>

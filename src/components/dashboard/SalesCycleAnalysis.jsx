@@ -68,23 +68,23 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
   return (
     <div className="dash-card">
       <div className="dash-card-title">Sales Cycle — First Contact to Close</div>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
+      <div className="dash-card-sub">
         Historical trend: is your sales cycle improving? Lower = faster closing.
       </div>
 
       {trendData.filter(d => d.count > 0).length === 0 ? (
-        <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div className="empty-col">
           No won deals yet to analyze
         </div>
       ) : (
         <>
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={trendData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="month" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
-              <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} allowDecimals={false} />
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
+              <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} allowDecimals={false} />
               <Tooltip
-                contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
+                contentStyle={{ fontSize: 12.5, borderRadius: 8, border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}
                 formatter={(v, name) => {
                   if (name === 'avgDays') return [v + ' days', 'Average']
                   if (name === 'count') return [v, 'Deals won']
@@ -94,9 +94,9 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               <Line isAnimationActive={false} 
                 type="monotone" 
                 dataKey="avgDays" 
-                stroke="var(--primary)" 
+                stroke="var(--chart-main)" 
                 strokeWidth={2.5} 
-                dot={{ fill: 'var(--primary)', r: 5 }}
+                dot={{ fill: 'var(--chart-main)', r: 4 }}
                 activeDot={{ r: 7 }}
                 name="avgDays"
               />
@@ -110,7 +110,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               padding: '12px',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)' }}>
+              <div className="stat-value">
                 {currentAvg}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -123,7 +123,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               padding: '12px',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--warning)' }}>
+              <div className="stat-value">
                 {currentMedian}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -136,7 +136,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               padding: '12px',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-dark)' }}>
+              <div className="stat-value">
                 {allCycles}
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -146,7 +146,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
           </div>
 
           {allCycles < 5 && (
-            <div style={{ marginTop: 12, padding: '12px', background: 'var(--warning-bg)', borderRadius: 8, fontSize: 12, color: 'var(--warning)' }}>
+            <div className="dash-warning">
               ⚠️ Small sample size ({allCycles} deals) — trend may not be reliable
             </div>
           )}

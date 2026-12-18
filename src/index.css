@@ -1427,19 +1427,45 @@ body.modal-open {
   background: var(--bg-white);
   border: 1px solid var(--border-light);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
   padding: 18px 20px;
+  min-width: 0;
 }
 
 .flex-1 { flex: 1; }
 .flex-2 { flex: 2; }
 
 .dash-card-title {
-  font-size: 14px;
+  font-size: var(--fs-section);
   font-weight: 700;
   color: var(--text-dark);
-  margin-bottom: 14px;
+  margin-bottom: 4px;
   letter-spacing: -0.2px;
 }
+
+.dash-card-sub { font-size: 13px; color: var(--text-light); margin-bottom: 14px; }
+.dash-warning { margin-top: 16px; padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--warning); background: var(--warning-bg); border-radius: var(--radius-xs); }
+
+.dashboard-page { display: flex; flex-direction: column; gap: 16px; }
+.dash-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.dash-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 1100px) { .dash-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .dash-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* KPI cards: the figure first, then what it is compared with */
+.kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+.kpi { border: 1px solid var(--border-light); border-top: 3px solid var(--navy); border-radius: var(--radius-sm); padding: 12px 14px; min-width: 0; }
+.kpi-label { font-size: 12.5px; font-weight: 600; color: var(--text-light); }
+.kpi-value { font-size: 26px; font-weight: 750; line-height: 1.25; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+.kpi-note { font-size: 12.5px; line-height: 1.4; color: var(--text-muted); margin-top: 2px; }
+.kpi-up { color: var(--success); }
+.kpi-down { color: var(--error); }
+@media (max-width: 640px) { .kpi { padding: 10px; } .kpi-value { font-size: 22px; } }
+
+.stat-value { font-size: 20px; font-weight: 750; line-height: 1.25; letter-spacing: -0.4px; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 12.5px; color: var(--text-muted); }
 
 /* Pipeline bars */
 .pipeline-bars { display: flex; flex-direction: column; gap: 10px; }

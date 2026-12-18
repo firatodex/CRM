@@ -62,13 +62,13 @@ export function ContactActivityGraph({ contactLogs }) {
   return (
     <div className="dash-card">
       <div className="dash-card-title">Contact Activity — Feeding the Engine</div>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
-        Daily contacts (blue) vs 7-day average (orange) — are you maintaining consistent activity?
+      <div className="dash-card-sub">
+        Daily contacts (navy) vs 7-day average (orange) — are you maintaining consistent activity?
       </div>
 
       <ResponsiveContainer width="100%" height={240}>
         <LineChart data={activityData} margin={{ top: 4, right: 20, left: -24, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
           <XAxis 
             dataKey="idx"
             interval={0}
@@ -82,9 +82,9 @@ export function ContactActivityGraph({ contactLogs }) {
               )
             }}
           />
-          <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
+          <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
           <Tooltip
-            contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
+            contentStyle={{ fontSize: 12.5, borderRadius: 8, border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}
             formatter={(v, name) => {
               if (name === 'contacts') return [v, 'Contacts today']
               if (name === 'avg7') return [v, '7-day average']
@@ -97,41 +97,41 @@ export function ContactActivityGraph({ contactLogs }) {
               return label
             }}
           />
-          {/* Daily contacts — blue line, subtle, smooth curve */}
-          <Line isAnimationActive={false} type="monotone" dataKey="contacts" stroke="var(--chart-second)" strokeWidth={1.5} dot={false} name="contacts" opacity={0.6} />
+          {/* Daily contacts — navy line, subtle, smooth curve */}
+          <Line isAnimationActive={false} type="monotone" dataKey="contacts" stroke="var(--chart-main)" strokeWidth={1.5} dot={false} name="contacts" opacity={0.5} />
           {/* 7-day average — orange line, bold, smooth curve */}
-          <Line isAnimationActive={false} type="monotone" dataKey="avg7" stroke="var(--primary)" strokeWidth={2.5} dot={false} name="avg7" />
+          <Line isAnimationActive={false} type="monotone" dataKey="avg7" stroke="var(--chart-highlight)" strokeWidth={3} dot={false} name="avg7" />
         </LineChart>
       </ResponsiveContainer>
 
       <div style={{ display: 'flex', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
         <div style={{ textAlign: 'left' }}>
-          <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)' }}>
+          <div className="stat-value">
             {Math.round(avg7Today)}/day
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>7-day average</div>
+          <div className="stat-label">7-day average</div>
         </div>
         <div style={{ textAlign: 'left' }}>
-          <div style={{ fontSize: 18, fontWeight: 800, color: monthTrend > 0 ? 'var(--success)' : monthTrend < 0 ? 'var(--error)' : 'var(--text-dark)' }}>
+          <div className="stat-value" style={{ color: monthTrend > 0 ? 'var(--success)' : monthTrend < 0 ? 'var(--error)' : 'var(--text-dark)' }}>
             {monthTrend > 0 ? '+' : ''}{monthTrend}%
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>30-day trend</div>
+          <div className="stat-label">30-day trend</div>
         </div>
         <div style={{ textAlign: 'left' }}>
-          <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-dark)' }}>
+          <div className="stat-value">
             {total30}
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>last 30 days</div>
+          <div className="stat-label">last 30 days</div>
         </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
-          <div style={{ width: 16, height: 1.5, background: 'var(--chart-second)', borderRadius: 1 }} />
+          <div style={{ width: 16, height: 2, opacity: 0.5, background: 'var(--chart-main)', borderRadius: 1 }} />
           Daily contacts
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
-          <div style={{ width: 16, height: 2, background: 'var(--primary)', borderRadius: 1 }} />
+          <div style={{ width: 16, height: 3, background: 'var(--chart-highlight)', borderRadius: 1 }} />
           7-day moving average
         </div>
       </div>

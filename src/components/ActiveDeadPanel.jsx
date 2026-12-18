@@ -16,14 +16,6 @@ const BADGE_TONES = {
   muted:  { bg: 'var(--bg-light)', color: 'var(--text-light)' },
 }
 
-function getRevenueColor(amount) {
-  const num = Number(amount) || 0
-  if (num >= 50000) return 'var(--success)'
-  if (num >= 20000) return 'var(--warning)'
-  if (num >= 5000) return 'var(--blue)'
-  return 'var(--text-light)'
-}
-
 function formatRelativeDate(dateStr) {
   if (!dateStr) return '—'
   const date = new Date(dateStr)
@@ -115,7 +107,6 @@ export default function ActiveDeadPanel({ clients, type, onCardClick, deals = []
           {filtered.map(c => {
             const wa = waLink(c.phone)
             const revenue = Number(c.potential_revenue) || 0
-            const revColor = getRevenueColor(revenue)
             const lastContact = formatRelativeDate(c.last_contacted_at)
             const payStatus = isActive ? paymentStatusForClient(c.id, deals, payments, today) : null
             const tone = payStatus ? BADGE_TONES[payStatus.tone] || BADGE_TONES.muted : null
@@ -128,11 +119,11 @@ export default function ActiveDeadPanel({ clients, type, onCardClick, deals = []
               >
                 <div className="client-card-header">
                   <div className="client-info-main">
-                    <div className="client-name">{c.name}</div>
-                    <div className="client-company">{c.company || 'No company'}</div>
+                    <div className="client-name">{c.company || c.name}</div>
+                    <div className="client-company">{c.company ? c.name : 'No company'}</div>
                   </div>
 
-                  <div className="client-revenue-badge" style={{ borderLeftColor: revColor }}>
+                  <div className="client-revenue-badge">
                     <div className="client-revenue-label">Potential</div>
                     <div className="client-revenue-value">
                       {formatCurrency(revenue)}

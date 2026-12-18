@@ -267,7 +267,7 @@ export default function PaymentsPage({
         gap: 16, marginBottom: 14, flexWrap: 'wrap',
       }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Payments</h1>
+          <h1>Payments</h1>
           <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
             {inboxTotals.count === 0 ? (
               <>Nothing to collect right now</>
@@ -307,10 +307,7 @@ export default function PaymentsPage({
       </div>
 
       {/* Secondary destinations (not equal tabs) */}
-      <div style={{
-        display: 'flex', gap: 4, marginBottom: 16, flexWrap: 'wrap',
-        borderBottom: '1px solid var(--border-light)', paddingBottom: 10,
-      }}>
+      <div className="page-tabs">
         {secondaryLinks.map(link => (
           <button
             key={link.key}
@@ -319,21 +316,7 @@ export default function PaymentsPage({
               setView(link.key)
               if (link.key === 'inbox') setShowMoreFilters(false)
             }}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: 13,
-              fontWeight: view === link.key ? 700 : 500,
-              color: view === link.key
-                ? 'var(--text)'
-                : link.alert ? 'var(--error)' : 'var(--text-muted)',
-              padding: '4px 10px',
-              borderRadius: 6,
-              textDecoration: view === link.key ? 'none' : 'underline',
-              textUnderlineOffset: 3,
-              backgroundColor: view === link.key ? 'var(--bg-light)' : 'transparent',
-            }}
+            className={`page-tab ${view === link.key ? 'page-tab-on' : link.alert ? 'page-tab-alert' : ''}`}
           >
             {link.label}
           </button>
@@ -356,16 +339,7 @@ export default function PaymentsPage({
                 key={chip.key}
                 type="button"
                 onClick={() => setAging(chip.key)}
-                style={{
-                  fontSize: 12,
-                  fontWeight: aging === chip.key ? 700 : 500,
-                  padding: '6px 12px',
-                  borderRadius: 999,
-                  border: `1px solid ${aging === chip.key ? 'var(--selected)' : 'var(--border)'}`,
-                  background: aging === chip.key ? 'var(--selected)' : 'var(--bg-white)',
-                  color: aging === chip.key ? '#fff' : 'var(--text)',
-                  cursor: 'pointer',
-                }}
+                className={`chip ${aging === chip.key ? 'chip-on' : ''}`}
               >
                 {chip.label}
               </button>

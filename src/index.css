@@ -410,16 +410,17 @@ input:focus, select:focus, textarea:focus {
 .card {
   background: var(--bg-white);
   border: 1px solid var(--border-light);
+  border-left: 4px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 12px;
+  padding: 12px 12px 12px 10px;
   cursor: grab;
-  transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .card:hover {
-  border-color: var(--primary);
+  border-color: var(--disabled);
   box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 
 .card:active { cursor: grabbing; }
@@ -443,10 +444,11 @@ input:focus, select:focus, textarea:focus {
 .temp-badge-sm { font-size: 11.5px; }
 
 .card-name {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--text-dark);
   letter-spacing: -0.2px;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -456,63 +458,94 @@ input:focus, select:focus, textarea:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--whatsapp-line);
+  border-radius: var(--radius-xs);
   color: var(--whatsapp);
-  text-decoration: none;
+  background: var(--whatsapp-bg);
+  cursor: pointer;
   flex-shrink: 0;
-  opacity: 0.6;
-  transition: opacity var(--transition);
+  transition: background var(--transition);
 }
-.wa-btn:hover { opacity: 1; }
+.wa-btn:hover { background: var(--whatsapp-line); }
 
 .card-company {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-light);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .card-revenue {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--success);
-  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-dark);
+  font-variant-numeric: tabular-nums;
 }
 
 .card-action {
-  font-size: 12px;
-  background: var(--primary-light);
-  color: var(--link);
-  border-radius: var(--radius-xs);
-  padding: 4px 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--orange-tint);
+  border-left: 3px solid var(--orange);
+  color: var(--text-dark);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  padding: 6px 10px;
   line-height: 1.4;
-  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 8px;
 }
 
-.card-due { font-size: 11.5px; color: var(--text-light); font-weight: 500; }
-.card-due.overdue { color: var(--error); font-weight: 600; }
-.card-due.today { color: var(--warning); font-weight: 600; }
-.card-due.tomorrow { color: var(--link); }
+
+.card-progress {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--success);
+  background: var(--success-bg);
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Due date: overdue is the only solid red on a card, so it is seen first */
+.due-chip {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--text-light);
+  background: var(--bg-light);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.due-chip.overdue { color: #fff; background: var(--error); }
+.due-chip.today { color: var(--warning); background: var(--warning-bg); }
+.due-chip.tomorrow { color: var(--blue); background: var(--blue-tint); }
+.due-chip.done { color: var(--success); background: var(--success-bg); }
 
 .card-last-contact {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 /* PM Surya Ghar installs added last month (Lead column is sorted by this) */
-.card-installs { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-.card-installs-up { color: var(--success); }
+.card-installs { font-size: 12px; font-weight: 600; color: var(--text-body); background: var(--bg-light); border-radius: 6px; padding: 2px 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-installs-up { color: var(--success); background: var(--success-bg); }
 
 /* ═══════════════ REMINDERS VIEW ═══════════════ */
 .reminders-view {
@@ -1974,10 +2007,14 @@ body.modal-open {
 .today-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   flex-shrink: 0;
   margin-bottom: 12px;
 }
+
+.today-count { font-size: 14px; font-weight: 600; color: var(--text-light); }
+.today-note { font-size: 12.5px; color: var(--text-muted); margin-left: auto; }
 
 /* ── Email button — matches WhatsApp style ── */
 .btn-email {
@@ -2186,15 +2223,9 @@ body.modal-open {
 
 /* ── Card overdue indicator ── */
 .card.card-overdue {
-  border-left: 3px solid var(--error);
+  border-left-color: var(--error);
 }
 
-/* ── Card action clamped to 1 line ── */
-.card-action-clamped {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* ── List panel controls (sort + search) ── */
 .list-controls {

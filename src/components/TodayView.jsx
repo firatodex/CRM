@@ -37,7 +37,7 @@ function priorityScore(client) {
   return score
 }
 
-function TodayColumn({ stage, clients, onCardClick, draggedClient, onDragStart, onDrop }) {
+function TodayColumn({ stage, clients, activity, onCardClick, draggedClient, onDragStart, onDrop }) {
   const [dragOver, setDragOver] = useState(false)
   const isDragTarget = !!draggedClient && draggedClient.stage !== stage.key
 
@@ -58,11 +58,12 @@ function TodayColumn({ stage, clients, onCardClick, draggedClient, onDragStart, 
       </div>
       <div className="cards" style={{ overflowY: 'auto', flex: 1, minHeight: 0 }}>
         {clients.length === 0
-          ? <div className="empty-col">{dragOver ? 'Drop here' : 'No leads due'}</div>
+          ? <div className="empty-col">{dragOver ? 'Drop here' : 'Nothing due here'}</div>
           : clients.map(c => (
               <ClientCard
                 key={c.id}
                 client={c}
+                installs={activity?.[c.id]}
                 onClick={onCardClick}
                 onDragStart={onDragStart}
               />
@@ -77,6 +78,7 @@ export default function TodayView({
   clients,
   deals = [],
   payments = [],
+  activity,
   onCardClick,
   onDragStart,
   draggedClient,
@@ -96,19 +98,20 @@ export default function TodayView({
   }))
 
   const totalDue = dueLeads.length
+  const overdueCount = dueLeads.filter(c => c.next_action_due < today).length
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, marginBottom: 12, flexWrap: 'wrap' }}>
+      <div className="today-header">
+        <h1>Today</h1>
         {totalDue > 0
-          ? <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--error)', background: 'var(--error-bg)', padding: '2px 10px', borderRadius: 20 }}>
-              {totalDue} lead{totalDue === 1 ? '' : 's'} need attention
-            </span>
-          : <span style={{ fontSize: 12, color: 'var(--success)', fontWeight: 600 }}>✓ Pipeline caught up</span>
+          ? <>
+              <span className="today-count">{totalDue} lead{totalDue === 1 ? '' : 's'} to call</span>
+              {overdueCount > 0 && <span className="due-chip overdue">{overdueCount} overdue</span>}
+            </>
+          : <span className="due-chip done">✓ Pipeline caught up</span>
         }
-        <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 'auto' }}>
-          Priority sorted within each stage
-        </span>
+        <span className="today-note">Most urgent first in each stage</span>
       </div>
 
       <div className="board" style={{ flex: 1 }}>
@@ -117,6 +120,7 @@ export default function TodayView({
             key={col.key}
             stage={col}
             clients={col.clients}
+            activity={activity}
             onCardClick={onCardClick}
             onDragStart={onDragStart}
             onDrop={onDrop || (() => {})}

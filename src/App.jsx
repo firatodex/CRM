@@ -535,6 +535,7 @@ export default function App() {
         ) : view === 'today' ? (
           <TodayView
             clients={clients}
+            activity={leadActivity}
             deals={deals}
             payments={payments}
             onCardClick={setSelected}

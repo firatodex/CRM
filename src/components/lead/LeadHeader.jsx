@@ -6,9 +6,9 @@ import { CopyNumber } from './PhoneNumbers'
 // Name and company are edited in the Business section; here they are only shown.
 
 const TONE = {
-  danger: { color: '#B91C1C', bg: '#FDECEC' },
-  warn:   { color: '#B45309', bg: '#FEF3C7' },
-  ok:     { color: '#15803D', bg: '#E8F9EE' },
+  danger: { color: 'var(--error)', bg: 'var(--error-bg)' },
+  warn:   { color: 'var(--warning)', bg: 'var(--warning-bg)' },
+  ok:     { color: 'var(--success)', bg: 'var(--success-bg)' },
   muted:  { color: 'var(--text-light)', bg: 'var(--bg-light)' },
 }
 
@@ -39,11 +39,11 @@ export function LeadHeader({ form, money, onDial }) {
   return (
     <div className="lead-header">
       <div className="lead-header-who">
-        <div className="lead-header-name">{form.name || 'Unnamed lead'}</div>
-        {form.company && <div className="lead-header-company">{form.company}</div>}
+        <div className="lead-header-name">{form.company || form.name || 'Unnamed lead'}</div>
+        {form.company && form.name && form.name !== form.company && <div className="lead-header-company">{form.name}</div>}
         <div className="lead-header-pills">
-          {stage && <Pill color={stage.color} bg={`${stage.color}1A`}>{stage.label}</Pill>}
-          {!isActive && temp && <Pill color={temp.color} bg={`${temp.color}14`}>{temp.emoji} {temp.label}</Pill>}
+          {stage && <Pill color={stage.text} bg={`${stage.color}1A`}>{stage.label}</Pill>}
+          {!isActive && temp && <Pill color={temp.text} bg={`${temp.color}14`}>{temp.emoji} {temp.label}</Pill>}
           {form.source && <Pill>{form.source}</Pill>}
           {form.district && <Pill>📍 {form.district}</Pill>}
         </div>

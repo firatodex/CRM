@@ -123,7 +123,7 @@ function EmailSection({ value, onSave }) {
       <div style={{ borderTop: '1px solid var(--border-light)', marginTop: 14, paddingTop: 14 }}>
         <div className="field">
           <label>API key {keyStatus?.is_set
-            ? <span style={{ color: '#16A34A', fontWeight: 600 }}>· set{keyStatus.updated_at ? ` (updated ${new Date(keyStatus.updated_at).toLocaleDateString('en-IN')})` : ''}</span>
+            ? <span style={{ color: 'var(--success)', fontWeight: 600 }}>· set{keyStatus.updated_at ? ` (updated ${new Date(keyStatus.updated_at).toLocaleDateString('en-IN')})` : ''}</span>
             : <span style={{ color: 'var(--error)', fontWeight: 600 }}>· not set</span>}</label>
           <div style={{ display: 'flex', gap: 8 }}>
             <input type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder={keyStatus?.is_set ? 'Paste a new key to replace it' : 'Paste the API key'} style={{ flex: 1 }} />

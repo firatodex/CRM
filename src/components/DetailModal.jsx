@@ -12,6 +12,7 @@ import { JournalTab } from './journal/JournalTab'
 import { PortalInstalls } from './lead/PortalInstalls'
 import { LeadHeader } from './lead/LeadHeader'
 import { FoldSection } from './lead/FoldSection'
+import { ProgressToggle } from './lead/ProgressToggle'
 import { CallInsightPlus } from './lead/CallInsightPlus'
 import { supabase } from '../supabase'
 import { tabsForStage, defaultTabForStage, validTab, clientMoneySummary } from '../utils/leadLayout'
@@ -209,19 +210,13 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
         <div className="history-method">
           {log.method}
           {log.progress && (
-            <span
-              title="Marked as progress"
-              style={{
-                marginLeft: 6, fontSize: 10.5, fontWeight: 700, color: '#16a34a',
-                background: 'rgba(22,163,74,0.1)', borderRadius: 4, padding: '1px 5px'
-              }}
-            >
+            <span className="card-progress" title="Marked as progress">
               📈 progress
             </span>
           )}
         </div>
         {log.dialed_phone && (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
             📞 {dialNumbers.find(n => samePhone(n.phone, log.dialed_phone))?.label || 'Dialed'} · {formatPhoneDisplay(log.dialed_phone)}
           </div>
         )}
@@ -376,14 +371,14 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
             {tab === 'Log' && (
               <div style={{ overflowY: 'auto', flex: 1, minHeight: 0, paddingRight: 2 }}>
                 {(form.next_action || form.next_action_due) && (
-                  <div className="next-action-summary" style={{ marginBottom: 10 }}>
-                    <div style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 3, fontWeight: 500 }}>NEXT ACTION</div>
-                    {form.next_action && <div style={{ fontSize: 13, color: 'var(--text1)' }}>{form.next_action}</div>}
+                  <div className="next-action-summary">
+                    <span className="next-action-label">Next action</span>
+                    {form.next_action && <span className="next-action-text">{form.next_action}</span>}
                     {form.next_action_due && (
-                      <div style={{ fontSize: 12, color: form.next_action_due < todayStr() ? 'var(--danger)' : 'var(--text2)', marginTop: 2 }}>
+                      <span className={`due-chip ${form.next_action_due < todayStr() ? 'overdue' : ''}`}>
                         Due: {new Date(form.next_action_due + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        {form.next_action_time && <span style={{ marginLeft: 6, fontWeight: 600 }}>@ {form.next_action_time}</span>}
-                      </div>
+                        {form.next_action_time && <span> @ {form.next_action_time}</span>}
+                      </span>
                     )}
                   </div>
                 )}
@@ -391,7 +386,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                 {/* Read-only view of tasks attached to this lead — created/managed from the Tasks tab */}
                 {tasks.length > 0 && (
                   <div style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 4, fontWeight: 500 }}>OPEN TASKS</div>
+                    <div className="debrief-title">Open tasks</div>
                     {tasks.map(t => {
                       const info = TASK_TYPES.find(tt => tt.key === t.task_type) || TASK_TYPES[TASK_TYPES.length - 1]
                       return (
@@ -414,27 +409,11 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                   </div>
                 )}
 
-                <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-                  <button
-                    onClick={() => setShowSmartDump(false)}
-                    style={{
-                      flex: 1, padding: '6px 0', fontSize: 12, fontWeight: 600,
-                      border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer',
-                      background: !showSmartDump ? 'var(--primary)' : 'transparent',
-                      color: !showSmartDump ? '#fff' : 'var(--text-light)',
-                    }}
-                  >
+                <div className="segmented">
+                  <button type="button" className={!showSmartDump ? 'segment-on' : ''} onClick={() => setShowSmartDump(false)}>
                     Manual log
                   </button>
-                  <button
-                    onClick={() => setShowSmartDump(true)}
-                    style={{
-                      flex: 1, padding: '6px 0', fontSize: 12, fontWeight: 600,
-                      border: '1px solid var(--primary)', borderRadius: 6, cursor: 'pointer',
-                      background: showSmartDump ? 'var(--primary)' : 'transparent',
-                      color: showSmartDump ? '#fff' : 'var(--primary)',
-                    }}
-                  >
+                  <button type="button" className={showSmartDump ? 'segment-on' : ''} onClick={() => setShowSmartDump(true)}>
                     ✦ AI parse
                   </button>
                 </div>
@@ -449,7 +428,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
 
                 {!showSmartDump && (
                   <div className="log-form log-form-rich">
-                    <div className="log-method-row" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <div className="log-method-row">
                       {LOG_METHODS.map(m => (
                         <button
                           key={m}
@@ -459,70 +438,51 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                           {m}
                         </button>
                       ))}
-                      <div
-                        onClick={() => setLogProgress(p => !p)}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 5, marginLeft: 4,
-                          cursor: 'pointer', userSelect: 'none', padding: '3px 0'
-                        }}
-                      >
-                        <div style={{
-                          width: 16, height: 16, borderRadius: 4, border: '2px solid',
-                          borderColor: logProgress ? '#16a34a' : 'var(--border)',
-                          background: logProgress ? '#16a34a' : 'transparent',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
-                        }}>
-                          {logProgress && <span style={{ color: '#fff', fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✓</span>}
-                        </div>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? '#16a34a' : 'var(--text-light)' }}>
-                          Progress
-                        </span>
-                      </div>
                     </div>
+
+                    <ProgressToggle on={logProgress} onToggle={() => setLogProgress(p => !p)} />
 
                     {logMethod === 'Phone call' && (
                       <DialedPicker numbers={dialNumbers} value={effectiveDialed} onChange={setDialedPhone} />
                     )}
 
                     {showDebrief && (
-                      <div style={{ marginTop: 10, padding: '10px 12px', background: 'var(--bg-light)', borderRadius: 8, borderLeft: '3px solid var(--primary)' }}>
-                        <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--primary)', letterSpacing: '0.5px', textTransform: 'uppercase', marginBottom: 6 }}>After-call debrief</div>
-                        {DEBRIEF_FIELDS.map(f => (
-                          <div key={f.key} style={{ display: 'grid', gridTemplateColumns: '82px 1fr', alignItems: 'center', gap: 6, marginBottom: 5 }}>
-                            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-body)', fontFamily: 'ui-monospace, Menlo, monospace', whiteSpace: 'nowrap' }}>{f.n} {f.key}:</span>
-                            <input value={debrief[f.key]} placeholder={f.hint}
-                              onChange={e => setDebrief(d => ({ ...d, [f.key]: e.target.value }))}
-                              style={{ fontSize: 12.5, padding: '5px 8px' }} />
-                          </div>
-                        ))}
+                      <div className="debrief">
+                        <div className="debrief-title">After-call debrief</div>
+                        <div className="debrief-grid">
+                          {DEBRIEF_FIELDS.map(f => (
+                            <label key={f.key} className="debrief-row">
+                              <span>{f.n} {f.key}</span>
+                              <input value={debrief[f.key]} placeholder={f.hint} title={f.hint}
+                                onChange={e => setDebrief(d => ({ ...d, [f.key]: e.target.value }))} />
+                            </label>
+                          ))}
+                        </div>
                       </div>
                     )}
 
-                    <div className="field" style={{ marginTop: 10 }}>
-                      <label style={{ fontSize: 12, color: 'var(--text2)' }}>What happened?</label>
+                    <div className="field">
+                      <label>What happened?</label>
                       <textarea
                         value={logWhatHappened}
                         onChange={e => setLogWhatHappened(e.target.value)}
                         placeholder="Describe the conversation, outcome, objections..."
-                        rows={3}
+                        rows={2}
                       />
                     </div>
 
-                    <div className="field">
-                      <label style={{ fontSize: 12, color: 'var(--text2)' }}>What happens next?</label>
+                    <div className="field log-next">
+                      <label>What happens next?</label>
                       <input
                         value={logWhatNext}
                         onChange={e => setLogWhatNext(e.target.value)}
-                        placeholder="Specific next step..."
+                        placeholder="Specific next step..." title="Becomes the next action on the card when saved"
                       />
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>
-                        Updates the card's next action when saved
-                      </div>
                     </div>
 
-                    <div className="field">
-                      <label style={{ fontSize: 12, color: 'var(--text2)' }}>Due date</label>
-                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div className="field log-due">
+                      <label>Due date</label>
+                      <div className="due-row">
                         <button className={`quick-date-btn ${logDue === daysFromToday(0) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(0))}>Today</button>
                         <button className={`quick-date-btn ${logDue === daysFromToday(1) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(1))}>Tomorrow</button>
                         <button className={`quick-date-btn ${logDue === daysFromToday(7) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(7))}>+7 days</button>
@@ -536,17 +496,17 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                             style={{ fontSize: 12, padding: '5px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-xs)', fontFamily: 'var(--font)', minWidth: 100 }}
                           />
                         )}
-                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
+                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11.5, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
                       </div>
                       {logDue && !logTime && (
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>Time is optional — leave blank for anytime</div>
+                        <div className="field-hint">Time is optional — leave blank for anytime</div>
                       )}
                     </div>
 
                     {/* No separate Save Log button — the footer Save handles everything */}
                     {hasLog && (
-                      <div style={{ fontSize: 11, color: 'var(--primary)', marginTop: 6, fontWeight: 500 }}>
-                        ↓ Click Save to save fields + log this interaction
+                      <div className="log-ready">
+                        Ready: Save + Log stores the fields and this call
                       </div>
                     )}
                   </div>
@@ -554,35 +514,31 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
 
                 {showSmartDump && logWhatHappened && (
                   <div className="log-form log-form-rich" style={{ marginTop: 10 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', marginBottom: 8 }}>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', marginBottom: 8 }}>
                       ✦ AI-filled — review and save
                     </div>
-                    <div className="log-method-row" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <div className="log-method-row">
                       {LOG_METHODS.map(m => (
                         <button key={m} className={`log-method-btn ${logMethod === m ? 'active' : ''}`} onClick={() => setLogMethod(m)}>{m}</button>
                       ))}
-                      <div onClick={() => setLogProgress(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 5, marginLeft: 4, cursor: 'pointer', userSelect: 'none', padding: '3px 0' }}>
-                        <div style={{ width: 16, height: 16, borderRadius: 4, border: '2px solid', borderColor: logProgress ? '#16a34a' : 'var(--border)', background: logProgress ? '#16a34a' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                          {logProgress && <span style={{ color: '#fff', fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✓</span>}
-                        </div>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? '#16a34a' : 'var(--text-light)' }}>Progress</span>
-                      </div>
                     </div>
+
+                    <ProgressToggle on={logProgress} onToggle={() => setLogProgress(p => !p)} />
 
                     {logMethod === 'Phone call' && (
                       <DialedPicker numbers={dialNumbers} value={effectiveDialed} onChange={setDialedPhone} />
                     )}
-                    <div className="field" style={{ marginTop: 8 }}>
-                      <label style={{ fontSize: 12, color: 'var(--text2)' }}>What happened?</label>
+                    <div className="field">
+                      <label>What happened?</label>
                       <textarea value={logWhatHappened} onChange={e => setLogWhatHappened(e.target.value)} rows={3} />
                     </div>
-                    <div className="field">
-                      <label style={{ fontSize: 12, color: 'var(--text2)' }}>What happens next?</label>
+                    <div className="field log-next">
+                      <label>What happens next?</label>
                       <input value={logWhatNext} onChange={e => setLogWhatNext(e.target.value)} />
                     </div>
-                    <div className="field">
-                      <label style={{ fontSize: 12, color: 'var(--text2)' }}>Due date</label>
-                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div className="field log-due">
+                      <label>Due date</label>
+                      <div className="due-row">
                         <button className={`quick-date-btn ${logDue === daysFromToday(0) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(0))}>Today</button>
                         <button className={`quick-date-btn ${logDue === daysFromToday(1) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(1))}>Tomorrow</button>
                         <button className={`quick-date-btn ${logDue === daysFromToday(7) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(7))}>+7 days</button>
@@ -596,15 +552,15 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                             style={{ fontSize: 12, padding: '5px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-xs)', fontFamily: 'var(--font)', minWidth: 100 }}
                           />
                         )}
-                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
+                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11.5, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
                       </div>
                       {logDue && !logTime && (
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>Time is optional — leave blank for anytime</div>
+                        <div className="field-hint">Time is optional — leave blank for anytime</div>
                       )}
                     </div>
                     {hasLog && (
-                      <div style={{ fontSize: 11, color: 'var(--primary)', marginTop: 6, fontWeight: 500 }}>
-                        ↓ Click Save to save fields + log this interaction
+                      <div className="log-ready">
+                        Ready: Save + Log stores the fields and this call
                       </div>
                     )}
                   </div>
@@ -651,8 +607,8 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
           }}>
             Cancel
           </button>
-          <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-            {saveLabel} <span style={{ opacity: 0.6, fontSize: 11 }}>⌘S</span>
+          <button className="btn btn-primary btn-save" onClick={handleSave} disabled={saving}>
+            {saveLabel} <span className="btn-shortcut">⌘S</span>
           </button>
         </div>
       </div>

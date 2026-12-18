@@ -69,7 +69,7 @@ export default function RecordPaymentConfirm({
       >
         <div
           id="mark-paid-title"
-          style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}
+          style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', marginBottom: 6 }}
         >
           Mark as paid?
         </div>
@@ -116,7 +116,7 @@ export default function RecordPaymentConfirm({
             {busy ? 'Saving…' : 'Yes, mark paid'}
           </button>
         </div>
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 10, textAlign: 'center' }}>
+        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 10, textAlign: 'center' }}>
           Press Enter to confirm · Esc to cancel
         </div>
       </div>

@@ -51,20 +51,20 @@ export function PipelineAge({ clients }) {
   return (
     <div className="dash-card">
       <div className="dash-card-title">Pipeline Age — Proposal Stalling Risk</div>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>
+      <div className="dash-card-sub">
         How long have opportunities been sitting? Older proposals need urgency.
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+      <div className="dash-split">
         <div>
           <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12 }}>All Pipeline</div>
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={ageData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="age" tick={{ fontSize: 9, fill: 'var(--text-muted)' }} />
-              <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-              <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6 }} />
-              <Bar isAnimationActive={false} dataKey="count" fill="var(--primary)" radius={[6, 6, 0, 0]} />
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="age" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
+              <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
+              <Tooltip contentStyle={{ fontSize: 11.5, borderRadius: 6 }} />
+              <Bar isAnimationActive={false} dataKey="count" fill="var(--chart-main)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -73,18 +73,18 @@ export function PipelineAge({ clients }) {
           <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12 }}>Proposals Only (Risk)</div>
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={proposalAgeData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="age" tick={{ fontSize: 9, fill: 'var(--text-muted)' }} />
-              <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-              <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6 }} />
-              <Bar isAnimationActive={false} dataKey="count" fill={proposalAgeGroups['30+d'] > 0 ? 'var(--error)' : 'var(--primary)'} radius={[6, 6, 0, 0]} />
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="age" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
+              <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
+              <Tooltip contentStyle={{ fontSize: 11.5, borderRadius: 6 }} />
+              <Bar isAnimationActive={false} dataKey="count" fill={proposalAgeGroups['30+d'] > 0 ? 'var(--error)' : 'var(--chart-main)'} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {proposalAgeGroups['30+d'] > 0 && (
-        <div style={{ marginTop: 16, padding: '12px', background: '#fff3cd', borderRadius: 8, fontSize: 12, color: '#856404' }}>
+        <div className="dash-warning">
           ⚠️ {proposalAgeGroups['30+d']} proposals older than 30 days — follow up or close
         </div>
       )}

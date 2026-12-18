@@ -97,7 +97,7 @@ export default function SearchBar({ clients, onSelect, onClose }) {
                     )}
                   </div>
                   {stage && (
-                    <span className="search-result-stage" style={{ color: stage.color }}>
+                    <span className="search-result-stage" style={{ color: stage.text }}>
                       {stage.label}
                     </span>
                   )}

@@ -5,8 +5,6 @@ import { supabase } from '../../supabase'
 // ── Phone numbers for a lead: the main number plus other contact people ──────
 // Every number gets the same row layout (name · role · number · remove), so the
 // columns line up. The last dialed number gets a green edge and one caption below.
-export const NUMBER_GRID = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 118px 22px 14px 14px', alignItems: 'center', columnGap: 10 }
-
 export const cellInput = { width: '100%', minWidth: 0, border: 'none', background: 'transparent', fontFamily: 'var(--font)', padding: 0 }
 
 // Copies the bare 10-digit number (no spaces / +91) so it pastes cleanly anywhere.
@@ -25,9 +23,9 @@ export function CopyNumber({ phone }) {
     setCopied(true); setTimeout(() => setCopied(false), 1200)
   }
   return (
-    <button type="button" onClick={copy} title={copied ? 'Copied' : 'Copy number'} aria-label="Copy number"
+    <button type="button" className="tap" onClick={copy} title={copied ? 'Copied' : 'Copy number'} aria-label="Copy number"
       style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: copied ? '#16a34a' : 'var(--text-muted)' }}>
+        color: copied ? 'var(--success)' : 'var(--text-muted)' }}>
       {copied ? (
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
       ) : (
@@ -43,11 +41,7 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
   const [editingPhone, setEditingPhone] = useState(false)
   const showPhoneInput = onPhoneChange && (editingPhone || !phone)
   return (
-    <div style={{
-      ...NUMBER_GRID, padding: '7px 10px', borderRadius: 6, marginBottom: 4,
-      background: 'var(--bg-light)', border: '1px solid var(--border-light)',
-      borderLeft: `3px solid ${dialedLast ? '#16a34a' : 'var(--border-light)'}`,
-    }}>
+    <div className={`number-row ${dialedLast ? 'number-row-last' : ''}`}>
       <div style={{ minWidth: 0, lineHeight: 1.3 }}>
         {editable ? (
           <input value={name} onChange={e => onEdit('name', e.target.value)} placeholder="Name"
@@ -57,9 +51,9 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
         )}
         {editable ? (
           <input value={role} onChange={e => onEdit('designation', e.target.value)} placeholder="Add role"
-            style={{ ...cellInput, display: 'block', fontSize: 11, color: 'var(--text-muted)' }} />
+            style={{ ...cellInput, display: 'block', fontSize: 11.5, color: 'var(--text-muted)' }} />
         ) : (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{role}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{role}</div>
         )}
       </div>
       {showPhoneInput ? (
@@ -71,17 +65,17 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
       ) : phone ? (
         <a href={`tel:${phone.replace(/\s/g, '')}`} onClick={e => { e.stopPropagation(); onDial?.(phone) }}
           title="Tap to call"
-          style={{ fontSize: 13, color: 'var(--primary)', textDecoration: 'none', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.3px' }}>
+          style={{ fontSize: 13, color: 'var(--link)', textDecoration: 'none', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.3px' }}>
           📞 {formatPhoneDisplay(phone)}
         </a>
       ) : <span />}
       <CopyNumber phone={phone} />
       {onPhoneChange && !showPhoneInput ? (
-        <button type="button" onClick={() => setEditingPhone(true)} title="Edit number" aria-label={`Edit phone: ${name || 'contact'}`}
+        <button type="button" className="tap" onClick={() => setEditingPhone(true)} title="Edit number" aria-label={`Edit phone: ${name || 'contact'}`}
           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, padding: 0 }}>✎</button>
       ) : <span />}
       {onRemove ? (
-        <button onClick={onRemove} title="Remove"
+        <button className="tap" onClick={onRemove} title="Remove" aria-label="Remove contact"
           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, padding: 0 }}>×</button>
       ) : <span />}
     </div>
@@ -143,8 +137,8 @@ export function LeadContactsSection({ clientId, mainPhone, onMainPhoneChange, on
           onRemove={() => deleteContact(c.id)} />
       ))}
       {lastDialed && (
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 0 6px 2px' }}>
-          <span style={{ color: '#16a34a', fontWeight: 700 }}>▍</span>Last dialed: {lastDialedLabel} · {formatDateTime(lastDialed.contacted_at)}
+        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '2px 0 6px 2px' }}>
+          <span style={{ color: 'var(--success)', fontWeight: 700 }}>▍</span>Last dialed: {lastDialedLabel} · {formatDateTime(lastDialed.contacted_at)}
         </div>
       )}
       {adding ? (
@@ -155,12 +149,12 @@ export function LeadContactsSection({ clientId, mainPhone, onMainPhoneChange, on
             onKeyDown={e => { if (e.key === 'Enter') addContact(); if (e.key === 'Escape') setAdding(false) }} />
           <div style={{ display: 'flex', gap: 4 }}>
             <button className="btn btn-primary btn-sm" onClick={addContact}>Add</button>
-            <button onClick={() => setAdding(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }}>×</button>
+            <button className="tap" aria-label="Cancel" onClick={() => setAdding(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }}>×</button>
           </div>
         </div>
       ) : (
-        <button onClick={() => setAdding(true)}
-          style={{ fontSize: 12, color: 'var(--primary)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0' }}>
+        <button className="tap" onClick={() => setAdding(true)}
+          style={{ fontSize: 12, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0' }}>
           + Add contact person
         </button>
       )}
@@ -185,7 +179,7 @@ export function DialedPicker({ numbers, value, onChange }) {
                 background: active ? 'var(--accent)' : 'transparent',
                 color: active ? '#fff' : 'var(--text2)', fontFamily: 'var(--font)', transition: 'all 0.15s',
               }}>
-              <div style={{ fontSize: 11, opacity: 0.85, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.label}</div>
+              <div style={{ fontSize: 11.5, opacity: 0.85, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.label}</div>
               <div style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{formatPhoneDisplay(n.phone)}</div>
             </button>
           )

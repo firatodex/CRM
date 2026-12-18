@@ -77,28 +77,28 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
   return (
     <div className="dash-card">
       <div className="dash-card-title">Pipeline Reserve — Deal Machine Health</div>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
+      <div className="dash-card-sub">
         Reserve (contacted + recent proposals, weighted) shows future revenue. Green dots = deals won = reserve released.
       </div>
 
       {pipelinePointsData.length === 0 ? (
-        <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div className="empty-col">
           No pipeline data yet
         </div>
       ) : (
         <>
           <ResponsiveContainer width="100%" height={220}>
             <ComposedChart data={pipelinePointsData} margin={{ top: 20, right: 8, left: -24, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
               <XAxis 
                 dataKey="label" 
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }} 
-                interval={Math.max(0, Math.ceil(pipelinePointsData.length / 8) - 1)}
+                tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} 
+                interval="equidistantPreserveStart" minTickGap={40}
               />
-              <YAxis yAxisId="reserve" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} allowDecimals={false} />
-              <YAxis yAxisId="proposals" orientation="right" tick={{ fontSize: 10, fill: '#5E8FC0' }} allowDecimals={false} />
+              <YAxis yAxisId="reserve" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} allowDecimals={false} />
+              <YAxis yAxisId="proposals" orientation="right" tick={{ fontSize: 11.5, fill: 'var(--chart-second)' }} allowDecimals={false} />
               <Tooltip
-                contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
+                contentStyle={{ fontSize: 12.5, borderRadius: 8, border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}
                 formatter={(v, name, item) => {
                   if (name === 'wins') { const n = item?.payload?.wins || 0; return [item?.payload?.winNames?.join(', '), n > 1 ? `${n} deals won` : 'Deal won'] }
                   if (name === 'reserve') return [v, 'Reserve points']
@@ -107,21 +107,21 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
                   return [v, name]
                 }}
               />
-              <Line isAnimationActive={false} yAxisId="reserve" type="monotone" dataKey="reserve" stroke="var(--primary)" strokeWidth={2.5} dot={false} name="reserve" />
-              <Line isAnimationActive={false} yAxisId="proposals" type="monotone" dataKey="proposals" stroke="#5E8FC0" strokeWidth={1.5} dot={false} strokeDasharray="4 2" name="proposals" />
+              <Line isAnimationActive={false} yAxisId="reserve" type="monotone" dataKey="reserve" stroke="var(--chart-main)" strokeWidth={2.5} dot={false} name="reserve" />
+              <Line isAnimationActive={false} yAxisId="proposals" type="monotone" dataKey="proposals" stroke="var(--chart-second)" strokeWidth={1.5} dot={false} strokeDasharray="4 2" name="proposals" />
               <Scatter
                 yAxisId="reserve"
                 dataKey="winDot"
-                fill="#34C759"
+                fill="var(--success)"
                 name="wins"
                 shape={(props) => {
                   const { cx, cy, payload } = props
                   if (!payload?.wins) return null
                   return (
                     <g>
-                      <circle cx={cx} cy={cy} r={5} fill="#34C759" />
+                      <circle cx={cx} cy={cy} r={5} fill="var(--success)" />
                       {payload.wins > 1 && (
-                        <text x={cx} y={cy - 9} textAnchor="middle" fontSize={10} fontWeight={700} fill="#34C759" pointerEvents="none">
+                        <text x={cx} y={cy - 9} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--success)" pointerEvents="none">
                           {payload.wins}
                         </text>
                       )}
@@ -133,30 +133,30 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
           </ResponsiveContainer>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 16, height: 2.5, background: 'var(--primary)', borderRadius: 1 }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
+              <div style={{ width: 16, height: 2.5, background: 'var(--chart-main)', borderRadius: 1 }} />
               Reserve (contacted + recent proposals)
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 16, height: 1.5, background: '#5E8FC0', borderRadius: 1 }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
+              <div style={{ width: 16, height: 1.5, background: 'var(--chart-second)', borderRadius: 1 }} />
               Active proposals (right axis)
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#34C759' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--success)' }} />
               Deal won
             </div>
 
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 16 }}>
               {currentPoints !== null && (
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>{currentPoints}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>reserve pts</div>
+                  <div className="stat-value">{currentPoints}</div>
+                  <div className="stat-label">reserve pts</div>
                 </div>
               )}
               {currentProposals !== null && (
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: '#5E8FC0', lineHeight: 1 }}>{currentProposals}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>proposals</div>
+                  <div className="stat-value">{currentProposals}</div>
+                  <div className="stat-label">proposals</div>
                 </div>
               )}
             </div>
@@ -166,14 +166,14 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
             <div style={{ fontWeight: 600, marginBottom: 6 }}>Pipeline Coverage</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12 }}>
               <div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Reserve vs Monthly</div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary)' }}>
+                <div className="stat-label">Reserve vs Monthly</div>
+                <div className="stat-value">
                   {reserveCoverage}×
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Pts per Proposal</div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary)' }}>
+                <div className="stat-label">Pts per Proposal</div>
+                <div className="stat-value">
                   {reservePerProposal}
                 </div>
               </div>

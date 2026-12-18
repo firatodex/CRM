@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import AuthGate from './components/AuthGate.jsx'
 import AgreementSignPage from './components/agreement/AgreementSignPage.jsx'
+import '@fontsource-variable/inter/wght.css'
 import './index.css'
 import './revenue-chart-fix.css'
 

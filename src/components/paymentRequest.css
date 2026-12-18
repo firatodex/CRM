@@ -52,8 +52,8 @@
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #fff5e9;
-  border: 1px solid #ffd8a2;
+  background: var(--orange-tint);
+  border: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -63,19 +63,19 @@
 .payreq-live-total span {
   font-size: 12px;
   font-weight: 700;
-  color: #7c5b2b;
+  color: var(--text-light);
 }
 
 .payreq-live-total strong {
   font-size: 20px;
-  color: #d65e26;
+  color: var(--text-dark);
 }
 
 .payreq-editors {
-  border: 1px dashed #ffb066;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 16px;
-  background: #fff8f0;
+  background: var(--bg-lighter);
 }
 
 .payreq-editors-row {
@@ -90,7 +90,7 @@
   display: block;
   font-size: 11px;
   font-weight: 700;
-  color: #7c5b2b;
+  color: var(--text-light);
   margin-bottom: 4px;
 }
 
@@ -98,8 +98,8 @@
 .payreq-payin input {
   font-size: 13px;
   font-weight: 650;
-  color: #101c35;
-  border: 1px solid #ffd8a2;
+  color: var(--text-dark);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px 10px;
   width: 100%;
@@ -118,19 +118,19 @@
 
 .payreq-field input:disabled {
   opacity: 0.5;
-  background: #f2ede6;
+  background: var(--bg-light);
 }
 
 .payreq-hint {
   display: block;
-  color: #9a8264;
+  color: var(--text-muted);
   font-size: 11px;
   margin-top: 8px;
 }
 
 .payreq-divider {
   height: 1px;
-  background: #ffe1b8;
+  background: var(--border-light);
   margin: 12px 0;
 }
 
@@ -166,7 +166,7 @@
   transition: 0.2s;
 }
 .payreq-switch input:checked + .payreq-slider {
-  background: #ef772f;
+  background: var(--orange);
 }
 .payreq-switch input:checked + .payreq-slider:before {
   transform: translateX(18px);
@@ -204,7 +204,7 @@
   height: 72px;
   object-fit: contain;
   background: #fff;
-  border: 1px solid #ffd8a2;
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 

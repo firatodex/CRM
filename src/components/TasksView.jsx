@@ -29,10 +29,10 @@ function LeadPicker({ clients, value, onChange }) {
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '6px 10px', background: 'var(--primary-light)', borderRadius: 6, fontSize: 13,
       }}>
-        <span style={{ flex: 1, color: 'var(--primary)', fontWeight: 600 }}>
+        <span style={{ flex: 1, color: 'var(--link)', fontWeight: 600 }}>
           {value.name}{value.company ? ` · ${value.company}` : ''}
         </span>
-        <button onClick={() => onChange(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--primary)', fontWeight: 700 }}>×</button>
+        <button onClick={() => onChange(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--link)', fontWeight: 700 }}>×</button>
       </div>
     )
   }
@@ -60,7 +60,7 @@ function LeadPicker({ clients, value, onChange }) {
               onMouseDown={e => e.preventDefault()}
             >
               <div style={{ fontWeight: 600 }}>{c.name}</div>
-              {c.company && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.company}</div>}
+              {c.company && <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{c.company}</div>}
             </div>
           ))}
         </div>
@@ -96,7 +96,7 @@ export function AddTaskForm({ clients, onAdd, onCancel, initialDate, initialTime
               fontSize: 12, padding: '5px 10px', borderRadius: 6,
               border: `1px solid ${taskType === t.key ? 'var(--primary)' : 'var(--border)'}`,
               background: taskType === t.key ? 'var(--primary-light)' : 'var(--bg-white)',
-              color: taskType === t.key ? 'var(--primary)' : 'var(--text-body)',
+              color: taskType === t.key ? 'var(--link)' : 'var(--text-body)',
               cursor: 'pointer', fontWeight: taskType === t.key ? 600 : 400,
             }}
           >

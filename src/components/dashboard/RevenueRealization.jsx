@@ -35,22 +35,22 @@ export function RevenueRealization({ deals, payments }) {
   return (
     <div className="dash-card">
       <div className="dash-card-title">Revenue Realization — Business Scaling</div>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
-        6-month revenue trend (orange) vs deal volume (blue) — is the business actually growing?
+      <div className="dash-card-sub">
+        6-month revenue trend (navy) vs deal volume (blue) — is the business actually growing?
       </div>
 
       {data.length === 0 ? (
-        <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)' }}>No deals yet</div>
+        <div className="empty-col">No deals yet</div>
       ) : (
         <>
           <ResponsiveContainer width="100%" height={220}>
-            <ComposedChart data={data} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="month" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-              <YAxis yAxisId="revenue" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} label={{ value: '₹K', angle: -90, position: 'insideLeft', offset: 5 }} />
-              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 10, fill: '#5E8FC0' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: -5 }} />
+            <ComposedChart data={data} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
+              <YAxis yAxisId="revenue" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} label={{ value: '₹K', angle: -90, position: 'insideLeft', offset: 14, fontSize: 12, fill: 'var(--text-light)' }} />
+              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 11.5, fill: 'var(--chart-second)' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: 14, fontSize: 12, fill: 'var(--chart-second)' }} />
               <Tooltip
-                contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
+                contentStyle={{ fontSize: 12.5, borderRadius: 8, border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}
                 formatter={(v, name) => {
                   if (name === 'revenue') return [formatCurrency(v * 1000), 'Revenue']
                   if (name === 'dealCount') return [v, 'Deals won']
@@ -58,14 +58,14 @@ export function RevenueRealization({ deals, payments }) {
                   return [v, name]
                 }}
               />
-              {/* Revenue line — orange, left axis */}
+              {/* Revenue line — navy, left axis */}
               <Line isAnimationActive={false} 
                 yAxisId="revenue"
                 type="monotone" 
                 dataKey="revenue" 
-                stroke="var(--primary)" 
+                stroke="var(--chart-main)" 
                 strokeWidth={2.5} 
-                dot={{ fill: 'var(--primary)', r: 5 }}
+                dot={{ fill: 'var(--chart-main)', r: 4 }}
                 name="revenue"
               />
               {/* Deal count line — blue, right axis */}
@@ -73,9 +73,9 @@ export function RevenueRealization({ deals, payments }) {
                 yAxisId="deals"
                 type="monotone" 
                 dataKey="dealCount" 
-                stroke="#5E8FC0" 
-                strokeWidth={2.5} 
-                dot={{ fill: '#5E8FC0', r: 5 }}
+                stroke="var(--chart-second)" 
+                strokeWidth={2} 
+                dot={{ fill: 'var(--chart-second)', r: 4 }}
                 name="dealCount"
                 strokeDasharray="4 2"
               />
@@ -84,40 +84,40 @@ export function RevenueRealization({ deals, payments }) {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 16 }}>
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>
+              <div className="stat-value">
                 {formatCurrency(totalRevenue)}
               </div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>6-month total</div>
+              <div className="stat-label">6-month total</div>
             </div>
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: '#5E8FC0', lineHeight: 1 }}>
+              <div className="stat-value">
                 {formatCurrency(avgMonthly)}
               </div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>monthly average</div>
+              <div className="stat-label">monthly average</div>
             </div>
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: latestMonth.revenue > (prevMonth?.revenue || 0) ? 'var(--success)' : 'var(--error)', lineHeight: 1 }}>
+              <div className="stat-value" style={{ color: latestMonth.revenue > (prevMonth?.revenue || 0) ? 'var(--success)' : 'var(--error)' }}>
                 {latestMonth.revenue > 0 ? formatCurrency(latestMonth.revenue * 1000) : '—'}
               </div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>latest month</div>
+              <div className="stat-label">latest month</div>
             </div>
             {prevMonth && (
               <div style={{ textAlign: 'left' }}>
-                <div style={{ fontSize: 18, fontWeight: 800, color: monthOverMonthChange > 0 ? 'var(--success)' : monthOverMonthChange < 0 ? 'var(--error)' : 'var(--text-dark)', lineHeight: 1 }}>
+                <div className="stat-value" style={{ color: monthOverMonthChange > 0 ? 'var(--success)' : monthOverMonthChange < 0 ? 'var(--error)' : 'var(--text-dark)' }}>
                   {monthOverMonthChange > 0 ? '+' : ''}{monthOverMonthChange}%
                 </div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>month-over-month</div>
+                <div className="stat-label">month-over-month</div>
               </div>
             )}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 16, height: 2, background: 'var(--primary)', borderRadius: 1 }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
+              <div style={{ width: 16, height: 3, background: 'var(--chart-main)', borderRadius: 1 }} />
               Monthly revenue (one-time: full deal price · recurring: money received)
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 16, height: 2, background: '#5E8FC0', borderRadius: 1, opacity: 0.6 }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
+              <div style={{ width: 16, height: 2, background: 'var(--chart-second)', borderRadius: 1 }} />
               Deal count (right axis)
             </div>
           </div>

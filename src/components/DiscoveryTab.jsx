@@ -60,7 +60,7 @@ export default function DiscoveryTab({ client }) {
           onRecorded={load} onError={setError} />
       ))}
 
-      <div style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
         Status uses the latest entry of each check. Demo-ready = 3–4 pass incl. D · Get missing = 2 pass, or 3 without D · Close out = 0–1 pass.
         Checks older than {STALE_AFTER_DAYS} days are dimmed.
       </div>
@@ -101,7 +101,7 @@ function CheckRow({ check, history, clientId, onRecorded, onError }) {
         {latest ? (
           <span className="qual-row-latest" style={{ opacity: stale ? 0.5 : 1 }}
             title={stale ? `Older than ${STALE_AFTER_DAYS} days: re-check` : undefined}>
-            <b style={{ color: latest.passed ? '#15803D' : '#B91C1C' }}>
+            <b style={{ color: latest.passed ? 'var(--success)' : 'var(--error)' }}>
               {latest.passed ? 'Pass' : 'Fail'}
               {isSize && latest.installs_per_month != null ? ` (${latest.installs_per_month}/mo)` : ''}
             </b>
@@ -118,8 +118,8 @@ function CheckRow({ check, history, clientId, onRecorded, onError }) {
               <button type="button" className="qual-btn" disabled={saving || installs === ''} onClick={() => save(autoPass)}
                 title="Record installs per month"
                 style={installs === '' ? undefined : autoPass
-                  ? { background: '#E8F9EE', color: '#15803D', borderColor: '#BBE5C8' }
-                  : { background: '#FDECEC', color: '#B91C1C', borderColor: '#F3C4C4' }}>
+                  ? { background: 'var(--success-bg)', color: 'var(--success)', borderColor: 'var(--success-line)' }
+                  : { background: 'var(--error-bg)', color: 'var(--error)', borderColor: 'var(--error-line)' }}>
                 {installs === '' ? 'Save' : autoPass ? '✓ Save' : '✗ Save'}
               </button>
             </>
@@ -156,7 +156,7 @@ function CheckRow({ check, history, clientId, onRecorded, onError }) {
           {history.map(h => (
             <div key={h.id} style={{ fontSize: 11.5, color: 'var(--text-body)', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <span style={{ color: 'var(--text-light)', minWidth: 46 }}>{fmtDate(h.recorded_at)}</span>
-              <span style={{ fontWeight: 600, color: h.passed ? '#15803D' : '#B91C1C' }}>{h.passed ? 'Pass' : 'Fail'}</span>
+              <span style={{ fontWeight: 600, color: h.passed ? 'var(--success)' : 'var(--error)' }}>{h.passed ? 'Pass' : 'Fail'}</span>
               {h.installs_per_month != null && <span>{h.installs_per_month}/mo</span>}
               {h.note && <span style={{ color: 'var(--text-body)' }}>“{h.note}”</span>}
               {who(h.recorded_by_email) && <span style={{ color: 'var(--text-muted)' }}>· {who(h.recorded_by_email)}</span>}
@@ -195,10 +195,10 @@ export function DiscoverySummary({ clientId }) {
             const r = latest[c.key]
             return (
               <div key={c.key} style={{ fontSize: 12, color: 'var(--text-body)' }}>
-                <b style={{ color: 'var(--primary)', marginRight: 6 }}>{c.key}</b>{c.title}:{' '}
+                <b style={{ color: 'var(--link)', marginRight: 6 }}>{c.key}</b>{c.title}:{' '}
                 {r ? (
                   <>
-                    <b style={{ color: r.passed ? '#15803D' : '#B91C1C' }}>{r.passed ? 'Pass' : 'Fail'}</b>
+                    <b style={{ color: r.passed ? 'var(--success)' : 'var(--error)' }}>{r.passed ? 'Pass' : 'Fail'}</b>
                     {r.installs_per_month != null ? ` (${r.installs_per_month}/mo)` : ''}
                     {r.note ? ` · “${r.note}”` : ''}
                   </>

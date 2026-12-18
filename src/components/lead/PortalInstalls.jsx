@@ -20,8 +20,8 @@ export function PortalInstalls({ client }) {
   const box = (value, label, sub) => (
     <div style={{ flex: 1, background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 8, padding: '8px 10px' }}>
       <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{value}</div>
-      <div style={{ fontSize: 11, color: 'var(--text-light)', marginTop: 2 }}>{label}</div>
-      {sub && <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 1 }}>{sub}</div>}
+      <div style={{ fontSize: 11.5, color: 'var(--text-light)', marginTop: 2 }}>{label}</div>
+      {sub && <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 1 }}>{sub}</div>}
     </div>
   )
 
@@ -38,7 +38,7 @@ export function PortalInstalls({ client }) {
           {box(s.lastMonth != null ? `+${nf(s.lastMonth)}` : '—', 'Last month',
             s.from ? `${formatDisplayDate(s.from)} → ${formatDisplayDate(s.asOf)}` : 'needs an older snapshot')}
         </div>
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
           Portal name: {s.vendorName} · as of {formatDisplayDate(s.asOf)}
         </div>
       </>

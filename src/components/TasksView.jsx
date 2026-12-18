@@ -60,7 +60,7 @@ function LeadPicker({ clients, value, onChange }) {
               onMouseDown={e => e.preventDefault()}
             >
               <div style={{ fontWeight: 600 }}>{c.name}</div>
-              {c.company && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.company}</div>}
+              {c.company && <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{c.company}</div>}
             </div>
           ))}
         </div>

@@ -82,7 +82,7 @@ export function ContactActivityGraph({ contactLogs }) {
               )
             }}
           />
-          <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
+          <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
           <Tooltip
             contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
             formatter={(v, name) => {
@@ -109,28 +109,28 @@ export function ContactActivityGraph({ contactLogs }) {
           <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)' }}>
             {Math.round(avg7Today)}/day
           </div>
-          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>7-day average</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>7-day average</div>
         </div>
         <div style={{ textAlign: 'left' }}>
           <div style={{ fontSize: 18, fontWeight: 800, color: monthTrend > 0 ? 'var(--success)' : monthTrend < 0 ? 'var(--error)' : 'var(--text-dark)' }}>
             {monthTrend > 0 ? '+' : ''}{monthTrend}%
           </div>
-          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>30-day trend</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>30-day trend</div>
         </div>
         <div style={{ textAlign: 'left' }}>
           <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-dark)' }}>
             {total30}
           </div>
-          <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>last 30 days</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>last 30 days</div>
         </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
           <div style={{ width: 16, height: 1.5, background: 'var(--chart-second)', borderRadius: 1 }} />
           Daily contacts
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
           <div style={{ width: 16, height: 2, background: 'var(--primary)', borderRadius: 1 }} />
           7-day moving average
         </div>

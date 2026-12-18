@@ -82,7 +82,7 @@ const Row = ({ children }) => <div className="field-row">{children}</div>
 const F = ({ label, children }) => <div className="field"><label>{label}</label>{children}</div>
 
 function Chip({ stage }) {
-  return <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: STAGE_COLOR[stage], borderRadius: 999, padding: '2px 8px' }}>{stage}</span>
+  return <span style={{ fontSize: 11.5, fontWeight: 700, color: '#fff', background: STAGE_COLOR[stage], borderRadius: 999, padding: '2px 8px' }}>{stage}</span>
 }
 
 function DraftEditor({ a, client, deal, settings, onChanged, onCancel }) {

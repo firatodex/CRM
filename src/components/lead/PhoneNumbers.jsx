@@ -57,9 +57,9 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
         )}
         {editable ? (
           <input value={role} onChange={e => onEdit('designation', e.target.value)} placeholder="Add role"
-            style={{ ...cellInput, display: 'block', fontSize: 11, color: 'var(--text-muted)' }} />
+            style={{ ...cellInput, display: 'block', fontSize: 11.5, color: 'var(--text-muted)' }} />
         ) : (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{role}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{role}</div>
         )}
       </div>
       {showPhoneInput ? (
@@ -143,7 +143,7 @@ export function LeadContactsSection({ clientId, mainPhone, onMainPhoneChange, on
           onRemove={() => deleteContact(c.id)} />
       ))}
       {lastDialed && (
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 0 6px 2px' }}>
+        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '2px 0 6px 2px' }}>
           <span style={{ color: 'var(--success)', fontWeight: 700 }}>▍</span>Last dialed: {lastDialedLabel} · {formatDateTime(lastDialed.contacted_at)}
         </div>
       )}
@@ -185,7 +185,7 @@ export function DialedPicker({ numbers, value, onChange }) {
                 background: active ? 'var(--accent)' : 'transparent',
                 color: active ? '#fff' : 'var(--text2)', fontFamily: 'var(--font)', transition: 'all 0.15s',
               }}>
-              <div style={{ fontSize: 11, opacity: 0.85, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.label}</div>
+              <div style={{ fontSize: 11.5, opacity: 0.85, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.label}</div>
               <div style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{formatPhoneDisplay(n.phone)}</div>
             </button>
           )

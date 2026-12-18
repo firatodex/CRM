@@ -81,8 +81,8 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={trendData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="month" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-              <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} allowDecimals={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
+              <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} allowDecimals={false} />
               <Tooltip
                 contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
                 formatter={(v, name) => {
@@ -113,7 +113,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)' }}>
                 {currentAvg}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
                 Average days (all-time)
               </div>
             </div>
@@ -126,7 +126,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--warning)' }}>
                 {currentMedian}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
                 Median days (typical deal)
               </div>
             </div>
@@ -139,7 +139,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-dark)' }}>
                 {allCycles}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
                 Deals analyzed
               </div>
             </div>

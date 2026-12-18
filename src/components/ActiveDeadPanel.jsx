@@ -147,7 +147,7 @@ export default function ActiveDeadPanel({ clients, type, onCardClick, deals = []
                         display: 'inline-block',
                         padding: '2px 8px',
                         borderRadius: 999,
-                        fontSize: 11,
+                        fontSize: 11.5,
                         fontWeight: 700,
                         background: tone.bg,
                         color: tone.color,

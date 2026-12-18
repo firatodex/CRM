@@ -212,7 +212,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
             <span
               title="Marked as progress"
               style={{
-                marginLeft: 6, fontSize: 10.5, fontWeight: 700, color: 'var(--success)',
+                marginLeft: 6, fontSize: 11.5, fontWeight: 700, color: 'var(--success)',
                 background: 'var(--success-bg)', borderRadius: 4, padding: '1px 5px'
               }}
             >
@@ -221,7 +221,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
           )}
         </div>
         {log.dialed_phone && (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
             📞 {dialNumbers.find(n => samePhone(n.phone, log.dialed_phone))?.label || 'Dialed'} · {formatPhoneDisplay(log.dialed_phone)}
           </div>
         )}
@@ -377,7 +377,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
               <div style={{ overflowY: 'auto', flex: 1, minHeight: 0, paddingRight: 2 }}>
                 {(form.next_action || form.next_action_due) && (
                   <div className="next-action-summary" style={{ marginBottom: 10 }}>
-                    <div style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 3, fontWeight: 500 }}>NEXT ACTION</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text2)', marginBottom: 3, fontWeight: 500 }}>NEXT ACTION</div>
                     {form.next_action && <div style={{ fontSize: 13, color: 'var(--text1)' }}>{form.next_action}</div>}
                     {form.next_action_due && (
                       <div style={{ fontSize: 12, color: form.next_action_due < todayStr() ? 'var(--danger)' : 'var(--text2)', marginTop: 2 }}>
@@ -391,7 +391,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                 {/* Read-only view of tasks attached to this lead — created/managed from the Tasks tab */}
                 {tasks.length > 0 && (
                   <div style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 4, fontWeight: 500 }}>OPEN TASKS</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text2)', marginBottom: 4, fontWeight: 500 }}>OPEN TASKS</div>
                     {tasks.map(t => {
                       const info = TASK_TYPES.find(tt => tt.key === t.task_type) || TASK_TYPES[TASK_TYPES.length - 1]
                       return (
@@ -472,7 +472,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                           background: logProgress ? 'var(--success)' : 'transparent',
                           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                         }}>
-                          {logProgress && <span style={{ color: '#fff', fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✓</span>}
+                          {logProgress && <span style={{ color: '#fff', fontSize: 11.5, fontWeight: 900, lineHeight: 1 }}>✓</span>}
                         </div>
                         <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? 'var(--success)' : 'var(--text-light)' }}>
                           Progress
@@ -486,7 +486,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
 
                     {showDebrief && (
                       <div style={{ marginTop: 10, padding: '10px 12px', background: 'var(--bg-light)', borderRadius: 8, borderLeft: '3px solid var(--primary)' }}>
-                        <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--link)', letterSpacing: '0.5px', textTransform: 'uppercase', marginBottom: 6 }}>After-call debrief</div>
+                        <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', letterSpacing: '0.5px', textTransform: 'uppercase', marginBottom: 6 }}>After-call debrief</div>
                         {DEBRIEF_FIELDS.map(f => (
                           <div key={f.key} style={{ display: 'grid', gridTemplateColumns: '82px 1fr', alignItems: 'center', gap: 6, marginBottom: 5 }}>
                             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-body)', fontFamily: 'ui-monospace, Menlo, monospace', whiteSpace: 'nowrap' }}>{f.n} {f.key}:</span>
@@ -515,7 +515,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                         onChange={e => setLogWhatNext(e.target.value)}
                         placeholder="Specific next step..."
                       />
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3 }}>
                         Updates the card's next action when saved
                       </div>
                     </div>
@@ -536,16 +536,16 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                             style={{ fontSize: 12, padding: '5px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-xs)', fontFamily: 'var(--font)', minWidth: 100 }}
                           />
                         )}
-                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
+                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11.5, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
                       </div>
                       {logDue && !logTime && (
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>Time is optional — leave blank for anytime</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3 }}>Time is optional — leave blank for anytime</div>
                       )}
                     </div>
 
                     {/* No separate Save Log button — the footer Save handles everything */}
                     {hasLog && (
-                      <div style={{ fontSize: 11, color: 'var(--link)', marginTop: 6, fontWeight: 500 }}>
+                      <div style={{ fontSize: 11.5, color: 'var(--link)', marginTop: 6, fontWeight: 500 }}>
                         ↓ Click Save to save fields + log this interaction
                       </div>
                     )}
@@ -554,7 +554,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
 
                 {showSmartDump && logWhatHappened && (
                   <div className="log-form log-form-rich" style={{ marginTop: 10 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--link)', marginBottom: 8 }}>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', marginBottom: 8 }}>
                       ✦ AI-filled — review and save
                     </div>
                     <div className="log-method-row" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -563,7 +563,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                       ))}
                       <div onClick={() => setLogProgress(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 5, marginLeft: 4, cursor: 'pointer', userSelect: 'none', padding: '3px 0' }}>
                         <div style={{ width: 16, height: 16, borderRadius: 4, border: '2px solid', borderColor: logProgress ? 'var(--success)' : 'var(--border)', background: logProgress ? 'var(--success)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                          {logProgress && <span style={{ color: '#fff', fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✓</span>}
+                          {logProgress && <span style={{ color: '#fff', fontSize: 11.5, fontWeight: 900, lineHeight: 1 }}>✓</span>}
                         </div>
                         <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? 'var(--success)' : 'var(--text-light)' }}>Progress</span>
                       </div>
@@ -596,14 +596,14 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                             style={{ fontSize: 12, padding: '5px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-xs)', fontFamily: 'var(--font)', minWidth: 100 }}
                           />
                         )}
-                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
+                        {logTime && <button onClick={() => setLogTime('')} title="Clear time" style={{ fontSize: 11.5, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
                       </div>
                       {logDue && !logTime && (
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>Time is optional — leave blank for anytime</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3 }}>Time is optional — leave blank for anytime</div>
                       )}
                     </div>
                     {hasLog && (
-                      <div style={{ fontSize: 11, color: 'var(--link)', marginTop: 6, fontWeight: 500 }}>
+                      <div style={{ fontSize: 11.5, color: 'var(--link)', marginTop: 6, fontWeight: 500 }}>
                         ↓ Click Save to save fields + log this interaction
                       </div>
                     )}
@@ -652,7 +652,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
             Cancel
           </button>
           <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-            {saveLabel} <span style={{ opacity: 0.6, fontSize: 11 }}>⌘S</span>
+            {saveLabel} <span style={{ opacity: 0.6, fontSize: 11.5 }}>⌘S</span>
           </button>
         </div>
       </div>

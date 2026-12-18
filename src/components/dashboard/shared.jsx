@@ -23,7 +23,7 @@ export function MetricCard({ label, value, comparison, color = 'var(--text-dark)
       gap: 8,
       minWidth: 140,
     }}>
-      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+      <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
         {label}
       </div>
       <div style={{ fontSize: 24, fontWeight: 800, color, lineHeight: 1.2 }}>

@@ -60,7 +60,7 @@ export default function DiscoveryTab({ client }) {
           onRecorded={load} onError={setError} />
       ))}
 
-      <div style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
         Status uses the latest entry of each check. Demo-ready = 3–4 pass incl. D · Get missing = 2 pass, or 3 without D · Close out = 0–1 pass.
         Checks older than {STALE_AFTER_DAYS} days are dimmed.
       </div>

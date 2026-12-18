@@ -78,7 +78,7 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
                   }} />
                 </div>
                 {idx < 3 && (
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
                     → {funnel[idx + 1].count} converted ({((funnel[idx + 1].count / item.count) * 100).toFixed(0)}%)
                   </div>
                 )}
@@ -95,7 +95,7 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
               borderRadius: 8,
               padding: '12px',
             }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Lead → Contacted</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Lead → Contacted</div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>{leadToContact}%</div>
             </div>
             <div style={{
@@ -103,7 +103,7 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
               borderRadius: 8,
               padding: '12px',
             }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Contacted → Proposal</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Contacted → Proposal</div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>{contactToProposal}%</div>
             </div>
             <div style={{
@@ -111,7 +111,7 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
               borderRadius: 8,
               padding: '12px',
             }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Proposal → Won</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Proposal → Won</div>
               <div style={{ fontSize: 20, fontWeight: 800, color: proposalToWon > 20 ? 'var(--success)' : 'var(--primary)', lineHeight: 1 }}>{proposalToWon}%</div>
             </div>
           </div>

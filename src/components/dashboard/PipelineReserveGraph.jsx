@@ -92,11 +92,11 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
               <XAxis 
                 dataKey="label" 
-                tick={{ fontSize: 10, fill: 'var(--text-muted)' }} 
+                tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} 
                 interval={Math.max(0, Math.ceil(pipelinePointsData.length / 8) - 1)}
               />
-              <YAxis yAxisId="reserve" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} allowDecimals={false} />
-              <YAxis yAxisId="proposals" orientation="right" tick={{ fontSize: 10, fill: 'var(--chart-second)' }} allowDecimals={false} />
+              <YAxis yAxisId="reserve" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} allowDecimals={false} />
+              <YAxis yAxisId="proposals" orientation="right" tick={{ fontSize: 11.5, fill: 'var(--chart-second)' }} allowDecimals={false} />
               <Tooltip
                 contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
                 formatter={(v, name, item) => {
@@ -133,15 +133,15 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
           </ResponsiveContainer>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 2.5, background: 'var(--primary)', borderRadius: 1 }} />
               Reserve (contacted + recent proposals)
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 1.5, background: 'var(--chart-second)', borderRadius: 1 }} />
               Active proposals (right axis)
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--success)' }} />
               Deal won
             </div>
@@ -150,13 +150,13 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
               {currentPoints !== null && (
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>{currentPoints}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>reserve pts</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>reserve pts</div>
                 </div>
               )}
               {currentProposals !== null && (
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--chart-second)', lineHeight: 1 }}>{currentProposals}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>proposals</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>proposals</div>
                 </div>
               )}
             </div>
@@ -166,13 +166,13 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
             <div style={{ fontWeight: 600, marginBottom: 6 }}>Pipeline Coverage</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12 }}>
               <div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Reserve vs Monthly</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Reserve vs Monthly</div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary)' }}>
                   {reserveCoverage}×
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Pts per Proposal</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Pts per Proposal</div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary)' }}>
                   {reservePerProposal}
                 </div>

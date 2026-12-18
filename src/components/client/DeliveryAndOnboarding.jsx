@@ -34,7 +34,7 @@ export function CountdownBar({ label, fromDate, totalDays, color }) {
 export function DeliverySection({ deal, onMarkDelivered, onUndoDelivered }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }}>
+      <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }}>
         Delivery & Support
       </div>
 
@@ -59,11 +59,11 @@ export function DeliverySection({ deal, onMarkDelivered, onUndoDelivered }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, padding: '8px 12px', borderRadius: 8, background: 'var(--success-bg)', border: '1px solid var(--success)' }}>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--success)' }}>✓ Delivered</div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
               {deal.delivered_at ? formatDisplayDate(deal.delivered_at) : ''}
             </div>
           </div>
-          <button onClick={onUndoDelivered} style={{ fontSize: 11, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>Undo</button>
+          <button onClick={onUndoDelivered} style={{ fontSize: 11.5, color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>Undo</button>
         </div>
       )}
 
@@ -83,7 +83,7 @@ export function OnboardingSection({ steps, onToggle, onUpdate }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
           Onboarding
           {steps.length > 0 && (
             <span style={{ marginLeft: 6, color: stepsCompleted === steps.length ? 'var(--success)' : 'var(--link)' }}>
@@ -116,9 +116,9 @@ export function OnboardingSection({ steps, onToggle, onUpdate }) {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}
               >
-                {step.completed && <span style={{ color: '#fff', fontSize: 10, lineHeight: 1 }}>✓</span>}
+                {step.completed && <span style={{ color: '#fff', fontSize: 11.5, lineHeight: 1 }}>✓</span>}
               </button>
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', width: 16, flexShrink: 0 }}>{idx + 1}</span>
+              <span style={{ fontSize: 11.5, color: 'var(--text-muted)', width: 16, flexShrink: 0 }}>{idx + 1}</span>
               <input
                 value={step.step_label}
                 onChange={e => onUpdate(step.id, 'step_label', e.target.value)}
@@ -133,7 +133,7 @@ export function OnboardingSection({ steps, onToggle, onUpdate }) {
                 type="date"
                 value={step.due_date || ''}
                 onChange={e => onUpdate(step.id, 'due_date', e.target.value)}
-                style={{ fontSize: 11, border: 'none', background: 'transparent', color: 'var(--text-muted)', fontFamily: 'var(--font)' }}
+                style={{ fontSize: 11.5, border: 'none', background: 'transparent', color: 'var(--text-muted)', fontFamily: 'var(--font)' }}
               />
             </div>
           ))}

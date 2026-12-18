@@ -408,7 +408,7 @@ export default function PaymentRecordModal({
     <div className="modal-overlay" onClick={() => {}}>
       <div className="modal-box" style={{ maxWidth: 480, padding: 28, maxHeight: '90vh', overflowY: 'auto' }}>
         <div style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--link)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
             {isEdit ? 'Update payment record' : 'New project'}
           </div>
           <div style={{ fontSize: 17, fontWeight: 700 }}>{client.name}</div>
@@ -541,7 +541,7 @@ export default function PaymentRecordModal({
               background: 'var(--bg-light)',
             }}>
               <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>First month payment</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 8, lineHeight: 1.4 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 8, lineHeight: 1.4 }}>
                 Optional extra collected in month 1. Recurring {cadenceLabel(cadence, customMonths).toLowerCase()} starts after that.
               </div>
               <div className="field" style={{ marginBottom: 8 }}>

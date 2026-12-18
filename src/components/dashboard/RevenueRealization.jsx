@@ -46,9 +46,9 @@ export function RevenueRealization({ deals, payments }) {
           <ResponsiveContainer width="100%" height={220}>
             <ComposedChart data={data} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="month" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-              <YAxis yAxisId="revenue" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} label={{ value: '₹K', angle: -90, position: 'insideLeft', offset: 5 }} />
-              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 10, fill: 'var(--chart-second)' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: -5 }} />
+              <XAxis dataKey="month" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
+              <YAxis yAxisId="revenue" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} label={{ value: '₹K', angle: -90, position: 'insideLeft', offset: 5 }} />
+              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 11.5, fill: 'var(--chart-second)' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: -5 }} />
               <Tooltip
                 contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
                 formatter={(v, name) => {
@@ -87,36 +87,36 @@ export function RevenueRealization({ deals, payments }) {
               <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--primary)', lineHeight: 1 }}>
                 {formatCurrency(totalRevenue)}
               </div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>6-month total</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>6-month total</div>
             </div>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--chart-second)', lineHeight: 1 }}>
                 {formatCurrency(avgMonthly)}
               </div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>monthly average</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>monthly average</div>
             </div>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: 18, fontWeight: 800, color: latestMonth.revenue > (prevMonth?.revenue || 0) ? 'var(--success)' : 'var(--error)', lineHeight: 1 }}>
                 {latestMonth.revenue > 0 ? formatCurrency(latestMonth.revenue * 1000) : '—'}
               </div>
-              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>latest month</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>latest month</div>
             </div>
             {prevMonth && (
               <div style={{ textAlign: 'left' }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: monthOverMonthChange > 0 ? 'var(--success)' : monthOverMonthChange < 0 ? 'var(--error)' : 'var(--text-dark)', lineHeight: 1 }}>
                   {monthOverMonthChange > 0 ? '+' : ''}{monthOverMonthChange}%
                 </div>
-                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>month-over-month</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>month-over-month</div>
               </div>
             )}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 2, background: 'var(--primary)', borderRadius: 1 }} />
               Monthly revenue (one-time: full deal price · recurring: money received)
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-muted)' }}>
               <div style={{ width: 16, height: 2, background: 'var(--chart-second)', borderRadius: 1, opacity: 0.6 }} />
               Deal count (right axis)
             </div>

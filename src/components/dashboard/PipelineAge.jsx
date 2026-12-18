@@ -61,9 +61,9 @@ export function PipelineAge({ clients }) {
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={ageData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="age" tick={{ fontSize: 9, fill: 'var(--text-muted)' }} />
-              <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-              <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6 }} />
+              <XAxis dataKey="age" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
+              <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
+              <Tooltip contentStyle={{ fontSize: 11.5, borderRadius: 6 }} />
               <Bar isAnimationActive={false} dataKey="count" fill="var(--primary)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -74,9 +74,9 @@ export function PipelineAge({ clients }) {
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={proposalAgeData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="age" tick={{ fontSize: 9, fill: 'var(--text-muted)' }} />
-              <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
-              <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6 }} />
+              <XAxis dataKey="age" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
+              <YAxis tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} />
+              <Tooltip contentStyle={{ fontSize: 11.5, borderRadius: 6 }} />
               <Bar isAnimationActive={false} dataKey="count" fill={proposalAgeGroups['30+d'] > 0 ? 'var(--error)' : 'var(--primary)'} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

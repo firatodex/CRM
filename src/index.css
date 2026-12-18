@@ -97,6 +97,42 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ═══════════════ TYPE AND FORM BASE ═══════════════
+   :where() keeps these at zero weight, so any class or inline style still wins. */
+:where(h1) { font-size: var(--fs-page); font-weight: 700; color: var(--text-dark); letter-spacing: -0.4px; line-height: 1.25; }
+:where(h2) { font-size: 18px; font-weight: 700; color: var(--text-dark); letter-spacing: -0.3px; line-height: 1.3; }
+:where(h3) { font-size: var(--fs-section); font-weight: 700; color: var(--text-dark); letter-spacing: -0.2px; line-height: 1.35; }
+:where(a) { color: var(--link); }
+:where(b, strong) { font-weight: 650; }
+:where(table) { font-variant-numeric: tabular-nums; }
+:where(button, input, select, textarea) { font-family: inherit; }
+:where(input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color]), select, textarea) {
+  font-size: var(--fs-body);
+  color: var(--text-dark);
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 8px 12px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: var(--focus-ring);
+}
+::placeholder { color: var(--text-muted); opacity: 1; }
+:where(input[type=checkbox], input[type=radio]) { accent-color: var(--navy); }
+
+/* Keyboard focus: always visible, never shown on a mouse click */
+:where(button, a, [role=switch], [role=tab], summary):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.topbar :focus-visible { outline-color: var(--orange); outline-offset: -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
 /* ═══════════════ LAYOUT ═══════════════ */
 .app { display: flex; flex-direction: column; min-height: 100vh; }
 
@@ -166,7 +202,7 @@ body {
 }
 
 .nav-badge {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 10px;
@@ -353,7 +389,7 @@ body {
 }
 
 .column-count {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-light);
   background: var(--bg-light);
@@ -404,7 +440,7 @@ body {
 }
 
 .temp-badge { font-size: 12px; flex-shrink: 0; }
-.temp-badge-sm { font-size: 11px; }
+.temp-badge-sm { font-size: 11.5px; }
 
 .card-name {
   font-size: 14px;
@@ -464,18 +500,18 @@ body {
   gap: 6px;
 }
 
-.card-due { font-size: 11px; color: var(--text-light); font-weight: 500; }
+.card-due { font-size: 11.5px; color: var(--text-light); font-weight: 500; }
 .card-due.overdue { color: var(--error); font-weight: 600; }
 .card-due.today { color: var(--warning); font-weight: 600; }
 .card-due.tomorrow { color: var(--link); }
 
 .card-last-contact {
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
 /* PM Surya Ghar installs added last month (Lead column is sorted by this) */
-.card-installs { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.card-installs { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
 .card-installs-up { color: var(--success); }
 
 /* ═══════════════ REMINDERS VIEW ═══════════════ */
@@ -542,7 +578,7 @@ body {
 .reminder-header-row:hover { background: none; }
 
 .reminder-header-row > div {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -787,7 +823,7 @@ body.modal-open {
 .field-row .field { flex: 1; }
 
 .section-label {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -889,7 +925,7 @@ body.modal-open {
 }
 
 .history-method {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--link);
   text-transform: uppercase;
@@ -904,7 +940,7 @@ body.modal-open {
 }
 
 .history-time {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
   margin-top: 3px;
 }
@@ -942,7 +978,7 @@ body.modal-open {
 
 .kbd {
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
   background: var(--bg-light);
   border: 1px solid var(--border);
@@ -1067,7 +1103,7 @@ body.modal-open {
 }
 
 .client-revenue-label {
-  font-size: 9px;
+  font-size: 11.5px;
   color: var(--text-muted);
   text-transform: uppercase;
   font-weight: 600;
@@ -1107,7 +1143,7 @@ body.modal-open {
 }
 
 .client-badge {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   padding: 4px 8px;
   border-radius: 6px;
@@ -1119,7 +1155,7 @@ body.modal-open {
 .client-pain-point {
   display: flex;
   gap: 8px;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
   padding: 8px;
   background: rgba(255, 149, 0, 0.05);
@@ -1158,7 +1194,7 @@ body.modal-open {
 }
 
 .client-contact-label {
-  font-size: 9px;
+  font-size: 11.5px;
   color: var(--text-muted);
   text-transform: uppercase;
   font-weight: 600;
@@ -1263,7 +1299,7 @@ body.modal-open {
 }
 
 .list-header-row .list-cell {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -1674,13 +1710,13 @@ body.modal-open {
 .lead-tab { flex: 1 0 auto; padding: 6px 12px; font-size: 12.5px; font-weight: 600; font-family: var(--font); white-space: nowrap; border: none; border-radius: 6px; cursor: pointer; background: transparent; color: var(--text-light); transition: all 0.15s; }
 .lead-tab:hover { color: var(--text-dark); }
 .lead-tab-on { background: var(--bg-white); color: var(--link); box-shadow: var(--shadow-sm); }
-.lead-tab-count { margin-left: 5px; font-size: 10.5px; background: var(--bg-light); color: var(--text-muted); border-radius: 10px; padding: 0 6px; }
+.lead-tab-count { margin-left: 5px; font-size: 11.5px; background: var(--bg-light); color: var(--text-muted); border-radius: 10px; padding: 0 6px; }
 
 /* Folding sections on the left */
 .fold { border-top: 1px solid var(--border-light); padding: 2px 0; }
 .fold-head { display: flex; align-items: baseline; gap: 8px; width: 100%; background: none; border: none; padding: 10px 0; cursor: pointer; text-align: left; font-family: var(--font); min-width: 0; }
-.fold-caret { font-size: 11px; color: var(--text-muted); width: 10px; flex-shrink: 0; }
-.fold-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; flex-shrink: 0; }
+.fold-caret { font-size: 11.5px; color: var(--text-muted); width: 10px; flex-shrink: 0; }
+.fold-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; flex-shrink: 0; }
 .fold-head:hover .fold-title { color: var(--text-dark); }
 .fold-summary { font-size: 12.5px; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fold-body { padding: 2px 0 6px; }
@@ -1699,7 +1735,7 @@ body.modal-open {
 .qual-installs { width: 62px; height: 30px; font-size: 13px; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--font); }
 .qual-row-note { font-size: 12px; color: var(--text-body); margin-top: 3px; }
 .qual-row-prompt { font-size: 11.5px; color: var(--text-light); margin-top: 4px; line-height: 1.4; }
-.qual-row-hint { font-size: 11px; color: var(--text-muted); margin-top: 1px; line-height: 1.35; }
+.qual-row-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; line-height: 1.35; }
 .qual-row-links { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .qual-link { background: none; border: none; padding: 0; font-size: 11.5px; color: var(--link); cursor: pointer; font-family: var(--font); }
 .qual-note { flex: 1; min-width: 0; font-size: 12.5px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-family: var(--font); }
@@ -1824,7 +1860,7 @@ body.modal-open {
   color: var(--text1);
 }
 .reminder-card-company {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text2);
   margin-bottom: 4px;
 }
@@ -1834,7 +1870,7 @@ body.modal-open {
   margin-bottom: 4px;
 }
 .reminder-card-due {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
 }
 .reminder-card-due.overdue { color: var(--danger); }
@@ -2206,7 +2242,7 @@ body.modal-open {
 }
 
 .subtab-count {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   background: rgba(0,0,0,0.06);
   padding: 1px 6px;
@@ -2236,7 +2272,7 @@ body.modal-open {
 .task-group-title.today-label { color: var(--link); }
 
 .task-group-count {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   background: var(--bg-light);
   padding: 1px 7px;
@@ -2423,7 +2459,7 @@ body.modal-open {
 }
 
 .cal-day-label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text-muted);
   text-align: center;
@@ -2495,7 +2531,7 @@ body.modal-open {
   align-items: center;
   gap: 4px;
   margin-top: 10px;
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--text-muted);
   padding-top: 8px;
   border-top: 1px solid var(--border-light);
@@ -2557,7 +2593,7 @@ body.modal-open {
   position: absolute;
   left: -38px;
   top: -8px;
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--text-muted);
   width: 32px;
   text-align: right;
@@ -2601,7 +2637,7 @@ body.modal-open {
 }
 
 .cal-item-time {
-  font-size: 10px;
+  font-size: 11.5px;
   opacity: 0.75;
   flex-shrink: 0;
 }
@@ -2637,7 +2673,7 @@ body.modal-open {
 }
 
 .cal-untimed-label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -2702,7 +2738,7 @@ body.modal-open {
   transition: width 0.4s ease;
 }
 .cal-capacity-label {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
@@ -2763,7 +2799,7 @@ body.modal-open {
   margin-top: 2px;
 }
 .collection-row--compact .collection-row-meta {
-  font-size: 11px;
+  font-size: 11.5px;
 }
 .collection-row-details {
   margin-top: 8px;
@@ -2776,7 +2812,7 @@ body.modal-open {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   flex-shrink: 0;
 }

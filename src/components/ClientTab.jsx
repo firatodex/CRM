@@ -264,7 +264,7 @@ export default function ClientTab({ client }) {
       {/* ── Money card ── */}
       <div style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Money
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -272,7 +272,7 @@ export default function ClientTab({ client }) {
               <button
                 type="button"
                 onClick={() => { setRecordMode('edit'); setShowPaymentRecord(true) }}
-                style={{ fontSize: 11, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+                style={{ fontSize: 11.5, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
               >
                 Edit plan
               </button>
@@ -285,7 +285,7 @@ export default function ClientTab({ client }) {
                   setRecordMode('new')
                   setShowPaymentRecord(true)
                 }}
-                style={{ fontSize: 11, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}
+                style={{ fontSize: 11.5, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}
               >
                 + New project
               </button>
@@ -320,13 +320,13 @@ export default function ClientTab({ client }) {
                       <div style={{ fontSize: 13, fontWeight: 650, color: selected ? 'var(--link)' : 'var(--text)' }}>
                         {label}
                       </div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
                         {model} · {formatCurrency(d.net_price ?? d.deal_value)}
                         {d.pricing_model === 'recurring' ? '/period' : ''}
                       </div>
                     </div>
                     <span style={{
-                      fontSize: 10, fontWeight: 700, flexShrink: 0,
+                      fontSize: 11.5, fontWeight: 700, flexShrink: 0,
                       padding: '2px 8px', borderRadius: 999,
                       color: settled ? 'var(--success)' : 'var(--warning)',
                       background: settled ? 'var(--success-bg)' : 'var(--warning-bg)',
@@ -390,7 +390,7 @@ export default function ClientTab({ client }) {
               )}
               {deals.length === 1 && isDealSettled(deal, allPayments, today) && (
                 <div style={{
-                  display: 'inline-block', fontSize: 10, fontWeight: 700, marginBottom: 8,
+                  display: 'inline-block', fontSize: 11.5, fontWeight: 700, marginBottom: 8,
                   padding: '2px 8px', borderRadius: 999, color: 'var(--success)', background: 'var(--success-bg)',
                 }}>
                   {deal.pricing_model === 'recurring' ? 'Current' : 'Settled'}
@@ -409,7 +409,7 @@ export default function ClientTab({ client }) {
                     <div style={{ fontWeight: 650, color: 'var(--success)' }}>Nothing due</div>
                   )}
                   {nextDue && (
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{nextDue.label}</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>{nextDue.label}</div>
                   )}
                 </div>
                 <div>
@@ -421,7 +421,7 @@ export default function ClientTab({ client }) {
                     {formatCurrency(outstanding)}
                   </div>
                   {dueItems.length > 1 && (
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
                       {dueItems.length} open amounts
                     </div>
                   )}
@@ -478,7 +478,7 @@ export default function ClientTab({ client }) {
 
             {/* Recent activity — read-only */}
             <div style={{ padding: '12px 14px' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
                 Recent activity
               </div>
               {recentActivity.length === 0 ? (
@@ -541,7 +541,7 @@ export default function ClientTab({ client }) {
                         type="button"
                         disabled={adjustBusy}
                         onClick={() => addAdjustment('partial')}
-                        style={{ fontSize: 11, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                        style={{ fontSize: 11.5, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                       >
                         + Partial payment
                       </button>
@@ -549,13 +549,13 @@ export default function ClientTab({ client }) {
                         type="button"
                         disabled={adjustBusy}
                         onClick={() => addAdjustment('credit')}
-                        style={{ fontSize: 11, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                        style={{ fontSize: 11.5, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
                       >
                         + Credit note
                       </button>
                     </div>
                     {openAdjustments.length === 0 ? (
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
                         New adjustments appear here so you can set amount and due date.
                       </div>
                     ) : (
@@ -583,7 +583,7 @@ export default function ClientTab({ client }) {
                             type="date"
                             value={p.due_date || ''}
                             onChange={e => updateAdjustment(p.id, 'due_date', e.target.value)}
-                            style={{ fontSize: 11, border: 'none', background: 'transparent', color: 'var(--text-muted)', fontFamily: 'var(--font)' }}
+                            style={{ fontSize: 11.5, border: 'none', background: 'transparent', color: 'var(--text-muted)', fontFamily: 'var(--font)' }}
                           />
                           <button
                             type="button"
@@ -596,7 +596,7 @@ export default function ClientTab({ client }) {
                         </div>
                       ))
                     )}
-                    <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '8px 0 0' }}>
+                    <p style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '8px 0 0' }}>
                       After you set the amount, use <strong>Mark paid</strong> above when money lands.
                     </p>
                   </div>

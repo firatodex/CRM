@@ -51,7 +51,7 @@ export default function AgreementSignPage({ token }) {
             <h3 className="agr-h">Acceptance</h3>
             <img src={d.signature_png} alt="Signature" style={{ maxWidth: 260, maxHeight: 100 }} />
             <div>{d.signer_name} · {fmtIST(d.signed_at)}</div>
-            <div className="agr-muted" style={{ wordBreak: 'break-all', fontSize: 11 }}>Document fingerprint: {d.doc_hash}</div>
+            <div className="agr-muted" style={{ wordBreak: 'break-all', fontSize: 11.5 }}>Document fingerprint: {d.doc_hash}</div>
             <button className="agr-btn agr-btn-light" onClick={() => window.print()}>Print / save as PDF</button>
           </div>
         )}

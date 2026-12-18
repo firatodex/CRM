@@ -44,7 +44,7 @@ export function JournalTab({ client }) {
           const c = categoryOf(e.category)
           return (
             <div key={e.id} style={{ background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 8, padding: '8px 10px' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-light)', marginBottom: 2 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--text-light)', marginBottom: 2 }}>
                 {c.icon} {c.label}{e.rating ? ` · ${'★'.repeat(e.rating)}` : ''} · {fmt(e.created_at)}
               </div>
               <div style={{ fontSize: 13, whiteSpace: 'pre-wrap' }}>{e.note}</div>
@@ -133,7 +133,7 @@ function AddEntry({ clientId, onAdded }) {
         <button className="btn btn-primary btn-sm" disabled={busy || !note.trim()} onClick={add}>{busy ? 'Adding…' : 'Add entry'}</button>
       </div>
       {msg && <div style={{ fontSize: 12, color: 'var(--error)' }}>{msg}</div>}
-      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Entries can’t be edited or deleted, so the history stays honest. Add a new one to correct something.</div>
+      <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Entries can’t be edited or deleted, so the history stays honest. Add a new one to correct something.</div>
     </div>
   )
 }

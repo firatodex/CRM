@@ -55,7 +55,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
                 Net
               </div>
               <div style={{ fontSize: 18, fontWeight: 750, marginTop: 2 }}>
@@ -76,7 +76,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
             <div>
               {isRecurring ? (
                 <>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
                     Renews on
                   </div>
                   <div style={{
@@ -95,7 +95,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
                 </>
               ) : (
                 <>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
                     Close date
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 650, marginTop: 2 }}>
@@ -118,7 +118,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
           .pay-plan-card { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+      <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
         {rows.length} plan{rows.length === 1 ? '' : 's'}
       </div>
     </div>
@@ -162,7 +162,7 @@ export function HistoryTable({ rows, today, onOpenClient, onToggleStatus, status
                 {payment.label || 'Payment'}
                 {payment.kind ? ` · ${payment.kind === 'adjustment' && isCredit ? 'credit' : (payment.kind || '').replace('_', ' ')}` : ''}
               </div>
-              <div style={{ fontSize: 11, color: overdue ? 'var(--error)' : 'var(--text-muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 11.5, color: overdue ? 'var(--error)' : 'var(--text-muted)', marginTop: 2 }}>
                 {payment.paid
                   ? `Paid ${formatDisplayDate(payment.paid_at)}`
                   : `Due ${formatDisplayDate(payment.due_date)}${overdue ? ' · overdue' : ''}`}
@@ -262,7 +262,7 @@ export function Pill({ children, color, bg }) {
       display: 'inline-block',
       padding: '2px 8px',
       borderRadius: 999,
-      fontSize: 11,
+      fontSize: 11.5,
       fontWeight: 700,
       color,
       background: bg,
@@ -283,7 +283,7 @@ export function EmptyState({ title, text }) {
 
 export function Th({ children }) {
   return (
-    <th style={{ padding: '10px 12px', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+    <th style={{ padding: '10px 12px', fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
       {children}
     </th>
   )

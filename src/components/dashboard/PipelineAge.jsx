@@ -84,7 +84,7 @@ export function PipelineAge({ clients }) {
       </div>
 
       {proposalAgeGroups['30+d'] > 0 && (
-        <div style={{ marginTop: 16, padding: '12px', background: '#fff3cd', borderRadius: 8, fontSize: 12, color: '#856404' }}>
+        <div style={{ marginTop: 16, padding: '12px', background: 'var(--warning-bg)', borderRadius: 8, fontSize: 12, color: 'var(--warning)' }}>
           ⚠️ {proposalAgeGroups['30+d']} proposals older than 30 days — follow up or close
         </div>
       )}

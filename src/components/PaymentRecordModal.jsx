@@ -408,7 +408,7 @@ export default function PaymentRecordModal({
     <div className="modal-overlay" onClick={() => {}}>
       <div className="modal-box" style={{ maxWidth: 480, padding: 28, maxHeight: '90vh', overflowY: 'auto' }}>
         <div style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--link)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
             {isEdit ? 'Update payment record' : 'New project'}
           </div>
           <div style={{ fontSize: 17, fontWeight: 700 }}>{client.name}</div>
@@ -445,10 +445,10 @@ export default function PaymentRecordModal({
                   cursor: 'pointer',
                   border: '2px solid',
                   borderColor: pricingModel === opt.key ? 'var(--primary)' : 'var(--border)',
-                  background: pricingModel === opt.key ? 'rgba(194,98,45,0.08)' : 'var(--bg-white)',
+                  background: pricingModel === opt.key ? 'var(--orange-tint)' : 'var(--bg-white)',
                   fontWeight: 700,
                   fontSize: 13,
-                  color: pricingModel === opt.key ? 'var(--primary)' : 'var(--text)',
+                  color: pricingModel === opt.key ? 'var(--link)' : 'var(--text)',
                 }}
               >
                 {opt.label}
@@ -485,11 +485,11 @@ export default function PaymentRecordModal({
                       borderRadius: 8,
                       border: '1.5px solid',
                       borderColor: cadence === opt.key ? 'var(--primary)' : 'var(--border)',
-                      background: cadence === opt.key ? 'rgba(194,98,45,0.08)' : 'var(--bg-white)',
+                      background: cadence === opt.key ? 'var(--orange-tint)' : 'var(--bg-white)',
                       fontWeight: 600,
                       fontSize: 12,
                       cursor: 'pointer',
-                      color: cadence === opt.key ? 'var(--primary)' : 'var(--text)',
+                      color: cadence === opt.key ? 'var(--link)' : 'var(--text)',
                     }}
                   >
                     {opt.label}

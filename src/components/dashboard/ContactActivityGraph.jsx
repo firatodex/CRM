@@ -98,7 +98,7 @@ export function ContactActivityGraph({ contactLogs }) {
             }}
           />
           {/* Daily contacts — blue line, subtle, smooth curve */}
-          <Line isAnimationActive={false} type="monotone" dataKey="contacts" stroke="#5E8FC0" strokeWidth={1.5} dot={false} name="contacts" opacity={0.6} />
+          <Line isAnimationActive={false} type="monotone" dataKey="contacts" stroke="var(--chart-second)" strokeWidth={1.5} dot={false} name="contacts" opacity={0.6} />
           {/* 7-day average — orange line, bold, smooth curve */}
           <Line isAnimationActive={false} type="monotone" dataKey="avg7" stroke="var(--primary)" strokeWidth={2.5} dot={false} name="avg7" />
         </LineChart>
@@ -127,7 +127,7 @@ export function ContactActivityGraph({ contactLogs }) {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-          <div style={{ width: 16, height: 1.5, background: '#5E8FC0', borderRadius: 1 }} />
+          <div style={{ width: 16, height: 1.5, background: 'var(--chart-second)', borderRadius: 1 }} />
           Daily contacts
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>

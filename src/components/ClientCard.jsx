@@ -31,8 +31,8 @@ export default function ClientCard({ client, installs, onClick, onDragStart }) {
               title={`${client.progress_count} call${client.progress_count > 1 ? 's' : ''} marked as progress`}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 2,
-                fontSize: 11, fontWeight: 700, color: '#16a34a',
-                background: 'rgba(22,163,74,0.1)', borderRadius: 5,
+                fontSize: 11, fontWeight: 700, color: 'var(--success)',
+                background: 'var(--success-bg)', borderRadius: 5,
                 padding: '1px 6px', marginLeft: 2,
               }}
             >

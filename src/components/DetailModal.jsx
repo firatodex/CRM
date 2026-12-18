@@ -212,8 +212,8 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
             <span
               title="Marked as progress"
               style={{
-                marginLeft: 6, fontSize: 10.5, fontWeight: 700, color: '#16a34a',
-                background: 'rgba(22,163,74,0.1)', borderRadius: 4, padding: '1px 5px'
+                marginLeft: 6, fontSize: 10.5, fontWeight: 700, color: 'var(--success)',
+                background: 'var(--success-bg)', borderRadius: 4, padding: '1px 5px'
               }}
             >
               📈 progress
@@ -432,7 +432,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                       flex: 1, padding: '6px 0', fontSize: 12, fontWeight: 600,
                       border: '1px solid var(--primary)', borderRadius: 6, cursor: 'pointer',
                       background: showSmartDump ? 'var(--primary)' : 'transparent',
-                      color: showSmartDump ? '#fff' : 'var(--primary)',
+                      color: showSmartDump ? '#fff' : 'var(--link)',
                     }}
                   >
                     ✦ AI parse
@@ -468,13 +468,13 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                       >
                         <div style={{
                           width: 16, height: 16, borderRadius: 4, border: '2px solid',
-                          borderColor: logProgress ? '#16a34a' : 'var(--border)',
-                          background: logProgress ? '#16a34a' : 'transparent',
+                          borderColor: logProgress ? 'var(--success)' : 'var(--border)',
+                          background: logProgress ? 'var(--success)' : 'transparent',
                           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                         }}>
                           {logProgress && <span style={{ color: '#fff', fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✓</span>}
                         </div>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? '#16a34a' : 'var(--text-light)' }}>
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? 'var(--success)' : 'var(--text-light)' }}>
                           Progress
                         </span>
                       </div>
@@ -486,7 +486,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
 
                     {showDebrief && (
                       <div style={{ marginTop: 10, padding: '10px 12px', background: 'var(--bg-light)', borderRadius: 8, borderLeft: '3px solid var(--primary)' }}>
-                        <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--primary)', letterSpacing: '0.5px', textTransform: 'uppercase', marginBottom: 6 }}>After-call debrief</div>
+                        <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--link)', letterSpacing: '0.5px', textTransform: 'uppercase', marginBottom: 6 }}>After-call debrief</div>
                         {DEBRIEF_FIELDS.map(f => (
                           <div key={f.key} style={{ display: 'grid', gridTemplateColumns: '82px 1fr', alignItems: 'center', gap: 6, marginBottom: 5 }}>
                             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-body)', fontFamily: 'ui-monospace, Menlo, monospace', whiteSpace: 'nowrap' }}>{f.n} {f.key}:</span>
@@ -545,7 +545,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
 
                     {/* No separate Save Log button — the footer Save handles everything */}
                     {hasLog && (
-                      <div style={{ fontSize: 11, color: 'var(--primary)', marginTop: 6, fontWeight: 500 }}>
+                      <div style={{ fontSize: 11, color: 'var(--link)', marginTop: 6, fontWeight: 500 }}>
                         ↓ Click Save to save fields + log this interaction
                       </div>
                     )}
@@ -554,7 +554,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
 
                 {showSmartDump && logWhatHappened && (
                   <div className="log-form log-form-rich" style={{ marginTop: 10 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--primary)', marginBottom: 8 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--link)', marginBottom: 8 }}>
                       ✦ AI-filled — review and save
                     </div>
                     <div className="log-method-row" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -562,10 +562,10 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                         <button key={m} className={`log-method-btn ${logMethod === m ? 'active' : ''}`} onClick={() => setLogMethod(m)}>{m}</button>
                       ))}
                       <div onClick={() => setLogProgress(p => !p)} style={{ display: 'flex', alignItems: 'center', gap: 5, marginLeft: 4, cursor: 'pointer', userSelect: 'none', padding: '3px 0' }}>
-                        <div style={{ width: 16, height: 16, borderRadius: 4, border: '2px solid', borderColor: logProgress ? '#16a34a' : 'var(--border)', background: logProgress ? '#16a34a' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <div style={{ width: 16, height: 16, borderRadius: 4, border: '2px solid', borderColor: logProgress ? 'var(--success)' : 'var(--border)', background: logProgress ? 'var(--success)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           {logProgress && <span style={{ color: '#fff', fontSize: 11, fontWeight: 900, lineHeight: 1 }}>✓</span>}
                         </div>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? '#16a34a' : 'var(--text-light)' }}>Progress</span>
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: logProgress ? 'var(--success)' : 'var(--text-light)' }}>Progress</span>
                       </div>
                     </div>
 
@@ -603,7 +603,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                       )}
                     </div>
                     {hasLog && (
-                      <div style={{ fontSize: 11, color: 'var(--primary)', marginTop: 6, fontWeight: 500 }}>
+                      <div style={{ fontSize: 11, color: 'var(--link)', marginTop: 6, fontWeight: 500 }}>
                         ↓ Click Save to save fields + log this interaction
                       </div>
                     )}

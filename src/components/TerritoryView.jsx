@@ -5,11 +5,11 @@ import { loadTerritory, districtFor } from '../territoryData'
 // Everything is opt-in: tick the layers you want; nothing else is drawn.
 
 const LAYERS = [
-  { key: 'active',    label: 'Active clients', color: '#16A34A', stages: ['active'] },
-  { key: 'proposal',  label: 'Proposal',       color: '#C2622D', stages: ['proposal'] },
-  { key: 'contacted', label: 'Contacted',      color: '#2563EB', stages: ['contacted'] },
-  { key: 'lead',      label: 'New leads', color: '#8E8E93', stages: ['lead'] },
-  { key: 'dead',      label: 'Dead / lost',    color: '#B4534B', stages: ['dead'] },
+  { key: 'active',    label: 'Active clients', color: 'var(--success)', stages: ['active'] },
+  { key: 'proposal',  label: 'Proposal',       color: '#B85C00', stages: ['proposal'] },
+  { key: 'contacted', label: 'Contacted',      color: 'var(--blue)', stages: ['contacted'] },
+  { key: 'lead',      label: 'New leads', color: 'var(--text-muted)', stages: ['lead'] },
+  { key: 'dead',      label: 'Dead / lost',    color: '#C42B2B', stages: ['dead'] },
 ]
 const LS_KEY = 'territory.filters.v1'
 
@@ -71,13 +71,13 @@ export default function TerritoryView({ clients, onOpenClient }) {
   const count = (d, key) => byDistrict[d]?.[key]?.length || 0
 
   const fillFor = name => {
-    if (name === selected) return '#F3D9C8'
-    if (!shade) return name === hover ? '#EFEAE3' : '#F6F4F1'
+    if (name === selected) return 'var(--orange-tint)'
+    if (!shade) return name === hover ? 'var(--border-light)' : 'var(--bg-light)'
     const v = market[name]?.[metric] || 0
     const t = Math.sqrt(v / maxMetric) // sqrt keeps small districts visible
     const mix = (a, b) => Math.round(a + (b - a) * t)
-    // #FBF6F1 → #D9895A
-    return `rgb(${mix(251, 217)}, ${mix(246, 137)}, ${mix(241, 90)})`
+    // pale grey → slate, so the coloured client dots stand out
+    return `rgb(${mix(240, 148)}, ${mix(243, 164)}, ${mix(248, 190)})`
   }
 
   // Coverage table rows
@@ -115,7 +115,7 @@ export default function TerritoryView({ clients, onOpenClient }) {
 
           <div style={{ ...sectionTitle, marginTop: 16 }}>Background</div>
           <label style={checkRow}>
-            <input type="checkbox" checked={shade} onChange={e => setShade(e.target.checked)} style={{ accentColor: 'var(--primary)' }} />
+            <input type="checkbox" checked={shade} onChange={e => setShade(e.target.checked)} style={{ accentColor: 'var(--selected)' }} />
             <span>Shade by market size</span>
           </label>
           {shade && (
@@ -144,7 +144,7 @@ export default function TerritoryView({ clients, onOpenClient }) {
             onMouseLeave={() => setHover(null)}>
             {map.districts.map(d => (
               <path key={d.name} d={d.d} fill={fillFor(d.name)}
-                stroke={d.name === selected ? 'var(--primary)' : '#CFC8BE'} strokeWidth={d.name === selected ? 2.2 : 0.9}
+                stroke={d.name === selected ? 'var(--primary)' : 'var(--disabled)'} strokeWidth={d.name === selected ? 2.2 : 0.9}
                 style={{ cursor: 'pointer', transition: 'fill .15s' }}
                 onMouseEnter={() => setHover(d.name)}
                 onClick={() => setSelected(s => s === d.name ? null : d.name)} />
@@ -234,7 +234,7 @@ export default function TerritoryView({ clients, onOpenClient }) {
                 <thead>
                   <tr style={{ color: 'var(--text-muted)', textAlign: 'right' }}>
                     <th style={{ ...th, textAlign: 'left' }}>District</th><th style={th}>EPCs</th>
-                    <th style={{ ...th, color: '#16A34A' }}>Active</th><th style={th}>Pipeline</th><th style={th}>Share</th>
+                    <th style={{ ...th, color: 'var(--success)' }}>Active</th><th style={th}>Pipeline</th><th style={th}>Share</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -243,7 +243,7 @@ export default function TerritoryView({ clients, onOpenClient }) {
                       style={{ cursor: 'pointer', background: hover === r.name ? 'var(--bg-light)' : 'transparent' }}>
                       <td style={{ ...td, textAlign: 'left', color: 'var(--text-dark)' }}>{r.name}</td>
                       <td style={td}>{nf(r.vendors)}</td>
-                      <td style={{ ...td, fontWeight: r.active ? 700 : 400, color: r.active ? '#16A34A' : 'var(--text-muted)' }}>{r.active || '·'}</td>
+                      <td style={{ ...td, fontWeight: r.active ? 700 : 400, color: r.active ? 'var(--success)' : 'var(--text-muted)' }}>{r.active || '·'}</td>
                       <td style={{ ...td, color: r.pipeline ? 'var(--text-body)' : 'var(--text-muted)' }}>{r.pipeline || '·'}</td>
                       <td style={{ ...td, color: 'var(--text-light)' }}>{r.share ? `${r.share.toFixed(1)}%` : '·'}</td>
                     </tr>
@@ -304,7 +304,7 @@ function Stat({ label, value }) {
 const card = { background: '#fff', border: '1px solid var(--border-light)', borderRadius: 'var(--radius)', padding: 14, boxShadow: 'var(--shadow-sm)' }
 const sectionTitle = { fontSize: 11, fontWeight: 700, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 6 }
 const checkRow = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-body)', padding: '5px 2px', cursor: 'pointer' }
-const linkBtn = { background: 'none', border: 'none', color: 'var(--primary)', fontSize: 11, cursor: 'pointer', padding: 0 }
+const linkBtn = { background: 'none', border: 'none', color: 'var(--link)', fontSize: 11, cursor: 'pointer', padding: 0 }
 const muted = { fontSize: 11.5, color: 'var(--text-muted)' }
 const th = { fontWeight: 600, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.4px', padding: '4px 4px 6px', borderBottom: '1px solid var(--border-light)', textAlign: 'right' }
 const td = { padding: '5px 4px', borderBottom: '1px solid var(--border-light)', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }

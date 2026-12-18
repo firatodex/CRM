@@ -61,8 +61,8 @@ export function CollectionQueueRow({
   compact = false,
 }) {
   const st = dueStatus(item.dueDate, today)
-  const statusColor = st.key === 'overdue' ? '#b91c1c' : st.key === 'today' || st.key === 'open' ? '#a16207' : '#374151'
-  const statusBg = st.key === 'overdue' ? '#fee2e2' : st.key === 'today' || st.key === 'open' ? '#fef3c7' : '#f3f4f6'
+  const statusColor = st.key === 'overdue' ? 'var(--error)' : st.key === 'today' || st.key === 'open' ? 'var(--warning)' : 'var(--text-body)'
+  const statusBg = st.key === 'overdue' ? 'var(--error-bg)' : st.key === 'today' || st.key === 'open' ? 'var(--warning-bg)' : 'var(--bg-light)'
   const overdueClass = st.key === 'overdue' ? ' is-overdue' : ''
 
   if (compact) {

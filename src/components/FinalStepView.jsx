@@ -32,9 +32,9 @@ export default function FinalStepView({ clients, finalStepIds, onAdd, onRemove, 
         <button
           onClick={() => setShowPicker(s => !s)}
           style={{
-            padding: '6px 14px', borderRadius: 8, border: '1.5px solid var(--primary)',
-            background: showPicker ? 'var(--primary)' : 'var(--bg-white)',
-            color: showPicker ? '#fff' : 'var(--primary)',
+            padding: '6px 14px', borderRadius: 8, border: '1.5px solid var(--selected)',
+            background: showPicker ? 'var(--selected)' : 'var(--bg-white)',
+            color: showPicker ? '#fff' : 'var(--selected)',
             fontSize: 13, fontWeight: 700, cursor: 'pointer'
           }}
         >
@@ -67,7 +67,7 @@ export default function FinalStepView({ clients, finalStepIds, onAdd, onRemove, 
                     <span style={{ fontWeight: 600, fontSize: 13 }}>{c.name}</span>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 6 }}>{c.company}</span>
                   </span>
-                  <span style={{ fontSize: 12, color: 'var(--primary)', fontWeight: 700 }}>+ Add</span>
+                  <span style={{ fontSize: 12, color: 'var(--link)', fontWeight: 700 }}>+ Add</span>
                 </button>
               ))}
             </div>

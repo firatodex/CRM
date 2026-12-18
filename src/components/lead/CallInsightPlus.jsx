@@ -26,14 +26,14 @@ export function CallInsightPlus({ insight }) {
         onClick={() => setOpen(o => !o)}
         title="Call analysis adds something your note does not have"
         style={{
-          border: '1px solid #d97706', background: 'rgba(245,158,11,0.15)', color: '#92400e',
+          border: '1px solid var(--warning)', background: 'var(--warning-bg)', color: 'var(--warning)',
           borderRadius: 6, padding: '2px 8px', fontSize: 12, fontWeight: 700, cursor: 'pointer',
         }}
       >
         {open ? '−' : '+'} {insight.plus_reason || 'Call analysis'}
       </button>
       {open && (
-        <div style={{ marginTop: 6, borderLeft: '3px solid #d97706', background: 'rgba(245,158,11,0.07)', padding: '8px 10px', borderRadius: '0 6px 6px 0' }}>
+        <div style={{ marginTop: 6, borderLeft: '3px solid var(--warning)', background: 'var(--bg-lighter)', padding: '8px 10px', borderRadius: '0 6px 6px 0' }}>
           <List title="Missed details" items={insight.missed_details} />
           {insight.summary && (
             <div style={{ marginTop: 8 }}>

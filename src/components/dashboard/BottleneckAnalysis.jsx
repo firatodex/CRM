@@ -119,7 +119,7 @@ export function BottleneckAnalysis({ clients, contactLogs }) {
       </div>
 
       {bottleneck && (
-        <div style={{ marginTop: 16, padding: '12px', background: '#fff3cd', borderRadius: 8, fontSize: 12, color: '#856404' }}>
+        <div style={{ marginTop: 16, padding: '12px', background: 'var(--warning-bg)', borderRadius: 8, fontSize: 12, color: 'var(--warning)' }}>
           {bottleneck}
         </div>
       )}

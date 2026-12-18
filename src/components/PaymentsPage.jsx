@@ -273,14 +273,14 @@ export default function PaymentsPage({
               <>Nothing to collect right now</>
             ) : (
               <>
-                <span style={{ fontWeight: 700, color: inboxTotals.overdueCount ? '#b45309' : 'var(--text)' }}>
+                <span style={{ fontWeight: 700, color: inboxTotals.overdueCount ? 'var(--warning)' : 'var(--text)' }}>
                   {formatCurrency(inboxTotals.amount)}
                 </span>
                 {' '}to collect
                 {inboxTotals.overdueCount > 0 && (
                   <>
                     {' · '}
-                    <span style={{ fontWeight: 700, color: '#dc2626' }}>
+                    <span style={{ fontWeight: 700, color: 'var(--error)' }}>
                       {inboxTotals.overdueCount} overdue
                     </span>
                   </>
@@ -327,7 +327,7 @@ export default function PaymentsPage({
               fontWeight: view === link.key ? 700 : 500,
               color: view === link.key
                 ? 'var(--text)'
-                : link.alert ? '#dc2626' : 'var(--text-muted)',
+                : link.alert ? 'var(--error)' : 'var(--text-muted)',
               padding: '4px 10px',
               borderRadius: 6,
               textDecoration: view === link.key ? 'none' : 'underline',
@@ -361,8 +361,8 @@ export default function PaymentsPage({
                   fontWeight: aging === chip.key ? 700 : 500,
                   padding: '6px 12px',
                   borderRadius: 999,
-                  border: `1px solid ${aging === chip.key ? 'var(--primary)' : 'var(--border)'}`,
-                  background: aging === chip.key ? 'var(--primary)' : 'var(--bg-white)',
+                  border: `1px solid ${aging === chip.key ? 'var(--selected)' : 'var(--border)'}`,
+                  background: aging === chip.key ? 'var(--selected)' : 'var(--bg-white)',
                   color: aging === chip.key ? '#fff' : 'var(--text)',
                   cursor: 'pointer',
                 }}

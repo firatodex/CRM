@@ -123,7 +123,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
               padding: '12px',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: '#FF9500' }}>
+              <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--warning)' }}>
                 {currentMedian}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
@@ -146,7 +146,7 @@ export function SalesCycleAnalysis({ clients, contactLogs }) {
           </div>
 
           {allCycles < 5 && (
-            <div style={{ marginTop: 12, padding: '12px', background: '#fff3cd', borderRadius: 8, fontSize: 12, color: '#856404' }}>
+            <div style={{ marginTop: 12, padding: '12px', background: 'var(--warning-bg)', borderRadius: 8, fontSize: 12, color: 'var(--warning)' }}>
               ⚠️ Small sample size ({allCycles} deals) — trend may not be reliable
             </div>
           )}

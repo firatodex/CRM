@@ -10,18 +10,18 @@ const SORT_OPTIONS = [
 ]
 
 const BADGE_TONES = {
-  ok:     { bg: '#dcfce7', color: '#15803d' },
-  warn:   { bg: '#fef3c7', color: '#a16207' },
-  danger: { bg: '#fee2e2', color: '#b91c1c' },
-  muted:  { bg: '#f3f4f6', color: '#6b7280' },
+  ok:     { bg: 'var(--success-bg)', color: 'var(--success)' },
+  warn:   { bg: 'var(--warning-bg)', color: 'var(--warning)' },
+  danger: { bg: 'var(--error-bg)', color: 'var(--error)' },
+  muted:  { bg: 'var(--bg-light)', color: 'var(--text-light)' },
 }
 
 function getRevenueColor(amount) {
   const num = Number(amount) || 0
-  if (num >= 50000) return '#10b981'
-  if (num >= 20000) return '#f59e0b'
-  if (num >= 5000) return '#3b82f6'
-  return '#8b5cf6'
+  if (num >= 50000) return 'var(--success)'
+  if (num >= 20000) return 'var(--warning)'
+  if (num >= 5000) return 'var(--blue)'
+  return 'var(--text-light)'
 }
 
 function formatRelativeDate(dateStr) {
@@ -134,7 +134,7 @@ export default function ActiveDeadPanel({ clients, type, onCardClick, deals = []
 
                   <div className="client-revenue-badge" style={{ borderLeftColor: revColor }}>
                     <div className="client-revenue-label">Potential</div>
-                    <div className="client-revenue-value" style={{ color: revColor }}>
+                    <div className="client-revenue-value">
                       {formatCurrency(revenue)}
                     </div>
                   </div>
@@ -166,7 +166,7 @@ export default function ActiveDeadPanel({ clients, type, onCardClick, deals = []
 
                   {c.business_type && (
                     <div className="client-badge-group">
-                      <span className="client-badge" style={{ background: '#f3f4f6', color: '#6b7280' }}>
+                      <span className="client-badge" style={{ background: 'var(--bg-light)', color: 'var(--text-light)' }}>
                         {c.business_type}
                       </span>
                     </div>

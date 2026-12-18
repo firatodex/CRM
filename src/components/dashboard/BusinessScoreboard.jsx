@@ -157,7 +157,7 @@ export function BusinessScoreboard({ clients, deals, payments, gstPaid = [] }) {
           value={winRate === null ? '—' : `${winRate}%`}
           comparison={`${active.length} won, ${dead.length} lost`}
           color={winRate > 30 ? 'var(--success)' : winRate > 10 ? 'var(--primary)' : 'var(--error)'}
-          borderColor="#5E8FC0"
+          borderColor="var(--chart-second)"
         />
         <MetricCard
           label="Pipeline Reserve"
@@ -171,7 +171,7 @@ export function BusinessScoreboard({ clients, deals, payments, gstPaid = [] }) {
           value={proposals.length}
           comparison={proposalValue > 0 ? `${formatCurrency(proposalValue)} potential` : 'no value entered'}
           color="var(--primary)"
-          borderColor="#5E8FC0"
+          borderColor="var(--chart-second)"
         />
         <MetricCard
           label="GST Paid"

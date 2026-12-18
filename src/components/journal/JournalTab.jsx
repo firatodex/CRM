@@ -5,7 +5,7 @@ import { JOURNAL_CATEGORIES, categoryOf, paymentBehaviour } from '../../utils/jo
 import { DiscoverySummary } from '../DiscoveryTab'
 
 const fmt = iso => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-const TONE = { good: '#16A34A', warn: '#D97706', bad: '#DC2626' }
+const TONE = { good: 'var(--success)', warn: 'var(--warning)', bad: 'var(--error)' }
 
 // Lead screen tab (active clients): profile card + append-only journal of what we learn.
 export function JournalTab({ client }) {
@@ -116,8 +116,8 @@ function AddEntry({ clientId, onAdded }) {
         {JOURNAL_CATEGORIES.map(c => (
           <button key={c.key} type="button" onClick={() => setCategory(c.key)}
             style={{ fontSize: 11.5, padding: '3px 8px', borderRadius: 999, cursor: 'pointer',
-              border: `1px solid ${category === c.key ? 'var(--primary)' : 'var(--border)'}`,
-              background: category === c.key ? 'var(--primary)' : 'transparent', color: category === c.key ? '#fff' : 'var(--text)' }}>
+              border: `1px solid ${category === c.key ? 'var(--selected)' : 'var(--border)'}`,
+              background: category === c.key ? 'var(--selected)' : 'transparent', color: category === c.key ? '#fff' : 'var(--text)' }}>
             {c.icon} {c.label}
           </button>
         ))}

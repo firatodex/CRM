@@ -41,7 +41,7 @@ export default function LessonsPage({ onOpenClient }) {
         return (
           <div key={r.id} style={{ background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 10, padding: '10px 12px', marginBottom: 8 }}>
             <div style={{ fontSize: 12, color: 'var(--text-light)', marginBottom: 3 }}>
-              {c.icon} {c.label} · <button onClick={() => onOpenClient?.(r.client_id)} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--primary)', cursor: 'pointer', fontSize: 12 }}>{r.clients?.company || r.clients?.name || 'Client'}</button>
+              {c.icon} {c.label} · <button onClick={() => onOpenClient?.(r.client_id)} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--link)', cursor: 'pointer', fontSize: 12 }}>{r.clients?.company || r.clients?.name || 'Client'}</button>
               {r.rating ? ` · ${'★'.repeat(r.rating)}` : ''} · {fmt(r.created_at)}
             </div>
             <div style={{ fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{r.note}</div>

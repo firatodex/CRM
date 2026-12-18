@@ -15,7 +15,7 @@ export function SignaturePad({ onChange, height = 180 }) {
     const ctx = c.getContext('2d')
     if (!ctx) return
     ctx.scale(ratio, ratio)
-    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111827'
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#212C40'
   }, [height])
 
   const pos = e => {
@@ -52,11 +52,11 @@ export function SignaturePad({ onChange, height = 180 }) {
       <canvas
         ref={ref}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onPointerCancel={up}
-        style={{ width: '100%', height, border: '1.5px dashed #9ca3af', borderRadius: 10, background: '#fff', touchAction: 'none', display: 'block' }}
+        style={{ width: '100%', height, border: '1.5px dashed var(--disabled)', borderRadius: 10, background: '#fff', touchAction: 'none', display: 'block' }}
       />
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: '#6b7280' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: 'var(--text-light)' }}>
         <span>{empty ? 'Sign above with your finger' : 'Signed'}</span>
-        <button type="button" onClick={clear} style={{ background: 'none', border: 'none', color: '#2563eb', fontSize: 13, cursor: 'pointer' }}>Clear</button>
+        <button type="button" onClick={clear} style={{ background: 'none', border: 'none', color: 'var(--link)', fontSize: 13, cursor: 'pointer' }}>Clear</button>
       </div>
     </div>
   )

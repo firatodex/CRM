@@ -54,7 +54,7 @@ export default function Login() {
 
         {error && <div className="login-error">{error}</div>}
 
-        {sent && <div style={{ fontSize: 13, color: '#16a34a', margin: '4px 0 10px' }}>Check your email for the reset link. It can take a minute; look in Spam too.</div>}
+        {sent && <div style={{ fontSize: 13, color: 'var(--success)', margin: '4px 0 10px' }}>Check your email for the reset link. It can take a minute; look in Spam too.</div>}
 
         {!sent && (
           <button className="btn btn-primary login-btn" type="submit" disabled={loading}>
@@ -63,7 +63,7 @@ export default function Login() {
         )}
 
         <button type="button" onClick={() => { setForgot(f => !f); setError(null); setSent(false) }}
-          style={{ display: 'block', margin: '12px auto 0', background: 'none', border: 'none', color: 'var(--primary)', fontSize: 13, cursor: 'pointer' }}>
+          style={{ display: 'block', margin: '12px auto 0', background: 'none', border: 'none', color: 'var(--link)', fontSize: 13, cursor: 'pointer' }}>
           {forgot ? '← Back to sign in' : 'Forgot password?'}
         </button>
       </form>

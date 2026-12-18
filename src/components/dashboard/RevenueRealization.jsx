@@ -48,7 +48,7 @@ export function RevenueRealization({ deals, payments }) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
               <XAxis dataKey="month" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
               <YAxis yAxisId="revenue" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} label={{ value: '₹K', angle: -90, position: 'insideLeft', offset: 5 }} />
-              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 10, fill: '#5E8FC0' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: -5 }} />
+              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 10, fill: 'var(--chart-second)' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: -5 }} />
               <Tooltip
                 contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
                 formatter={(v, name) => {
@@ -73,9 +73,9 @@ export function RevenueRealization({ deals, payments }) {
                 yAxisId="deals"
                 type="monotone" 
                 dataKey="dealCount" 
-                stroke="#5E8FC0" 
+                stroke="var(--chart-second)" 
                 strokeWidth={2.5} 
-                dot={{ fill: '#5E8FC0', r: 5 }}
+                dot={{ fill: 'var(--chart-second)', r: 5 }}
                 name="dealCount"
                 strokeDasharray="4 2"
               />
@@ -90,7 +90,7 @@ export function RevenueRealization({ deals, payments }) {
               <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>6-month total</div>
             </div>
             <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: '#5E8FC0', lineHeight: 1 }}>
+              <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--chart-second)', lineHeight: 1 }}>
                 {formatCurrency(avgMonthly)}
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>monthly average</div>
@@ -117,7 +117,7 @@ export function RevenueRealization({ deals, payments }) {
               Monthly revenue (one-time: full deal price · recurring: money received)
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 16, height: 2, background: '#5E8FC0', borderRadius: 1, opacity: 0.6 }} />
+              <div style={{ width: 16, height: 2, background: 'var(--chart-second)', borderRadius: 1, opacity: 0.6 }} />
               Deal count (right axis)
             </div>
           </div>

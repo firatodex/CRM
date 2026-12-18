@@ -18,7 +18,7 @@ export function CountdownBar({ label, fromDate, totalDays, color }) {
     <div style={{ marginBottom: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{label}</span>
-        <span style={{ fontSize: 12, fontWeight: 700, color: expired ? 'var(--text-muted)' : remaining <= 7 ? '#dc2626' : color }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: expired ? 'var(--text-muted)' : remaining <= 7 ? 'var(--error)' : color }}>
           {expired ? 'Expired' : `${remaining}d left`}
         </span>
       </div>
@@ -69,8 +69,8 @@ export function DeliverySection({ deal, onMarkDelivered, onUndoDelivered }) {
 
       {deal.delivery_status && deal.delivered_at && (
         <div>
-          <CountdownBar label="🔧 Changes window" fromDate={deal.delivered_at} totalDays={30} color="#f59e0b" />
-          <CountdownBar label="💬 Support window" fromDate={deal.delivered_at} totalDays={90} color="#6366f1" />
+          <CountdownBar label="🔧 Changes window" fromDate={deal.delivered_at} totalDays={30} color="var(--warning)" />
+          <CountdownBar label="💬 Support window" fromDate={deal.delivered_at} totalDays={90} color="var(--blue)" />
         </div>
       )}
     </div>
@@ -86,7 +86,7 @@ export function OnboardingSection({ steps, onToggle, onUpdate }) {
         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
           Onboarding
           {steps.length > 0 && (
-            <span style={{ marginLeft: 6, color: stepsCompleted === steps.length ? 'var(--success)' : 'var(--primary)' }}>
+            <span style={{ marginLeft: 6, color: stepsCompleted === steps.length ? 'var(--success)' : 'var(--link)' }}>
               {stepsCompleted}/{steps.length}
             </span>
           )}
@@ -141,7 +141,7 @@ export function OnboardingSection({ steps, onToggle, onUpdate }) {
           <div style={{ marginTop: 8, height: 4, background: 'var(--border-light)', borderRadius: 2, overflow: 'hidden' }}>
             <div style={{
               height: '100%', borderRadius: 2,
-              background: stepsCompleted === steps.length ? 'var(--success)' : 'var(--primary)',
+              background: stepsCompleted === steps.length ? 'var(--success)' : 'var(--selected)',
               width: `${steps.length ? (stepsCompleted / steps.length) * 100 : 0}%`,
               transition: 'width 0.3s ease',
             }} />

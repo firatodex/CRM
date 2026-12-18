@@ -34,10 +34,10 @@ export const QUAL_CHECKS = [
 ]
 
 export const QUAL_STATUSES = {
-  demo_ready:  { label: 'Demo-ready',  color: '#15803D', bg: '#E8F9EE', next: 'Book the demo' },
-  get_missing: { label: 'Get missing', color: '#B45309', bg: '#FEF3E2', next: '10-min follow-up call to get the missing checks — not a demo yet' },
-  close_out:   { label: 'Close out',   color: '#B91C1C', bg: '#FDECEC', next: 'Follow up in 60–90 days' },
-  not_started: { label: 'Not started', color: '#8E8E93', bg: '#F2F2F4', next: 'Ask the 4 PSDM questions on the next call' },
+  demo_ready:  { label: 'Demo-ready',  color: 'var(--success)', bg: 'var(--success-bg)', next: 'Book the demo' },
+  get_missing: { label: 'Get missing', color: 'var(--warning)', bg: 'var(--warning-bg)', next: '10-min follow-up call to get the missing checks — not a demo yet' },
+  close_out:   { label: 'Close out',   color: 'var(--error)', bg: 'var(--error-bg)', next: 'Follow up in 60–90 days' },
+  not_started: { label: 'Not started', color: 'var(--text-muted)', bg: 'var(--bg-light)', next: 'Ask the 4 PSDM questions on the next call' },
 }
 export const QUAL_STATUS_ORDER = ['demo_ready', 'get_missing', 'close_out', 'not_started']
 

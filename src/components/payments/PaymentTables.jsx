@@ -45,8 +45,8 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
               </div>
               <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
                 <Pill
-                  color={isRecurring ? '#1d4ed8' : '#374151'}
-                  bg={isRecurring ? '#dbeafe' : '#f3f4f6'}
+                  color={isRecurring ? 'var(--blue)' : 'var(--text-body)'}
+                  bg={isRecurring ? 'var(--blue-tint)' : 'var(--bg-light)'}
                 >
                   {isRecurring ? 'Recurring' : 'One-time'}
                 </Pill>
@@ -67,7 +67,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
                 </div>
               )}
               {unpaidBalance > 0 && (
-                <div style={{ fontSize: 12, color: '#b45309', fontWeight: 650, marginTop: 4 }}>
+                <div style={{ fontSize: 12, color: 'var(--warning)', fontWeight: 650, marginTop: 4 }}>
                   Unpaid {formatCurrency(unpaidBalance)}
                 </div>
               )}
@@ -81,11 +81,11 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
                   </div>
                   <div style={{
                     fontSize: 15, fontWeight: 750, marginTop: 2,
-                    color: reminderOverdue ? '#dc2626' : days === 0 ? '#a16207' : 'var(--text)',
+                    color: reminderOverdue ? 'var(--error)' : days === 0 ? 'var(--warning)' : 'var(--text)',
                   }}>
                     {formatDisplayDate(renewsOn)}
                   </div>
-                  <div style={{ fontSize: 12, color: reminderOverdue ? '#dc2626' : 'var(--text-muted)', marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: reminderOverdue ? 'var(--error)' : 'var(--text-muted)', marginTop: 2 }}>
                     {!renewsOn ? 'No renewal date set'
                       : reminderOverdue ? `Overdue by ${Math.abs(days)}d`
                       : days === 0 ? 'Due today'
@@ -151,7 +151,7 @@ export function HistoryTable({ rows, today, onOpenClient, onToggleStatus, status
               padding: '12px 14px',
               borderRadius: 12,
               border: '1px solid var(--border)',
-              background: payment.paid ? 'rgba(34,197,94,0.06)' : overdue ? 'rgba(239,68,68,0.05)' : 'var(--bg-white)',
+              background: payment.paid ? 'var(--bg-white)' : overdue ? 'var(--error-bg)' : 'var(--bg-white)',
             }}
           >
             <div style={{ minWidth: 0 }}>
@@ -162,7 +162,7 @@ export function HistoryTable({ rows, today, onOpenClient, onToggleStatus, status
                 {payment.label || 'Payment'}
                 {payment.kind ? ` · ${payment.kind === 'adjustment' && isCredit ? 'credit' : (payment.kind || '').replace('_', ' ')}` : ''}
               </div>
-              <div style={{ fontSize: 11, color: overdue ? '#dc2626' : 'var(--text-muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: overdue ? 'var(--error)' : 'var(--text-muted)', marginTop: 2 }}>
                 {payment.paid
                   ? `Paid ${formatDisplayDate(payment.paid_at)}`
                   : `Due ${formatDisplayDate(payment.due_date)}${overdue ? ' · overdue' : ''}`}
@@ -171,7 +171,7 @@ export function HistoryTable({ rows, today, onOpenClient, onToggleStatus, status
 
             <div style={{
               fontWeight: 750, fontSize: 15, textAlign: 'right',
-              color: isCredit ? '#a16207' : payment.paid ? '#15803d' : 'var(--text)',
+              color: isCredit ? 'var(--warning)' : payment.paid ? 'var(--success)' : 'var(--text)',
             }}>
               {formatCurrency(payment.amount)}
             </div>
@@ -251,9 +251,9 @@ export function MissingTable({ rows, onOpenClient, onAddPlan }) {
 }
 
 export function StatusPill({ overdue, unpaid }) {
-  if (overdue) return <Pill color="#b91c1c" bg="#fee2e2">Overdue</Pill>
-  if (unpaid) return <Pill color="#a16207" bg="#fef3c7">Open</Pill>
-  return <Pill color="#15803d" bg="#dcfce7">Settled</Pill>
+  if (overdue) return <Pill color="var(--error)" bg="var(--error-bg)">Overdue</Pill>
+  if (unpaid) return <Pill color="var(--warning)" bg="var(--warning-bg)">Open</Pill>
+  return <Pill color="var(--success)" bg="var(--success-bg)">Settled</Pill>
 }
 
 export function Pill({ children, color, bg }) {

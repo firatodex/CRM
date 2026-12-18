@@ -96,7 +96,7 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
                 interval={Math.max(0, Math.ceil(pipelinePointsData.length / 8) - 1)}
               />
               <YAxis yAxisId="reserve" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} allowDecimals={false} />
-              <YAxis yAxisId="proposals" orientation="right" tick={{ fontSize: 10, fill: '#5E8FC0' }} allowDecimals={false} />
+              <YAxis yAxisId="proposals" orientation="right" tick={{ fontSize: 10, fill: 'var(--chart-second)' }} allowDecimals={false} />
               <Tooltip
                 contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border-light)' }}
                 formatter={(v, name, item) => {
@@ -108,20 +108,20 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
                 }}
               />
               <Line isAnimationActive={false} yAxisId="reserve" type="monotone" dataKey="reserve" stroke="var(--primary)" strokeWidth={2.5} dot={false} name="reserve" />
-              <Line isAnimationActive={false} yAxisId="proposals" type="monotone" dataKey="proposals" stroke="#5E8FC0" strokeWidth={1.5} dot={false} strokeDasharray="4 2" name="proposals" />
+              <Line isAnimationActive={false} yAxisId="proposals" type="monotone" dataKey="proposals" stroke="var(--chart-second)" strokeWidth={1.5} dot={false} strokeDasharray="4 2" name="proposals" />
               <Scatter
                 yAxisId="reserve"
                 dataKey="winDot"
-                fill="#34C759"
+                fill="var(--success)"
                 name="wins"
                 shape={(props) => {
                   const { cx, cy, payload } = props
                   if (!payload?.wins) return null
                   return (
                     <g>
-                      <circle cx={cx} cy={cy} r={5} fill="#34C759" />
+                      <circle cx={cx} cy={cy} r={5} fill="var(--success)" />
                       {payload.wins > 1 && (
-                        <text x={cx} y={cy - 9} textAnchor="middle" fontSize={10} fontWeight={700} fill="#34C759" pointerEvents="none">
+                        <text x={cx} y={cy - 9} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--success)" pointerEvents="none">
                           {payload.wins}
                         </text>
                       )}
@@ -138,11 +138,11 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
               Reserve (contacted + recent proposals)
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 16, height: 1.5, background: '#5E8FC0', borderRadius: 1 }} />
+              <div style={{ width: 16, height: 1.5, background: 'var(--chart-second)', borderRadius: 1 }} />
               Active proposals (right axis)
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#34C759' }} />
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--success)' }} />
               Deal won
             </div>
 
@@ -155,7 +155,7 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
               )}
               {currentProposals !== null && (
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: '#5E8FC0', lineHeight: 1 }}>{currentProposals}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--chart-second)', lineHeight: 1 }}>{currentProposals}</div>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>proposals</div>
                 </div>
               )}

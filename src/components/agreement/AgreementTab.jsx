@@ -9,7 +9,7 @@ import { AgreementDocument } from './AgreementDocument'
 import { agreementsFn } from './agreementApi'
 import './agreement.css'
 
-const STAGE_COLOR = { Draft: '#6b7280', Sent: '#2563eb', Opened: '#7c3aed', Signed: '#16a34a', Expired: '#d97706', Cancelled: '#9ca3af' }
+const STAGE_COLOR = { Draft: 'var(--text-light)', Sent: 'var(--blue)', Opened: 'var(--navy-hover)', Signed: 'var(--success)', Expired: 'var(--warning)', Cancelled: 'var(--text-muted)' }
 const fmt = iso => (iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—')
 
 // Lead screen tab: build the scope + terms, send for signing, follow its status.
@@ -153,7 +153,7 @@ function DraftEditor({ a, client, deal, settings, onChanged, onCancel }) {
           <div style={{ fontSize: 11.5, color: 'var(--text-light)' }}>Terms: version {content.terms.version} from Settings.</div>
         </>
       )}
-      {problems.length > 0 && <div style={{ fontSize: 12, color: '#b45309' }}>Before sending, fill in: {problems.join(', ')}</div>}
+      {problems.length > 0 && <div style={{ fontSize: 12, color: 'var(--warning)' }}>Before sending, fill in: {problems.join(', ')}</div>}
       {msg && <div style={{ fontSize: 12.5 }}>{msg}</div>}
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
         <button className="btn btn-secondary btn-sm" disabled={!!busy} onClick={onSave}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button>
@@ -181,7 +181,7 @@ function ShareButtons({ link, client, content, settings, days }) {
 
 function SentNotice({ r, client, content, settings, onDone }) {
   return (
-    <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5 }}>
+    <div style={{ background: 'var(--success-bg)', border: '1px solid var(--success-line)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5 }}>
       <b>Agreement sent ✓</b>
       <div>{r.emailed ? `Emailed to ${content.client.email}.` : `Not emailed: ${r.email_error}.`} Now send it on WhatsApp:</div>
       <ShareButtons link={r.link} client={client} content={content} settings={settings} days={r.days} />

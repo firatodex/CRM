@@ -1,21 +1,22 @@
+// color = dots and fills (hex, because the lead header adds an alpha suffix); text = readable on white
 // Pipeline stages shown on the Kanban board
 export const PIPELINE_STAGES = [
-  { key: 'lead',      label: 'Lead',          color: '#8E8E93' },
-  { key: 'contacted', label: 'Contacted',      color: '#007AFF' },
-  { key: 'proposal',  label: 'Proposal sent',  color: '#FF9500' },
+  { key: 'lead',      label: 'Lead',          color: '#8593AB', text: '#56627A' },
+  { key: 'contacted', label: 'Contacted',      color: '#1B57D3', text: '#1B57D3' },
+  { key: 'proposal',  label: 'Proposal sent',  color: '#FA8B0F', text: '#A85200' },
 ]
 // Terminal stages (shown in detail modal dropdown, NOT on the board)
 export const TERMINAL_STAGES = [
-  { key: 'active',    label: 'Active client',  color: '#34C759' },
-  { key: 'dead',      label: 'Dead lead',      color: '#FF3B30' },
+  { key: 'active',    label: 'Active client',  color: '#1E9E4F', text: '#157F3D' },
+  { key: 'dead',      label: 'Dead lead',      color: '#C42B2B', text: '#C42B2B' },
 ]
 // All stages combined (for dropdowns)
 export const ALL_STAGES = [...PIPELINE_STAGES, ...TERMINAL_STAGES]
 // Lead temperature options
 export const TEMPERATURES = [
-  { key: 'hot',  label: 'Hot',  color: '#FF3B30', emoji: '🔥' },
-  { key: 'warm', label: 'Warm', color: '#FF9500', emoji: '🌤' },
-  { key: 'cold', label: 'Cold', color: '#007AFF', emoji: '❄️' },
+  { key: 'hot',  label: 'Hot',  color: '#C42B2B', text: '#B32424', emoji: '🔥' },
+  { key: 'warm', label: 'Warm', color: '#FA8B0F', text: '#A85200', emoji: '🌤' },
+  { key: 'cold', label: 'Cold', color: '#1B57D3', text: '#1B57D3', emoji: '❄️' },
 ]
 // Lead source options
 export const SOURCES = [

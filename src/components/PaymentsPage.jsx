@@ -260,7 +260,7 @@ export default function PaymentsPage({
   ]
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+    <div style={{ width: '100%', maxWidth: 1100, margin: '0 auto' }}>
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between',
@@ -458,6 +458,7 @@ export default function PaymentsPage({
       <div style={{ marginTop: 28, borderTop: '1px solid var(--border-light)', paddingTop: 12 }}>
         <button
           type="button"
+          className="tap"
           onClick={() => setShowAdvanced(v => !v)}
           style={{
             background: 'none', border: 'none', cursor: 'pointer',

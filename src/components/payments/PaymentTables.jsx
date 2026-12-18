@@ -55,7 +55,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
             </div>
 
             <div>
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
                 Net
               </div>
               <div style={{ fontSize: 18, fontWeight: 750, marginTop: 2 }}>
@@ -76,7 +76,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
             <div>
               {isRecurring ? (
                 <>
-                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
                     Renews on
                   </div>
                   <div style={{
@@ -95,7 +95,7 @@ export function PlansTable({ rows, today, onOpenClient, onEditPlan }) {
                 </>
               ) : (
                 <>
-                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
                     Close date
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 650, marginTop: 2 }}>
@@ -283,7 +283,7 @@ export function EmptyState({ title, text }) {
 
 export function Th({ children }) {
   return (
-    <th style={{ padding: '10px 12px', fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+    <th style={{ padding: '10px 12px', fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
       {children}
     </th>
   )

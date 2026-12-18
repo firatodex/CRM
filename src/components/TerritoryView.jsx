@@ -109,8 +109,8 @@ export default function TerritoryView({ clients, onOpenClient }) {
             </label>
           ))}
           <div style={{ display: 'flex', gap: 10, margin: '4px 0 2px 2px' }}>
-            <button style={linkBtn} onClick={() => setLayers(new Set(LAYERS.map(l => l.key)))}>All</button>
-            <button style={linkBtn} onClick={() => setLayers(new Set())}>None</button>
+            <button className="tap" style={linkBtn} onClick={() => setLayers(new Set(LAYERS.map(l => l.key)))}>All</button>
+            <button className="tap" style={linkBtn} onClick={() => setLayers(new Set())}>None</button>
           </div>
 
           <div style={{ ...sectionTitle, marginTop: 16 }}>Background</div>
@@ -139,7 +139,7 @@ export default function TerritoryView({ clients, onOpenClient }) {
         </div>
 
         {/* ── Map ─────────────────────────────────────────────── */}
-        <div style={{ ...card, flex: '1 1 480px', minWidth: 360, padding: 12, position: 'relative' }}>
+        <div style={{ ...card, flex: '1 1 480px', minWidth: 'min(360px, 100%)', padding: 12, position: 'relative' }}>
           <svg viewBox={`0 0 ${map.w} ${map.h}`} style={{ width: '100%', height: 'auto', display: 'block' }}
             onMouseLeave={() => setHover(null)}>
             {map.districts.map(d => (
@@ -295,16 +295,16 @@ function ClientLine({ c, onOpen, dot }) {
 function Stat({ label, value }) {
   return (
     <div style={{ background: 'var(--bg-light)', borderRadius: 6, padding: '7px 8px' }}>
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{label}</div>
+      <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.5px' }}>{label}</div>
       <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-dark)', marginTop: 2 }}>{value}</div>
     </div>
   )
 }
 
 const card = { background: '#fff', border: '1px solid var(--border-light)', borderRadius: 'var(--radius)', padding: 14, boxShadow: 'var(--shadow-sm)' }
-const sectionTitle = { fontSize: 11, fontWeight: 700, color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 6 }
+const sectionTitle = { fontSize: 11, fontWeight: 700, color: 'var(--text-light)', letterSpacing: '0.6px', marginBottom: 6 }
 const checkRow = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-body)', padding: '5px 2px', cursor: 'pointer' }
 const linkBtn = { background: 'none', border: 'none', color: 'var(--link)', fontSize: 11, cursor: 'pointer', padding: 0 }
 const muted = { fontSize: 11.5, color: 'var(--text-muted)' }
-const th = { fontWeight: 600, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.4px', padding: '4px 4px 6px', borderBottom: '1px solid var(--border-light)', textAlign: 'right' }
+const th = { fontWeight: 600, fontSize: 10.5, letterSpacing: '0.4px', padding: '4px 4px 6px', borderBottom: '1px solid var(--border-light)', textAlign: 'right' }
 const td = { padding: '5px 4px', borderBottom: '1px solid var(--border-light)', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }

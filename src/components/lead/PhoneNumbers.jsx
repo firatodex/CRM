@@ -5,8 +5,6 @@ import { supabase } from '../../supabase'
 // ── Phone numbers for a lead: the main number plus other contact people ──────
 // Every number gets the same row layout (name · role · number · remove), so the
 // columns line up. The last dialed number gets a green edge and one caption below.
-export const NUMBER_GRID = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 118px 22px 14px 14px', alignItems: 'center', columnGap: 10 }
-
 export const cellInput = { width: '100%', minWidth: 0, border: 'none', background: 'transparent', fontFamily: 'var(--font)', padding: 0 }
 
 // Copies the bare 10-digit number (no spaces / +91) so it pastes cleanly anywhere.
@@ -25,7 +23,7 @@ export function CopyNumber({ phone }) {
     setCopied(true); setTimeout(() => setCopied(false), 1200)
   }
   return (
-    <button type="button" onClick={copy} title={copied ? 'Copied' : 'Copy number'} aria-label="Copy number"
+    <button type="button" className="tap" onClick={copy} title={copied ? 'Copied' : 'Copy number'} aria-label="Copy number"
       style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
         color: copied ? 'var(--success)' : 'var(--text-muted)' }}>
       {copied ? (
@@ -43,11 +41,7 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
   const [editingPhone, setEditingPhone] = useState(false)
   const showPhoneInput = onPhoneChange && (editingPhone || !phone)
   return (
-    <div style={{
-      ...NUMBER_GRID, padding: '7px 10px', borderRadius: 6, marginBottom: 4,
-      background: 'var(--bg-light)', border: '1px solid var(--border-light)',
-      borderLeft: `3px solid ${dialedLast ? 'var(--success)' : 'var(--border-light)'}`,
-    }}>
+    <div className={`number-row ${dialedLast ? 'number-row-last' : ''}`}>
       <div style={{ minWidth: 0, lineHeight: 1.3 }}>
         {editable ? (
           <input value={name} onChange={e => onEdit('name', e.target.value)} placeholder="Name"
@@ -77,11 +71,11 @@ export function NumberRow({ name, role, phone, dialedLast, onDial, onRemove, edi
       ) : <span />}
       <CopyNumber phone={phone} />
       {onPhoneChange && !showPhoneInput ? (
-        <button type="button" onClick={() => setEditingPhone(true)} title="Edit number" aria-label={`Edit phone: ${name || 'contact'}`}
+        <button type="button" className="tap" onClick={() => setEditingPhone(true)} title="Edit number" aria-label={`Edit phone: ${name || 'contact'}`}
           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13, padding: 0 }}>✎</button>
       ) : <span />}
       {onRemove ? (
-        <button onClick={onRemove} title="Remove"
+        <button className="tap" onClick={onRemove} title="Remove" aria-label="Remove contact"
           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14, padding: 0 }}>×</button>
       ) : <span />}
     </div>
@@ -155,11 +149,11 @@ export function LeadContactsSection({ clientId, mainPhone, onMainPhoneChange, on
             onKeyDown={e => { if (e.key === 'Enter') addContact(); if (e.key === 'Escape') setAdding(false) }} />
           <div style={{ display: 'flex', gap: 4 }}>
             <button className="btn btn-primary btn-sm" onClick={addContact}>Add</button>
-            <button onClick={() => setAdding(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }}>×</button>
+            <button className="tap" aria-label="Cancel" onClick={() => setAdding(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14 }}>×</button>
           </div>
         </div>
       ) : (
-        <button onClick={() => setAdding(true)}
+        <button className="tap" onClick={() => setAdding(true)}
           style={{ fontSize: 12, color: 'var(--link)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 0' }}>
           + Add contact person
         </button>

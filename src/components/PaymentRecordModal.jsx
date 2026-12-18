@@ -408,7 +408,7 @@ export default function PaymentRecordModal({
     <div className="modal-overlay" onClick={() => {}}>
       <div className="modal-box" style={{ maxWidth: 480, padding: 28, maxHeight: '90vh', overflowY: 'auto' }}>
         <div style={{ marginBottom: 18 }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', marginBottom: 4 }}>
             {isEdit ? 'Update payment record' : 'New project'}
           </div>
           <div style={{ fontSize: 17, fontWeight: 700 }}>{client.name}</div>

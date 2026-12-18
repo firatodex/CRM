@@ -98,13 +98,14 @@ body {
 }
 
 /* ═══════════════ TYPE AND FORM BASE ═══════════════
-   :where() keeps these at zero weight, so any class or inline style still wins. */
-:where(h1) { font-size: var(--fs-page); font-weight: 700; color: var(--text-dark); letter-spacing: -0.4px; line-height: 1.25; }
-:where(h2) { font-size: 18px; font-weight: 700; color: var(--text-dark); letter-spacing: -0.3px; line-height: 1.3; }
-:where(h3) { font-size: var(--fs-section); font-weight: 700; color: var(--text-dark); letter-spacing: -0.2px; line-height: 1.35; }
-:where(a) { color: var(--link); }
-:where(b, strong) { font-weight: 650; }
-:where(table) { font-variant-numeric: tabular-nums; }
+   :where() keeps these at zero weight, so any class or inline style still wins.
+   The payment-request PDF sheet is left out: clients receive it, so it must not shift. */
+:where(h1:not(.payreq-sheet *)) { font-size: var(--fs-page); font-weight: 700; color: var(--text-dark); letter-spacing: -0.4px; line-height: 1.25; }
+:where(h2:not(.payreq-sheet *)) { font-size: 18px; font-weight: 700; color: var(--text-dark); letter-spacing: -0.3px; line-height: 1.3; }
+:where(h3:not(.payreq-sheet *)) { font-size: var(--fs-section); font-weight: 700; color: var(--text-dark); letter-spacing: -0.2px; line-height: 1.35; }
+:where(a:not(.payreq-sheet *)) { color: var(--link); }
+:where(b:not(.payreq-sheet *), strong:not(.payreq-sheet *)) { font-weight: 650; }
+:where(table:not(.payreq-sheet *)) { font-variant-numeric: tabular-nums; }
 :where(button, input, select, textarea) { font-family: inherit; }
 :where(input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color]), select, textarea) {
   font-size: var(--fs-body);
@@ -444,7 +445,7 @@ input:focus, select:focus, textarea:focus {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 2px;
+  margin-bottom: 8px;
 }
 
 .card-name-row {
@@ -487,7 +488,7 @@ input:focus, select:focus, textarea:focus {
 .card-company {
   font-size: 12.5px;
   color: var(--text-light);
-  margin-bottom: 8px;
+  margin-top: 1px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -501,18 +502,10 @@ input:focus, select:focus, textarea:focus {
 }
 
 .card-action {
-  font-size: 13.5px;
-  font-weight: 600;
   background: var(--orange-tint);
   border-left: 3px solid var(--orange);
-  color: var(--text-dark);
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   padding: 6px 10px;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
 
 .card-footer {
@@ -524,6 +517,9 @@ input:focus, select:focus, textarea:focus {
 }
 
 
+.card-who { flex: 1; min-width: 0; }
+/* Clamp lives on the text, not the padded box, or a third line peeks out */
+.card-action span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--text-dark); }
 .card-progress {
   font-size: 12px;
   font-weight: 700;
@@ -1010,6 +1006,9 @@ body.modal-open {
   background: none;
 }
 
+/* The search box is the dialog itself, so it needs no border or ring of its own */
+.search-input:focus { border: none; box-shadow: none; }
+
 .kbd {
   font-family: var(--font);
   font-size: 11.5px;
@@ -1443,8 +1442,7 @@ body.modal-open {
 
 /* KPI cards: the figure first, then what it is compared with */
 .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+@media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
 .kpi { border: 1px solid var(--border-light); border-top: 3px solid var(--navy); border-radius: var(--radius-sm); padding: 12px 14px; min-width: 0; }
 .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--text-light); }
 .kpi-value { font-size: 26px; font-weight: 750; line-height: 1.25; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
@@ -1552,26 +1550,6 @@ body.modal-open {
   /* Mobile-optimized client cards */
   .clients-grid {
     grid-template-columns: 1fr;
-  }
-
-  .client-card-header {
-    flex-wrap: wrap;
-  }
-
-  .client-revenue-badge {
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 8px 10px;
-    order: 3;
-  }
-
-  .client-revenue-label {
-    order: 1;
-  }
-
-  .client-revenue-value {
-    order: 2;
   }
 }
 
@@ -1711,8 +1689,6 @@ body.modal-open {
 /* ═══════════════ RESPONSIVE ═══════════════ */
 @media (max-width: 640px) {
   .main { padding: 12px; }
-  .board { gap: 8px; }
-  .column { min-width: 200px; padding: 10px; }
   .modal { padding: 16px; }
   .detail-grid { grid-template-columns: 1fr; }
   .dash-hero { grid-template-columns: 1fr 1fr; }
@@ -1748,6 +1724,21 @@ body.modal-open {
 .lead-header-phone { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .lead-header-phone a { color: var(--link); text-decoration: none; font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: 0.2px; white-space: nowrap; }
 .lead-header-buttons { display: flex; gap: 8px; }
+
+/* One phone number: name, number, copy, edit, remove, in aligned columns */
+.number-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px 22px 14px 14px;
+  align-items: center;
+  column-gap: 10px;
+  padding: 7px 10px;
+  margin-bottom: 4px;
+  background: var(--bg-light);
+  border: 1px solid var(--border-light);
+  border-left-width: 3px;
+  border-radius: var(--radius-xs);
+}
+.number-row-last { border-left-color: var(--success); }
 
 /* Tabs: natural width, one line, scroll sideways if they ever don't fit */
 .lead-tabs { display: flex; gap: 2px; margin-bottom: 10px; background: var(--border-light); border-radius: var(--radius-xs); padding: 3px; flex-shrink: 0; overflow-x: auto; scrollbar-width: none; }
@@ -1874,7 +1865,7 @@ body.modal-open {
   border-left: 3px solid var(--orange);
 }
 
-.next-action-label { flex-basis: 100%; font-size: var(--fs-label); font-weight: 650; color: var(--orange-text); }
+.next-action-label { font-size: var(--fs-label); font-weight: 650; color: var(--orange-text); }
 .next-action-text { font-size: 14px; font-weight: 600; color: var(--text-dark); }
 
 /* Two-way switch (Manual log / AI parse) */
@@ -1917,6 +1908,13 @@ body.modal-open {
 @media (max-width: 1100px) { .debrief-grid { grid-template-columns: 1fr; } }
 
 .log-form .field { margin-bottom: 0; }
+/* Wide panel: next step and due date share a row, so nothing needs scrolling on a laptop */
+@media (min-width: 1180px) {
+  .log-form { display: grid; grid-template-columns: minmax(0, 1fr) 384px; align-items: start; }
+  .log-form > * { grid-column: 1 / -1; }
+  .log-form > .log-next { grid-column: 1; }
+  .log-form > .log-due { grid-column: 2; }
+}
 .log-form .field textarea { height: 60px; }
 .due-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .field .due-row input { flex: 1 1 130px; width: auto; min-width: 120px; }
@@ -2108,7 +2106,7 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--navy);
+  background: var(--bg-light);
   padding: 24px;
 }
 .login-card {
@@ -3061,7 +3059,28 @@ body.modal-open {
   .wa-btn, .client-wa-btn { width: 40px; height: 40px; }
   .filter-pill { min-width: 44px; }
   .tap { min-width: 40px; min-height: 40px; }
+  .main label:has(> input[type=checkbox]) { min-height: 40px; }
+  .number-row { grid-template-columns: minmax(0, 1fr) 40px 40px 40px; column-gap: 0; }
+  .number-row > :first-child { grid-column: 1 / -1; }
+  .number-row a { display: flex; align-items: center; min-height: 40px; }
   .lead-header-phone a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+/* Board columns keep a readable width and scroll sideways, snapping one at a time */
+@media (max-width: 900px) {
+  .board { overflow-x: auto; scroll-snap-type: x proximity; }
+  .column { min-width: 320px; scroll-snap-align: start; }
+}
+@media (max-width: 640px) {
+  .column { min-width: 86%; }
+  .overlay { padding: 8px; }
+  .modal { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+  .modal-lg.lead-modal { padding-bottom: 0; }
+  .modal-lg .modal-actions { margin: 0 -16px; padding: 10px 16px; }
+  .btn-shortcut { display: none; }
+  .btn-save { min-width: 110px; }
+  .list-controls { flex-wrap: wrap; }
+  .today-note { display: none; }
+  .filter-search-wrap { flex: 1 1 100%; max-width: none; }
 }
 /* 16px stops iPhone Safari zooming in when a field is tapped */
 @media (max-width: 640px) {

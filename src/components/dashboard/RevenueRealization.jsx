@@ -44,11 +44,11 @@ export function RevenueRealization({ deals, payments }) {
       ) : (
         <>
           <ResponsiveContainer width="100%" height={220}>
-            <ComposedChart data={data} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+            <ComposedChart data={data} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
               <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} />
-              <YAxis yAxisId="revenue" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} label={{ value: '₹K', angle: -90, position: 'insideLeft', offset: 5 }} />
-              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 11.5, fill: 'var(--chart-second)' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: -5 }} />
+              <YAxis yAxisId="revenue" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} label={{ value: '₹K', angle: -90, position: 'insideLeft', offset: 14, fontSize: 12, fill: 'var(--text-light)' }} />
+              <YAxis yAxisId="deals" orientation="right" tick={{ fontSize: 11.5, fill: 'var(--chart-second)' }} label={{ value: 'Deals', angle: 90, position: 'insideRight', offset: 14, fontSize: 12, fill: 'var(--chart-second)' }} />
               <Tooltip
                 contentStyle={{ fontSize: 12.5, borderRadius: 8, border: '1px solid var(--border)', boxShadow: 'var(--shadow-md)' }}
                 formatter={(v, name) => {

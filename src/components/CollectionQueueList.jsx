@@ -112,8 +112,8 @@ export function CollectionQueueRow({
           className="collection-row-client"
           onClick={() => onOpenClient?.(item.client)}
         >
-          <div className="collection-row-name">{item.client?.name || '—'}</div>
-          <div className="collection-row-company">{item.client?.company || '—'}</div>
+          <div className="collection-row-name">{item.client?.company || item.client?.name || '—'}</div>
+          {item.client?.company && <div className="collection-row-company">{item.client.name}</div>}
         </button>
         <div className="collection-row-details">
           <span className="collection-row-status" style={{ color: statusColor, background: statusBg }}>

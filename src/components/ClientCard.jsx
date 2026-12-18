@@ -27,15 +27,18 @@ export default function ClientCard({ client, installs, onClick, onDragStart }) {
       }}
     >
       <div className="card-top-row">
-        <div className="card-name-row">
-          {temp && <span className="temp-badge" title={temp.label}>{temp.emoji}</span>}
-          <span className="card-name" title={title}>{title}</span>
-          {client.progress_count > 0 && (
-            <span className="card-progress"
-              title={`${client.progress_count} call${client.progress_count > 1 ? 's' : ''} marked as progress`}>
-              📈 {client.progress_count}
-            </span>
-          )}
+        <div className="card-who">
+          <div className="card-name-row">
+            {temp && <span className="temp-badge" title={temp.label}>{temp.emoji}</span>}
+            <span className="card-name" title={title}>{title}</span>
+            {client.progress_count > 0 && (
+              <span className="card-progress"
+                title={`${client.progress_count} call${client.progress_count > 1 ? 's' : ''} marked as progress`}>
+                📈 {client.progress_count}
+              </span>
+            )}
+          </div>
+          {subtitle && <div className="card-company">{subtitle}</div>}
         </div>
         {wa && (
           <button
@@ -54,28 +57,21 @@ export default function ClientCard({ client, installs, onClick, onDragStart }) {
         )}
       </div>
 
-      {subtitle && <div className="card-company">{subtitle}</div>}
-
       {client.next_action && (
-        <div className="card-action" title={client.next_action}>{client.next_action}</div>
-      )}
-
-      {(due || lastContact || client.potential_revenue) && (
-        <div className="card-footer">
-          {due && (
-            <span className={`due-chip ${due.cls}`}>
-              {due.label}
-              {client.next_action_time && <span> @ {client.next_action_time}</span>}
-            </span>
-          )}
-          {client.potential_revenue && (
-            <span className="card-revenue">{formatCurrency(client.potential_revenue)}</span>
-          )}
-          {lastContact && <span className="card-last-contact">Last: {lastContact}</span>}
-        </div>
+        <div className="card-action" title={client.next_action}><span>{client.next_action}</span></div>
       )}
 
       <div className="card-footer">
+        {due && (
+          <span className={`due-chip ${due.cls}`}>
+            {due.label}
+            {client.next_action_time && <span> @ {client.next_action_time}</span>}
+          </span>
+        )}
+        {client.potential_revenue && (
+          <span className="card-revenue">{formatCurrency(client.potential_revenue)}</span>
+        )}
+        {lastContact && <span className="card-last-contact">Last: {lastContact}</span>}
         {installs?.total != null && (
           <span className="card-installs" title="PM Surya Ghar: total installs in Gujarat">
             ☀ {Number(installs.total).toLocaleString('en-IN')} total

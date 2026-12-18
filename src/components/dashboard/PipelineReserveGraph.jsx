@@ -93,7 +93,7 @@ export function PipelineReserveGraph({ clients, pipelineSnapshots }) {
               <XAxis 
                 dataKey="label" 
                 tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} 
-                interval={Math.max(0, Math.ceil(pipelinePointsData.length / 8) - 1)}
+                interval="equidistantPreserveStart" minTickGap={40}
               />
               <YAxis yAxisId="reserve" tick={{ fontSize: 11.5, fill: 'var(--text-muted)' }} tickLine={false} allowDecimals={false} />
               <YAxis yAxisId="proposals" orientation="right" tick={{ fontSize: 11.5, fill: 'var(--chart-second)' }} allowDecimals={false} />

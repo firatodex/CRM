@@ -66,7 +66,7 @@ export function NearbyClients({ client }) {
 
       {list.length > 0 && (
         <div style={{ padding: '10px 12px', background: 'var(--primary-light)', borderRadius: 8, borderLeft: '3px solid var(--primary)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Say on the call</div>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)' }}>Say on the call</div>
           <div style={{ fontSize: 13, color: 'var(--text-dark)', marginTop: 4, lineHeight: 1.45 }}>“EPCs near you like {pitch} already work with us.”</div>
           <button onClick={copyPitch} style={{ marginTop: 6, background: 'none', border: 'none', padding: 0, fontSize: 12, color: copied ? 'var(--success)' : 'var(--link)', cursor: 'pointer', fontWeight: 600 }}>
             {copied ? '✓ Copied' : 'Copy line'}

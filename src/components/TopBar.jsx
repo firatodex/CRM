@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { supabase } from '../supabase'
 import { formatCurrency } from '../utils'
 
@@ -9,6 +10,11 @@ export default function TopBar({
   view, onNavigate, todayBadge, activeClientCount, urgentTaskCount,
   sync, pipelineRevenue, onSearch, onExport, onAddLead,
 }) {
+  const navRef = useRef(null)
+  // On small screens the tabs scroll sideways: keep the open one in view
+  useEffect(() => {
+    navRef.current?.querySelector('.active')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+  }, [view])
   const { isOnline, pendingCount, failedCount, syncing } = sync
   return (
     <div className="topbar">
@@ -16,7 +22,7 @@ export default function TopBar({
         <img className="topbar-mark" src="/dyzen-logo.svg" alt="" width="34" height="34" />
         <span className="topbar-logo">Dyzen Solar Technologies</span>
       </div>
-      <nav className="topbar-nav" aria-label="Main">
+      <nav ref={navRef} className="topbar-nav" aria-label="Main">
         <button className={`nav-btn ${view === 'pipeline' ? 'active' : ''}`} onClick={() => onNavigate('pipeline')}>
           Pipeline
         </button>

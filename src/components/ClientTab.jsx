@@ -264,7 +264,7 @@ export default function ClientTab({ client }) {
       {/* ── Money card ── */}
       <div style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
             Money
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -478,7 +478,7 @@ export default function ClientTab({ client }) {
 
             {/* Recent activity — read-only */}
             <div style={{ padding: '12px 14px' }}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 8 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8 }}>
                 Recent activity
               </div>
               {recentActivity.length === 0 ? (

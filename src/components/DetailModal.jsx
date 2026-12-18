@@ -386,7 +386,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                 {/* Read-only view of tasks attached to this lead — created/managed from the Tasks tab */}
                 {tasks.length > 0 && (
                   <div style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 11.5, color: 'var(--text2)', marginBottom: 4, fontWeight: 500 }}>OPEN TASKS</div>
+                    <div className="debrief-title">Open tasks</div>
                     {tasks.map(t => {
                       const info = TASK_TYPES.find(tt => tt.key === t.task_type) || TASK_TYPES[TASK_TYPES.length - 1]
                       return (
@@ -471,17 +471,16 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                       />
                     </div>
 
-                    <div className="field">
+                    <div className="field log-next">
                       <label>What happens next?</label>
                       <input
                         value={logWhatNext}
                         onChange={e => setLogWhatNext(e.target.value)}
-                        placeholder="Specific next step..."
+                        placeholder="Specific next step..." title="Becomes the next action on the card when saved"
                       />
-                      <div className="field-hint">Updates the card's next action when saved</div>
                     </div>
 
-                    <div className="field">
+                    <div className="field log-due">
                       <label>Due date</label>
                       <div className="due-row">
                         <button className={`quick-date-btn ${logDue === daysFromToday(0) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(0))}>Today</button>
@@ -533,11 +532,11 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
                       <label>What happened?</label>
                       <textarea value={logWhatHappened} onChange={e => setLogWhatHappened(e.target.value)} rows={3} />
                     </div>
-                    <div className="field">
+                    <div className="field log-next">
                       <label>What happens next?</label>
                       <input value={logWhatNext} onChange={e => setLogWhatNext(e.target.value)} />
                     </div>
-                    <div className="field">
+                    <div className="field log-due">
                       <label>Due date</label>
                       <div className="due-row">
                         <button className={`quick-date-btn ${logDue === daysFromToday(0) ? 'active' : ''}`} onClick={() => setLogDue(daysFromToday(0))}>Today</button>

@@ -39,8 +39,8 @@ export function LeadHeader({ form, money, onDial }) {
   return (
     <div className="lead-header">
       <div className="lead-header-who">
-        <div className="lead-header-name">{form.name || 'Unnamed lead'}</div>
-        {form.company && <div className="lead-header-company">{form.company}</div>}
+        <div className="lead-header-name">{form.company || form.name || 'Unnamed lead'}</div>
+        {form.company && form.name && form.name !== form.company && <div className="lead-header-company">{form.name}</div>}
         <div className="lead-header-pills">
           {stage && <Pill color={stage.text} bg={`${stage.color}1A`}>{stage.label}</Pill>}
           {!isActive && temp && <Pill color={temp.text} bg={`${temp.color}14`}>{temp.emoji} {temp.label}</Pill>}

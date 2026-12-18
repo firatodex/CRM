@@ -34,7 +34,7 @@ export function CountdownBar({ label, fromDate, totalDays, color }) {
 export function DeliverySection({ deal, onMarkDelivered, onUndoDelivered }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 10 }}>
+      <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 10 }}>
         Delivery & Support
       </div>
 
@@ -83,7 +83,7 @@ export function OnboardingSection({ steps, onToggle, onUpdate }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
           Onboarding
           {steps.length > 0 && (
             <span style={{ marginLeft: 6, color: stepsCompleted === steps.length ? 'var(--success)' : 'var(--link)' }}>

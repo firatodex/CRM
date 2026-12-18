@@ -69,7 +69,7 @@ export default function RecordPaymentConfirm({
       >
         <div
           id="mark-paid-title"
-          style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}
+          style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--link)', marginBottom: 6 }}
         >
           Mark as paid?
         </div>

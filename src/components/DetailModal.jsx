@@ -14,6 +14,7 @@ import { LeadHeader } from './lead/LeadHeader'
 import { FoldSection } from './lead/FoldSection'
 import { ProgressToggle } from './lead/ProgressToggle'
 import { CallInsightPlus } from './lead/CallInsightPlus'
+import { CallBrief } from './lead/CallBrief'
 import { supabase } from '../supabase'
 import { tabsForStage, defaultTabForStage, validTab, clientMoneySummary } from '../utils/leadLayout'
 
@@ -240,6 +241,7 @@ export default function DetailModal({ client, contactLogs, tasks = [], deals = [
       <div className="modal modal-lg lead-modal">
 
         <LeadHeader form={form} money={money} onDial={setDialedPhone} />
+        {['lead', 'contacted'].includes(client.stage) && <CallBrief client={client} />}
 
         {/* Two-column grid */}
         <div className="detail-grid lead-grid">

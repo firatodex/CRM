@@ -70,9 +70,23 @@ describe('payment request window', () => {
     expect(field('payable')).toBe('₹24,999.00')
     expect(field('gst')).toBeUndefined()
   })
-  it('a typed amount is before GST, as before', async () => {
+  const choose = async label => act(async () => {
+    [...document.querySelectorAll('.payreq-gst-choice button')].find(b => b.textContent.startsWith(label)).click()
+  })
+  it('a typed amount can include GST, exclude it, or have none', async () => {
     await open({ amount: 0 })
-    await type(document.getElementById('payreq-base'), '10000')
-    expect(field('payable')).toBe('₹11,800.00')
+    await type(document.getElementById('payreq-base'), '11800')
+    expect([field('base'), field('gst'), field('payable')]).toEqual(['₹11,800.00', '₹2,124.00', '₹13,924.00'])
+    await choose('Including')
+    expect([field('base'), field('gst'), field('payable')]).toEqual(['₹10,000.00', '₹1,800.00', '₹11,800.00'])
+    await choose('No GST')
+    expect([field('base'), field('gst'), field('payable')]).toEqual(['₹11,800.00', undefined, '₹11,800.00'])
+  })
+  it('warns when the request differs from the CRM amount', async () => {
+    await open({ amount: 5900, gstRate: 18 })
+    expect(document.querySelector('.payreq-crm-diff')).toBeNull()
+    await choose('Excluding')
+    expect(field('payable')).toBe('₹6,962.00')
+    expect(document.querySelector('.payreq-crm-diff').textContent).toContain('₹1,062.00 more than the ₹5,900.00')
   })
 })

@@ -66,6 +66,36 @@
   color: var(--text-light);
 }
 
+.payreq-live-total .payreq-split {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.payreq-gst-choice {
+  margin-top: 12px;
+}
+
+.payreq-gst-choice .segmented {
+  margin: 6px 0 0;
+}
+
+.payreq-gst-choice .segmented button {
+  min-height: 40px;
+  padding: 5px 6px;
+}
+
+.payreq-crm-diff {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+
 .payreq-live-total strong {
   font-size: 20px;
   color: var(--text-dark);

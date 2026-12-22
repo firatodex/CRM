@@ -23,7 +23,6 @@ const COPY = {
     mainSub: 'Thank you for choosing Dyzen Solar Technologies. Please use the details below to make the advance payment and confirm project commencement.',
     heroLabel: 'Requested advance',
     heroNote: 'Project advance before commencement',
-    baseAmountLabel: 'Base amount (₹)',
     baseLabel: 'Base amount',
     totalLabel: 'Amount payable',
     modeStatus: 'Advance payment',
@@ -34,12 +33,18 @@ const COPY = {
     mainSub: 'Thank you for choosing Dyzen Solar Technologies. Please use the details below to complete your payment at your convenience.',
     heroLabel: 'Requested amount',
     heroNote: 'Payment request',
-    baseAmountLabel: 'Amount (₹)',
     baseLabel: 'Amount',
     totalLabel: 'Amount payable',
     modeStatus: 'General request',
   },
 }
+
+/** How the typed amount relates to GST. */
+const GST_MODES = [
+  { key: 'included', label: 'Including GST' },
+  { key: 'on_top', label: 'Excluding GST' },
+  { key: 'none', label: 'No GST' },
+]
 
 function rupee(n) {
   return `₹${formatInrExact(n)}`
@@ -224,11 +229,12 @@ export default function PaymentRequestModal({
   const sheetRef = useRef(null)
   const hostRef = useRef(null)
   const [isGeneral, setIsGeneral] = useState(initialMode === 'general')
-  // The CRM amount stays fixed as the total until a base amount is typed by hand.
-  const [gross, setGross] = useState(() => (Number(amount) > 0 ? Number(amount) : null))
-  const [typedBase, setTypedBase] = useState('')
+  // CRM amounts open as "Including GST"; a blank request opens as "Excluding GST".
+  const crmAmount = Number(amount) > 0 ? Math.round(Number(amount) * 100) / 100 : 0
+  const [amountText, setAmountText] = useState(() => (crmAmount ? String(crmAmount) : ''))
   const [gstRate, setGstRate] = useState(() => String(Number(initialGstRate) || 18))
-  const [gstEnabled, setGstEnabled] = useState(() => Number(initialGstRate) > 0)
+  const [gstMode, setGstMode] = useState(() => (!(Number(initialGstRate) > 0) ? 'none' : crmAmount ? 'included' : 'on_top'))
+  const gstEnabled = gstMode !== 'none'
   const [payin, setPayin] = useState(() => getPaymentRequestPayin())
   const [payinOpen, setPayinOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -255,10 +261,15 @@ export default function PaymentRequestModal({
 
   const mode = isGeneral ? COPY.general : COPY.advance
   const totals = useMemo(
-    () => paymentRequestTotals({ base: typedBase, gross, gstRate, gstEnabled }),
-    [typedBase, gross, gstRate, gstEnabled]
+    () => paymentRequestTotals({
+      base: amountText,
+      gross: gstMode === 'included' ? amountText : null,
+      gstRate,
+      gstEnabled,
+    }),
+    [amountText, gstMode, gstRate, gstEnabled]
   )
-  const baseAmount = gross != null ? String(totals.base) : typedBase
+  const crmDifference = crmAmount ? Math.round((totals.total - crmAmount) * 100) / 100 : 0
 
   // UPI QR with the exact amount filled in, regenerated whenever the total changes.
   useEffect(() => {
@@ -467,14 +478,14 @@ export default function PaymentRequestModal({
           <div className="payreq-divider" />
           <div className="payreq-editors-row">
             <div className="payreq-field">
-              <label htmlFor="payreq-base">{mode.baseAmountLabel}</label>
+              <label htmlFor="payreq-base">Amount (₹)</label>
               <input
                 id="payreq-base"
                 type="number"
                 min="0"
                 step="any"
-                value={baseAmount}
-                onChange={e => { setGross(null); setTypedBase(e.target.value) }}
+                value={amountText}
+                onChange={e => setAmountText(e.target.value)}
                 autoFocus
               />
             </div>
@@ -491,26 +502,33 @@ export default function PaymentRequestModal({
                 onChange={e => setGstRate(e.target.value)}
               />
             </div>
-            <div className="payreq-field" style={{ flex: '0 1 auto' }}>
-              <span className="payreq-toggle-label">GST</span>
-              <label className="payreq-switch">
-                <input
-                  type="checkbox"
-                  checked={gstEnabled}
-                  onChange={e => setGstEnabled(e.target.checked)}
-                />
-                <span className="payreq-slider" />
-              </label>
-              <span className={`payreq-chip ${gstEnabled ? 'on' : 'off'}`}>
-                {gstEnabled ? 'ON' : 'OFF'}
-              </span>
+          </div>
+          <div className="payreq-gst-choice">
+            <span className="payreq-toggle-label" id="payreq-gst-choice-label">This amount is</span>
+            <div className="segmented" role="group" aria-labelledby="payreq-gst-choice-label">
+              {GST_MODES.map(m => (
+                <button key={m.key} type="button" aria-pressed={gstMode === m.key}
+                  className={gstMode === m.key ? 'segment-on' : ''} onClick={() => setGstMode(m.key)}>
+                  {m.label}
+                </button>
+              ))}
             </div>
           </div>
 
           <div className="payreq-live-total">
-            <span>{mode.totalLabel}{gstEnabled ? ` (incl. ${totals.gstRate}% GST)` : ''}</span>
+            <span>
+              {mode.totalLabel}
+              <small className="payreq-split">
+                {gstEnabled ? `${rupee(totals.base)} + ${rupee(totals.gst)} GST (${totals.gstRate}%)` : 'No GST'}
+              </small>
+            </span>
             <strong>{rupee(totals.total)}</strong>
           </div>
+          {crmDifference !== 0 && (
+            <div className="payreq-crm-diff" role="status">
+              {rupee(Math.abs(crmDifference))} {crmDifference > 0 ? 'more' : 'less'} than the {rupee(crmAmount)} recorded in the CRM.
+            </div>
+          )}
           <div className="payreq-editors-row" style={{ marginTop: 10 }}>
             <div className="payreq-field">
               <label htmlFor="payreq-due">Due by (optional)</label>
@@ -518,9 +536,7 @@ export default function PaymentRequestModal({
             </div>
           </div>
           <small className="payreq-hint">
-            {gross != null
-              ? `The total is the ${rupee(gross)} recorded in the CRM${gstEnabled ? ', GST included' : ''}. Type an amount to change it; GST is then added on top.`
-              : 'Type the amount before GST; GST is added on top.'} Not a tax invoice.
+            The amount payable above goes into the PDF. Not a tax invoice.
             {client ? (billTo.gstin
               ? ' Client GSTIN and address are printed (verified).'
               : ' Client GSTIN is not printed: none verified for this client yet.') : ''}

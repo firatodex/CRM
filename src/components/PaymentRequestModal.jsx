@@ -41,10 +41,17 @@ const COPY = {
 
 /** How the typed amount relates to GST. */
 const GST_MODES = [
-  { key: 'included', label: 'Including GST' },
-  { key: 'on_top', label: 'Excluding GST' },
+  { key: 'included', label: 'GST already included' },
+  { key: 'on_top', label: 'Add GST on top' },
   { key: 'none', label: 'No GST' },
 ]
+
+/** Big figure on the PDF. "Including GST" leads with the full amount, so it never reads as GST extra. */
+function heroText(totals, gstMode) {
+  if (gstMode === 'included') return `${rupee(totals.total)} (GST included)`
+  if (gstMode === 'on_top') return `${rupee(totals.base)} + ${totals.gstRate}% GST`
+  return `${rupee(totals.base)} (GST not applicable)`
+}
 
 function rupee(n) {
   return `₹${formatInrExact(n)}`
@@ -66,6 +73,7 @@ function PaymentRequestSheet({
   note,
   totals,
   gstEnabled,
+  gstMode,
   payin,
   billTo,
   upiQr,
@@ -76,9 +84,7 @@ function PaymentRequestSheet({
   const baseText = rupee(totals.base)
   const gstText = rupee(totals.gst)
   const totalText = rupee(totals.total)
-  const heroAmount = gstEnabled
-    ? `${baseText} + ${totals.gstRate}% GST`
-    : `${baseText} (GST not applicable)`
+  const heroAmount = heroText(totals, gstMode)
 
   return (
     <div className="payreq-capture-host" ref={hostRef} aria-hidden="true">
@@ -229,7 +235,7 @@ export default function PaymentRequestModal({
   const sheetRef = useRef(null)
   const hostRef = useRef(null)
   const [isGeneral, setIsGeneral] = useState(initialMode === 'general')
-  // CRM amounts open as "Including GST"; a blank request opens as "Excluding GST".
+  // CRM amounts open as "GST already included"; a blank request opens as "Add GST on top".
   const crmAmount = Number(amount) > 0 ? Math.round(Number(amount) * 100) / 100 : 0
   const [amountText, setAmountText] = useState(() => (crmAmount ? String(crmAmount) : ''))
   const [gstRate, setGstRate] = useState(() => String(Number(initialGstRate) || 18))
@@ -365,9 +371,7 @@ export default function PaymentRequestModal({
       const baseText = rupee(totals.base)
       const gstText = rupee(totals.gst)
       const totalText = rupee(totals.total)
-      const heroAmount = gstEnabled
-        ? `${baseText} + ${totals.gstRate}% GST`
-        : `${baseText} (GST not applicable)`
+      const heroAmount = heroText(totals, gstMode)
       const setField = (name, text) => {
         sheet.querySelectorAll(`[data-field="${name}"]`).forEach(el => {
           el.textContent = text
@@ -519,7 +523,9 @@ export default function PaymentRequestModal({
             <span>
               {mode.totalLabel}
               <small className="payreq-split">
-                {gstEnabled ? `${rupee(totals.base)} + ${rupee(totals.gst)} GST (${totals.gstRate}%)` : 'No GST'}
+                {gstMode === 'included' ? `GST already inside: ${rupee(totals.gst)} · Base: ${rupee(totals.base)}`
+                  : gstMode === 'on_top' ? `${rupee(totals.base)} + ${rupee(totals.gst)} GST (${totals.gstRate}%)`
+                    : 'No GST'}
               </small>
             </span>
             <strong>{rupee(totals.total)}</strong>
@@ -640,6 +646,7 @@ export default function PaymentRequestModal({
           note={note}
           totals={totals}
           gstEnabled={gstEnabled}
+          gstMode={gstMode}
           payin={payin}
           billTo={billTo}
           upiQr={upiQr}

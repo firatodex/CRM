@@ -71,6 +71,27 @@ export function clampMoney(n) {
   return x
 }
 
+const paise = n => Math.round((Number(n) || 0) * 100) / 100
+
+/**
+ * Split a GST-inclusive amount. Deals and payments are stored gross (GST already inside),
+ * so documents must split the stored figure, never add GST on top of it.
+ * base + gst always equals total exactly. Same rule as payments.gst_amount in the database.
+ */
+export function splitGst(total, rate) {
+  const t = paise(total)
+  const r = Math.max(0, Number(rate) || 0)
+  const gst = paise((t * r) / (100 + r))
+  return { base: paise(t - gst), gst, total: t }
+}
+
+/** GST % for a bill: the payment's own rate if it has one, else the deal's (18 by default, 0 for no-GST deals). */
+export function gstRateFor(payment, deal) {
+  if (payment?.gst_rate != null) return Number(payment.gst_rate) || 0
+  if (deal?.gst_applicable === false) return 0
+  return Number(deal?.gst_rate ?? 18) || 0
+}
+
 export function clampPercent(n) {
   const x = Number(n)
   if (!Number.isFinite(x) || x < 0) return 0

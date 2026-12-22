@@ -27,17 +27,17 @@ describe('commercialsFromDeal', () => {
   it('one-time: list price, discount, amount with GST', () => {
     expect(commercialsFromDeal(oneTime)).toEqual([
       { label: 'Product', value: 'CRM Software' },
-      { label: 'List price', value: '₹40,000' },
-      { label: 'Discount', value: '10% (₹4,000)' },
-      { label: 'Amount', value: '₹36,000 + GST 18% (₹6,480) = ₹42,480' },
+      { label: 'List price', value: '₹40,000 incl. GST' },
+      { label: 'Discount', value: '10% (₹4,000 incl. GST)' },
+      { label: 'Amount', value: '₹30,508.47 + GST 18% (₹5,491.53) = ₹36,000' },
       { label: 'Payment due', value: '2026-12-10' },
     ])
   })
   it('recurring: fee per cadence, first month, start; GST defaults to 18%', () => {
     expect(commercialsFromDeal(monthly)).toEqual([
       { label: 'Product', value: 'CRM Software' },
-      { label: 'Subscription fee (Monthly)', value: '₹5,000 + GST 18% (₹900) = ₹5,900' },
-      { label: 'First month (one time)', value: '₹2,500 + GST 18% (₹450) = ₹2,950' },
+      { label: 'Subscription fee (Monthly)', value: '₹4,237.29 + GST 18% (₹762.71) = ₹5,000' },
+      { label: 'First month (one time)', value: '₹2,118.64 + GST 18% (₹381.36) = ₹2,500' },
       { label: 'Billing starts', value: '2026-12-10' },
     ])
   })
@@ -116,7 +116,7 @@ import { commercialsToText, textToCommercials, contentToForm, formToContent } fr
 
 describe('editor round trip', () => {
   it('commercials text ⇄ rows (value may contain colons)', () => {
-    const rows = [{ label: 'Amount', value: '₹36,000 + GST 18% (₹6,480) = ₹42,480' }, { label: 'Note', value: 'due 10:00' }]
+    const rows = [{ label: 'Amount', value: '₹30,508.47 + GST 18% (₹5,491.53) = ₹36,000' }, { label: 'Note', value: 'due 10:00' }]
     expect(textToCommercials(commercialsToText(rows))).toEqual(rows)
     expect(textToCommercials('just text\n\n')).toEqual([{ label: 'Item', value: 'just text' }])
   })

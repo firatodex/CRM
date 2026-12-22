@@ -213,7 +213,10 @@ function PaymentRequestSheet({
 
 export default function PaymentRequestModal({
   client = null,
+  /** Amount owed as stored in the CRM: GST is already inside it. */
   amount = 0,
+  /** GST % inside `amount`; 0 = no-GST client. */
+  gstRate: initialGstRate = 18,
   mode: initialMode = 'advance',
   note = '',
   onClose,
@@ -221,12 +224,11 @@ export default function PaymentRequestModal({
   const sheetRef = useRef(null)
   const hostRef = useRef(null)
   const [isGeneral, setIsGeneral] = useState(initialMode === 'general')
-  const [baseAmount, setBaseAmount] = useState(() => {
-    const n = Number(amount)
-    return Number.isFinite(n) && n > 0 ? String(Math.round(n * 100) / 100) : ''
-  })
-  const [gstRate, setGstRate] = useState('18')
-  const [gstEnabled, setGstEnabled] = useState(true)
+  // The CRM amount stays fixed as the total until a base amount is typed by hand.
+  const [gross, setGross] = useState(() => (Number(amount) > 0 ? Number(amount) : null))
+  const [typedBase, setTypedBase] = useState('')
+  const [gstRate, setGstRate] = useState(() => String(Number(initialGstRate) || 18))
+  const [gstEnabled, setGstEnabled] = useState(() => Number(initialGstRate) > 0)
   const [payin, setPayin] = useState(() => getPaymentRequestPayin())
   const [payinOpen, setPayinOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -253,9 +255,10 @@ export default function PaymentRequestModal({
 
   const mode = isGeneral ? COPY.general : COPY.advance
   const totals = useMemo(
-    () => paymentRequestTotals({ base: baseAmount, gstRate, gstEnabled }),
-    [baseAmount, gstRate, gstEnabled]
+    () => paymentRequestTotals({ base: typedBase, gross, gstRate, gstEnabled }),
+    [typedBase, gross, gstRate, gstEnabled]
   )
+  const baseAmount = gross != null ? String(totals.base) : typedBase
 
   // UPI QR with the exact amount filled in, regenerated whenever the total changes.
   useEffect(() => {
@@ -469,9 +472,9 @@ export default function PaymentRequestModal({
                 id="payreq-base"
                 type="number"
                 min="0"
-                step="1"
+                step="any"
                 value={baseAmount}
-                onChange={e => setBaseAmount(e.target.value)}
+                onChange={e => { setGross(null); setTypedBase(e.target.value) }}
                 autoFocus
               />
             </div>
@@ -515,7 +518,9 @@ export default function PaymentRequestModal({
             </div>
           </div>
           <small className="payreq-hint">
-            Enter the amount above — that exact figure goes into the PDF. Not a tax invoice.
+            {gross != null
+              ? `The total is the ${rupee(gross)} recorded in the CRM${gstEnabled ? ', GST included' : ''}. Type an amount to change it; GST is then added on top.`
+              : 'Type the amount before GST; GST is added on top.'} Not a tax invoice.
             {client ? (billTo.gstin
               ? ' Client GSTIN and address are printed (verified).'
               : ' Client GSTIN is not printed: none verified for this client yet.') : ''}

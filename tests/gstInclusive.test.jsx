@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+// CRM amounts already include GST. A ₹5,900 bill must stay ₹5,900 on every document.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { gstRateFor, splitGst } from '../src/utils/paymentMath'
+import { commercialsFromDeal } from '../src/utils/agreement'
+import { paymentRequestTotals, requestDraftFromQueueItem } from '../src/utils/paymentRequestSettings'
+
+vi.mock('../src/supabase', () => {
+  const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: null }) }
+  return { supabase: { from: () => q } }
+})
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+const { default: PaymentRequestModal } = await import('../src/components/PaymentRequestModal')
+
+describe('splitGst', () => {
+  it('splits to round figures', () => {
+    expect(splitGst(5900, 18)).toEqual({ base: 5000, gst: 900, total: 5900 })
+    expect(splitGst(5900, 0)).toEqual({ base: 5900, gst: 0, total: 5900 })
+  })
+  it('base + GST equals the total for real unpaid amounts', () => {
+    for (const t of [5898.82, 6999, 16000, 22600, 20400, 34810, 900, 14500]) {
+      const s = splitGst(t, 18)
+      expect(Math.round((s.base + s.gst) * 100)).toBe(Math.round(t * 100))
+    }
+    expect(splitGst(16000, 18).gst).toBe(2440.68) // same as payments.gst_amount in the database
+  })
+})
+
+it('gstRateFor: the bill first, then the deal, 18 by default', () => {
+  expect(gstRateFor({ gst_rate: 0 }, { gst_rate: 18 })).toBe(0)
+  expect(gstRateFor(null, { gst_applicable: false, gst_rate: 18 })).toBe(0)
+  expect(gstRateFor(null, { gst_rate: 0 })).toBe(0)
+  expect(gstRateFor(null, null)).toBe(18)
+})
+
+it('request totals keep the CRM amount', () => {
+  const item = { amount: 5900, deal: { gst_applicable: true, gst_rate: 18 }, client: { id: 'c' } }
+  const d = requestDraftFromQueueItem(item)
+  expect(paymentRequestTotals({ gross: d.amount, gstRate: d.gstRate, gstEnabled: true }))
+    .toEqual({ base: 5000, gstRate: 18, gst: 900, total: 5900 })
+})
+
+it('agreement keeps the agreed amount', () => {
+  const rows = commercialsFromDeal({ pricing_model: 'recurring', billing_cadence: '1m', net_price: 5900, gst_rate: 18 })
+  expect(rows[0].value).toBe('₹5,000 + GST 18% (₹900) = ₹5,900')
+})
+
+describe('payment request window', () => {
+  let root, div
+  afterEach(() => { act(() => root.unmount()); div.remove() })
+  const open = async props => {
+    div = document.createElement('div'); document.body.appendChild(div); root = createRoot(div)
+    await act(async () => { root.render(<PaymentRequestModal client={{ id: 'c', name: 'Test' }} onClose={() => {}} {...props} />) })
+  }
+  const field = n => document.querySelector(`[data-field="${n}"]`)?.textContent
+  const type = async (el, v) => act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v)
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+
+  it('₹5,900 bill: PDF asks for ₹5,900, not ₹6,962', async () => {
+    await open({ amount: 5900, gstRate: 18 })
+    expect([field('base'), field('gst'), field('payable'), field('bank-transfer')])
+      .toEqual(['₹5,000.00', '₹900.00', '₹5,900.00', '₹5,900.00'])
+  })
+  it('no-GST client: no GST line, same amount', async () => {
+    await open({ amount: 24999, gstRate: 0 })
+    expect(field('payable')).toBe('₹24,999.00')
+    expect(field('gst')).toBeUndefined()
+  })
+  it('a typed amount is before GST, as before', async () => {
+    await open({ amount: 0 })
+    await type(document.getElementById('payreq-base'), '10000')
+    expect(field('payable')).toBe('₹11,800.00')
+  })
+})

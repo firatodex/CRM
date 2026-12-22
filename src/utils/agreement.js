@@ -1,7 +1,7 @@
 // Agreement content: what the client reads and signs. Built from the client, its deal
 // (payment plan) and the Settings tab; frozen into agreements.content once sent.
 // Pinned by tests/agreement.test.js.
-import { cadenceLabel } from './paymentMath'
+import { cadenceLabel, gstRateFor, splitGst } from './paymentMath'
 import { waLink } from '../utils'
 
 export const AGREEMENT_TITLE = 'Scope of Work & Service Agreement'
@@ -14,12 +14,12 @@ export function rupees(n) {
   return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 }
 
+// Deal amounts already include GST: show the split, keep the agreed total.
 function withGst(amount, deal) {
-  const base = paise(amount)
-  const rate = deal?.gst_applicable === false ? 0 : Number(deal?.gst_rate ?? 18)
-  if (!rate) return `${rupees(base)} (no GST)`
-  const gst = paise(base * rate / 100)
-  return `${rupees(base)} + GST ${rate}% (${rupees(gst)}) = ${rupees(paise(base + gst))}`
+  const rate = gstRateFor(null, deal)
+  if (!rate) return `${rupees(amount)} (no GST)`
+  const { base, gst, total } = splitGst(amount, rate)
+  return `${rupees(base)} + GST ${rate}% (${rupees(gst)}) = ${rupees(total)}`
 }
 
 /** Commercials as label/value lines, from the deal (payment plan). */
@@ -32,15 +32,16 @@ export function commercialsFromDeal(deal) {
   const net = Number(deal.net_price) || 0
   const discPct = Number(deal.discount_percent) || 0
   const discAmt = Number(deal.discount_amount) || 0
+  const incl = gstRateFor(null, deal) ? ' incl. GST' : ''
   if (!recurring) {
     if (discAmt > 0 && list > net) {
-      lines.push({ label: 'List price', value: rupees(list) })
-      lines.push({ label: 'Discount', value: `${discPct ? discPct + '% ' : ''}(${rupees(discAmt)})` })
+      lines.push({ label: 'List price', value: rupees(list) + incl })
+      lines.push({ label: 'Discount', value: `${discPct ? discPct + '% ' : ''}(${rupees(discAmt)}${incl})` })
     }
     lines.push({ label: 'Amount', value: withGst(net, deal) })
   } else {
     const cadence = cadenceLabel(deal.billing_cadence, deal.custom_interval_months)
-    if (discAmt > 0 && list > net) lines.push({ label: 'Discount', value: `${discPct ? discPct + '% ' : ''}(${rupees(discAmt)} per billing period)` })
+    if (discAmt > 0 && list > net) lines.push({ label: 'Discount', value: `${discPct ? discPct + '% ' : ''}(${rupees(discAmt)}${incl} per billing period)` })
     lines.push({ label: `Subscription fee (${cadence})`, value: withGst(net, deal) })
     if (Number(deal.first_month_amount) > 0) lines.push({ label: 'First month (one time)', value: withGst(deal.first_month_amount, deal) })
   }

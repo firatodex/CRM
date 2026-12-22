@@ -505,6 +505,7 @@ export default function PaymentsPage({
         <PaymentRequestModal
           client={requestPdf.client}
           amount={requestPdf.amount}
+          gstRate={requestPdf.gstRate}
           mode={requestPdf.mode}
           note={requestPdf.note}
           onClose={() => setRequestPdf(null)}

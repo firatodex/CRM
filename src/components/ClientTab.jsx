@@ -6,7 +6,7 @@ import PaymentRecordModal from './PaymentRecordModal'
 import RecordPaymentConfirm from './RecordPaymentConfirm'
 import PaymentToast from './PaymentToast'
 import PaymentRequestModal from './PaymentRequestModal'
-import { cadenceLabel } from '../utils/paymentMath'
+import { cadenceLabel, gstRateFor } from '../utils/paymentMath'
 import {
   buildCollectionQueue,
   confirmPayloadFromItem,
@@ -446,6 +446,7 @@ export default function ClientTab({ client }) {
                   onClick={() => setRequestPdf({
                     client,
                     amount: nextDue?.amount ?? outstanding ?? 0,
+                    gstRate: gstRateFor(nextDue?.payment, deal),
                     mode: deal?.pricing_model === 'recurring' ? 'general' : 'advance',
                     note: nextDue?.label || deal?.product_sold || '',
                   })}
@@ -636,6 +637,7 @@ export default function ClientTab({ client }) {
         <PaymentRequestModal
           client={requestPdf.client}
           amount={requestPdf.amount}
+          gstRate={requestPdf.gstRate}
           mode={requestPdf.mode}
           note={requestPdf.note}
           onClose={() => setRequestPdf(null)}

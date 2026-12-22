@@ -1,5 +1,7 @@
 /** Pay-in details for payment-request PDFs (device-local, same pattern as crmPolicies). */
 
+import { gstRateFor, splitGst } from './paymentMath'
+
 const PAYIN_KEY = 'crm_payment_request_payin'
 
 export const DEFAULT_PAYIN = {
@@ -42,7 +44,15 @@ export function formatInrExact(num) {
   return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-export function paymentRequestTotals({ base, gstRate, gstEnabled }) {
+/**
+ * Totals for the PDF. `gross` = amount owed as stored in the CRM (GST inside): it is split and
+ * the total never changes. Without `gross`, `base` is a typed pre-GST amount and GST is added.
+ */
+export function paymentRequestTotals({ base, gross = null, gstRate, gstEnabled }) {
+  if (gross != null) {
+    const split = splitGst(Math.max(0, Number(gross) || 0), gstEnabled ? gstRate : 0)
+    return { base: split.base, gstRate: Math.max(0, Number(gstRate) || 0), gst: split.gst, total: split.total }
+  }
   const b = Math.max(0, Number(base) || 0)
   const rate = Math.max(0, Number(gstRate) || 0)
   const gst = gstEnabled ? (b * rate) / 100 : 0
@@ -54,6 +64,7 @@ export function requestDraftFromQueueItem(item) {
   return {
     client: item.client || null,
     amount: Number(item.amount) || 0,
+    gstRate: gstRateFor(item.payment, item.deal),
     mode: item.kind === 'renewal' ? 'general' : 'advance',
     note: item.label || '',
   }

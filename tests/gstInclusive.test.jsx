@@ -90,6 +90,19 @@ describe('payment request window', () => {
     expect([field('base'), field('gst'), field('payable'), field('bank-transfer')])
       .toEqual(['₹11,305.08', '₹2,034.92', '₹13,340.00', '₹13,340.00'])
   })
+  it('typing over a CRM bill means before GST; a choice already made is kept', async () => {
+    await open({ amount: 5900, gstRate: 18 })
+    await type(document.getElementById('payreq-base'), '5000')
+    expect([field('base'), field('gst'), field('payable')]).toEqual(['₹5,000.00', '₹900.00', '₹5,900.00'])
+    await choose('GST already included')
+    await type(document.getElementById('payreq-base'), '4000')
+    expect(field('payable')).toBe('₹4,000.00')
+  })
+  it('a no-GST client stays no-GST when an amount is typed', async () => {
+    await open({ amount: 24999, gstRate: 0 })
+    await type(document.getElementById('payreq-base'), '20000')
+    expect(field('payable')).toBe('₹20,000.00')
+  })
   it('warns when the request differs from the CRM amount', async () => {
     await open({ amount: 5900, gstRate: 18 })
     expect(document.querySelector('.payreq-crm-diff')).toBeNull()

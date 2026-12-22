@@ -240,7 +240,18 @@ export default function PaymentRequestModal({
   const [amountText, setAmountText] = useState(() => (crmAmount ? String(crmAmount) : ''))
   const [gstRate, setGstRate] = useState(() => String(Number(initialGstRate) || 18))
   const [gstMode, setGstMode] = useState(() => (!(Number(initialGstRate) > 0) ? 'none' : crmAmount ? 'included' : 'on_top'))
+  const [gstModeChosen, setGstModeChosen] = useState(false)
   const gstEnabled = gstMode !== 'none'
+  function chooseGstMode(key) {
+    setGstModeChosen(true)
+    setGstMode(key)
+  }
+  // Prices are quoted before GST: a typed amount means "add GST on top" unless a choice was made.
+  // No-GST clients stay on "No GST".
+  function typeAmount(value) {
+    setAmountText(value)
+    if (!gstModeChosen && gstMode === 'included') setGstMode('on_top')
+  }
   const [payin, setPayin] = useState(() => getPaymentRequestPayin())
   const [payinOpen, setPayinOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -489,7 +500,7 @@ export default function PaymentRequestModal({
                 min="0"
                 step="any"
                 value={amountText}
-                onChange={e => setAmountText(e.target.value)}
+                onChange={e => typeAmount(e.target.value)}
                 autoFocus
               />
             </div>
@@ -512,7 +523,7 @@ export default function PaymentRequestModal({
             <div className="segmented" role="group" aria-labelledby="payreq-gst-choice-label">
               {GST_MODES.map(m => (
                 <button key={m.key} type="button" aria-pressed={gstMode === m.key}
-                  className={gstMode === m.key ? 'segment-on' : ''} onClick={() => setGstMode(m.key)}>
+                  className={gstMode === m.key ? 'segment-on' : ''} onClick={() => chooseGstMode(m.key)}>
                   {m.label}
                 </button>
               ))}

@@ -7,6 +7,7 @@ import { ContactActivityGraph } from './dashboard/ContactActivityGraph'
 import { SalesCycleAnalysis } from './dashboard/SalesCycleAnalysis'
 import { PipelineAge } from './dashboard/PipelineAge'
 import { BottleneckAnalysis } from './dashboard/BottleneckAnalysis'
+import { GstCompliance } from './dashboard/GstCompliance'
 
 // ════════════════════════════════════════════════════════════════════════════════════════
 // MAIN DASHBOARD COMPONENT
@@ -32,6 +33,9 @@ export default function DashboardRedesign({ clients = [], contactLogs = [], deal
     <div className="dashboard-page">
       {/* Section 1: Business Scoreboard */}
       <BusinessScoreboard clients={clients} deals={deals} payments={payments} gstPaid={gstPaid} />
+
+      {/* GST filings and payments: on time, pending, overdue */}
+      <GstCompliance />
 
       {/* Section 2: THE THREE CORE GRAPHS */}
       {/* Graph 1: Contact Activity */}

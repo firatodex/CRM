@@ -3086,3 +3086,13 @@ body.modal-open {
 @media (max-width: 640px) {
   .modal input, .modal select, .modal textarea, .filter-search { font-size: 16px; }
 }
+
+/* Call brief: opener + company research, above the lead form */
+.call-brief { border-left: 3px solid var(--primary); background: var(--bg-lighter); border-radius: 0 8px 8px 0; padding: 12px 14px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.5; color: var(--text-body); }
+.call-brief-opener strong { display: block; font-size: 16px; color: var(--text-dark); margin-top: 2px; }
+.call-brief-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.call-brief-research { display: grid; gap: 4px; }
+.call-brief-opener + .call-brief-research { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.call-brief-unsure { color: var(--warning); font-weight: 600; }
+.call-brief summary { cursor: pointer; color: var(--text-muted); font-size: 12.5px; }
+.call-brief ul { margin: 4px 0 0; padding-left: 18px; }

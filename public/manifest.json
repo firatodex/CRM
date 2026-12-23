@@ -1,12 +1,12 @@
 {
   "name": "Dyzen Solar Technologies",
   "short_name": "Dyzen Solar",
-  "description": "Dyzen Solar Technologies sales pipeline CRM",
+  "description": "Dyzen Solar Technologies CRM",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#212C40",
-  "orientation": "landscape",
+  "orientation": "any",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -20,5 +20,7 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "/",
+  "scope": "/"
 }

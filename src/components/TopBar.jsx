@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { supabase } from '../supabase'
 import { formatCurrency } from '../utils'
+import { IcSearch, IcPlus } from './mobile/icons'
 
 /** Flip to true to put Desk back in the top nav. The Desk screen is still wired in App. */
 const SHOW_DESK_NAV = false
@@ -8,7 +9,7 @@ const SHOW_DESK_NAV = false
 /** Top bar: logo, main navigation, offline-sync status, pipeline value and quick actions. */
 export default function TopBar({
   view, onNavigate, todayBadge, activeClientCount, urgentTaskCount,
-  sync, pipelineRevenue, onSearch, onExport, onAddLead,
+  sync, pipelineRevenue, onSearch, onExport, onAddLead, isPhone,
 }) {
   const navRef = useRef(null)
   // On small screens the tabs scroll sideways: keep the open one in view
@@ -16,6 +17,40 @@ export default function TopBar({
     navRef.current?.querySelector('.active')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
   }, [view])
   const { isOnline, pendingCount, failedCount, syncing } = sync
+  const syncChip = (!isOnline || pendingCount > 0 || failedCount > 0 || syncing) && (
+    <span
+      className={`sync-status ${!isOnline ? 'sync-offline' : failedCount > 0 ? 'sync-failed' : 'sync-pending'}`}
+      title={
+        !isOnline ? `Offline — ${pendingCount} action${pendingCount !== 1 ? 's' : ''} queued`
+        : failedCount > 0 ? `${failedCount} action${failedCount !== 1 ? 's' : ''} failed to sync`
+        : syncing ? 'Syncing…'
+        : `${pendingCount} action${pendingCount !== 1 ? 's' : ''} queued`
+      }
+    >
+      {!isOnline ? `⚡ Offline${pendingCount > 0 ? ` · ${pendingCount}` : ''}`
+        : failedCount > 0 ? `⚠ ${failedCount} failed`
+        : syncing ? '↻ Syncing…'
+        : `↻ ${pendingCount} queued`}
+    </span>
+  )
+
+  // Phones: one slim row. Navigation lives in the bottom menu (MobileNav).
+  if (isPhone) {
+    return (
+      <div className="topbar m-top">
+        <div className="topbar-left">
+          <img className="topbar-mark" src="/dyzen-logo.svg" alt="" width="30" height="30" />
+          <span className="m-top-title">Dyzen Solar</span>
+        </div>
+        <div className="topbar-right">
+          {syncChip}
+          <button className="btn-icon" onClick={onSearch} aria-label="Search"><IcSearch /></button>
+          <button className="m-add" onClick={onAddLead} aria-label="Add lead"><IcPlus /></button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="topbar">
       <div className="topbar-left">
@@ -59,22 +94,7 @@ export default function TopBar({
       </nav>
       <div className="topbar-right">
         {/* Offline sync status — always visible, never silent */}
-        {(!isOnline || pendingCount > 0 || failedCount > 0 || syncing) && (
-          <span
-            className={`sync-status ${!isOnline ? 'sync-offline' : failedCount > 0 ? 'sync-failed' : 'sync-pending'}`}
-            title={
-              !isOnline ? `Offline — ${pendingCount} action${pendingCount !== 1 ? 's' : ''} queued`
-              : failedCount > 0 ? `${failedCount} action${failedCount !== 1 ? 's' : ''} failed to sync`
-              : syncing ? 'Syncing…'
-              : `${pendingCount} action${pendingCount !== 1 ? 's' : ''} queued`
-            }
-          >
-            {!isOnline ? `⚡ Offline${pendingCount > 0 ? ` · ${pendingCount}` : ''}`
-              : failedCount > 0 ? `⚠ ${failedCount} failed`
-              : syncing ? '↻ Syncing…'
-              : `↻ ${pendingCount} queued`}
-          </span>
-        )}
+        {syncChip}
         {pipelineRevenue > 0 && (
           <span className="topbar-revenue" title="Pipeline potential revenue">
             {formatCurrency(pipelineRevenue)}

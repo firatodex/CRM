@@ -2,6 +2,7 @@ import { formatDue, formatRelativeTime, formatCurrency, waLink, todayStr } from 
 import { TEMPERATURES } from '../stages'
 import { useQualLatest, qualStatusOf } from '../qualChecks'
 import { QualStatusBadge } from './DiscoveryTab'
+import { IcPhone } from './mobile/icons'
 
 export default function ClientCard({ client, installs, onClick, onDragStart }) {
   const due = client.next_action_due ? formatDue(client.next_action_due) : null
@@ -40,6 +41,13 @@ export default function ClientCard({ client, installs, onClick, onDragStart }) {
           </div>
           {subtitle && <div className="card-company">{subtitle}</div>}
         </div>
+        <div className="card-quick">
+        {client.phone && (
+          <a className="card-call" href={`tel:${String(client.phone).replace(/[^\d+]/g, '')}`}
+            aria-label="Call" title="Call" onClick={e => e.stopPropagation()}>
+            <IcPhone />
+          </a>
+        )}
         {wa && (
           <button
             className="wa-btn"
@@ -55,6 +63,7 @@ export default function ClientCard({ client, installs, onClick, onDragStart }) {
             </svg>
           </button>
         )}
+        </div>
       </div>
 
       {client.next_action && (

@@ -27,6 +27,9 @@ import LessonsPage from './components/journal/LessonsPage'
 import { getRequirePaymentPlan } from './utils/crmPolicies'
 import { isDealSettled } from './utils/paymentReminders'
 import { useLeadActivity, sortByActivity } from './utils/leadActivity'
+import { useIsPhone } from './hooks/useIsPhone'
+import MobileNav from './components/mobile/MobileNav'
+import MobilePipeline from './components/mobile/MobilePipeline'
 
 
 // Fallback UUID generator for browsers without crypto.randomUUID (pre-Chrome 92).
@@ -52,6 +55,7 @@ export default function App() {
   const [filters, setFilters] = useState({ search: '', temperature: '', source: '', overdueOnly: false, qualStatus: '' })
   const qualLatest = useQualLatest()
   const leadActivity = useLeadActivity()
+  const isPhone = useIsPhone()
   const [saving, setSaving] = useState(false)
 
   const [showAdd, setShowAdd] = useState(false)
@@ -469,7 +473,7 @@ export default function App() {
   const isBoardView = view === 'pipeline' || view === 'today'
 
   return (
-    <div className="app" style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
+    <div className={`app ${isPhone ? 'app-phone' : ''}`} style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
       <TopBar
         view={view}
         onNavigate={setView}
@@ -481,6 +485,7 @@ export default function App() {
         onSearch={() => setSearchOpen(true)}
         onExport={() => setShowExport(true)}
         onAddLead={() => setShowAdd(true)}
+        isPhone={isPhone}
       />
 
       {/* Main */}
@@ -489,10 +494,10 @@ export default function App() {
         style={{
           flex: 1,
           minHeight: 0,
-          padding: isBoardView ? '16px 24px 0' : '16px 24px 32px',
+          padding: isPhone ? '10px 12px 16px' : isBoardView ? '16px 24px 0' : '16px 24px 32px',
           display: 'flex',
           flexDirection: 'column',
-          overflow: isBoardView ? 'hidden' : 'auto',
+          overflow: isPhone ? 'auto' : isBoardView ? 'hidden' : 'auto',
         }}
       >
         {error && (
@@ -504,6 +509,15 @@ export default function App() {
 
         {loading ? (
           <div className="loading"><div className="loading-spinner" />Loading...</div>
+        ) : view === 'pipeline' && isPhone ? (
+          <MobilePipeline
+            clients={clients}
+            filters={filters}
+            onFiltersChange={setFilters}
+            qualLatest={qualLatest}
+            leadActivity={leadActivity}
+            onCardClick={setSelected}
+          />
         ) : view === 'pipeline' ? (
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
             <FilterBar clients={clients} filters={filters} onChange={setFilters} />
@@ -626,6 +640,16 @@ export default function App() {
           </div>
         ) : null}
       </div>
+      {isPhone && (
+        <MobileNav
+          view={view}
+          onNavigate={setView}
+          todayBadge={overdueCount + paymentReminderCount}
+          activeClientCount={activeClients.length}
+          pipelineRevenue={totalPipelineRevenue}
+          onExport={() => setShowExport(true)}
+        />
+      )}
 
       {searchOpen && (
         <SearchBar

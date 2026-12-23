@@ -1,6 +1,8 @@
 import { ALL_STAGES, TEMPERATURES } from '../../stages'
 import { formatPhoneDisplay, waLink } from '../../utils'
+import { useState } from 'react'
 import { CopyNumber } from './PhoneNumbers'
+import { WaTemplateSend } from './WaTemplateSend'
 
 // ── Lead screen header: who this is, where they stand, and how to reach them ──
 // Name and company are edited in the Business section; here they are only shown.
@@ -30,6 +32,7 @@ const MailIcon = () => (
 )
 
 export function LeadHeader({ form, money, onDial }) {
+  const [waSend, setWaSend] = useState(false)
   const stage = ALL_STAGES.find(s => s.key === form.stage)
   const temp = TEMPERATURES.find(t => t.key === form.temperature)
   const isActive = form.stage === 'active'
@@ -77,6 +80,12 @@ export function LeadHeader({ form, money, onDial }) {
               <WaIcon /> WhatsApp
             </button>
           )}
+          {phone && form.id && (
+            <button className="btn btn-secondary btn-sm" title="Send an approved WhatsApp template from your API number" onClick={e => { e.stopPropagation(); setWaSend(true) }}>
+              <WaIcon /> Template
+            </button>
+          )}
+          {waSend && <WaTemplateSend client={form} onClose={() => setWaSend(false)} />}
           {form.email && (
             <a href={`mailto:${form.email}`} className="btn btn-email btn-sm" onClick={e => e.stopPropagation()}>
               <MailIcon /> Email

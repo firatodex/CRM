@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../supabase'
 import { nextTerms } from '../../utils/agreement'
 import { agreementsFn } from '../agreement/agreementApi'
+import { Section, useSaver, Field, SaveRow, grid } from './ui'
+import WhatsAppSettings from './WhatsAppSettings'
 
 // Settings: company details, email sending, agreement defaults, terms, product templates.
 // Values live in app_settings; the email API key goes to Vault (write-only from here).
@@ -27,6 +29,7 @@ export default function SettingsPage() {
       <h2 style={{ margin: 0 }}>Settings</h2>
       <CompanySection value={s.company || {}} onSave={v => save('company', v)} />
       <EmailSection value={s.email || {}} onSave={v => save('email', v)} />
+      <WhatsAppSettings value={s.whatsapp || {}} contacts={s.notify_contacts || []} onSave={v => save('whatsapp', v)} onSaveContacts={v => save('notify_contacts', v)} />
       <DefaultsSection value={s.agreement_defaults || {}} onSave={v => save('agreement_defaults', v)} />
       <TermsSection value={s.agreement_terms || { version: 0, text: '' }} onSave={v => save('agreement_terms', v)} />
       <TemplatesSection value={s.product_templates || []} onSave={v => save('product_templates', v)} />
@@ -34,31 +37,8 @@ export default function SettingsPage() {
   )
 }
 
-function Section({ title, hint, children }) {
-  return (
-    <section style={{ background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 12, padding: 18 }}>
-      <h3 style={{ margin: '0 0 4px', fontSize: 16 }}>{title}</h3>
-      {hint && <div style={{ fontSize: 12.5, color: 'var(--text-light)', marginBottom: 12 }}>{hint}</div>}
-      {children}
-    </section>
-  )
-}
 
-function useSaver(onSave) {
-  const [state, setState] = useState(null) // null | 'saving' | 'saved' | Error message
-  const run = async v => {
-    setState('saving')
-    try { await onSave(v); setState('saved'); setTimeout(() => setState(null), 1500) } catch (e) { setState(e.message || 'Failed') }
-  }
-  const label = state === 'saving' ? 'Saving…' : state === 'saved' ? 'Saved ✓' : 'Save'
-  const error = state && !['saving', 'saved'].includes(state) ? state : null
-  return { run, label, error, busy: state === 'saving' }
-}
 
-function Field({ label, children, wide }) {
-  return <div className="field" style={wide ? { gridColumn: '1 / -1' } : null}><label>{label}</label>{children}</div>
-}
-const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0 14px' }
 
 function CompanySection({ value, onSave }) {
   const [f, setF] = useState(value)
@@ -204,11 +184,3 @@ function TemplatesSection({ value, onSave }) {
   )
 }
 
-function SaveRow({ sv, onClick, disabled, label }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
-      <button className="btn btn-primary btn-sm" disabled={disabled || sv.busy} onClick={onClick}>{sv.label === 'Save' && label ? label : sv.label}</button>
-      {sv.error && <span style={{ color: 'var(--error)', fontSize: 12.5 }}>{sv.error}</span>}
-    </div>
-  )
-}

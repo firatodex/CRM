@@ -3230,3 +3230,74 @@ body.modal-open {
   .app-phone .board .column:has(> .cards > .empty-col) { display: none; }
   .app-phone .column .cards { overflow: visible !important; }
 }
+
+/* ═══════════════ PHONE: POPUPS AND OTHER SCREENS ═══════════════ */
+@media (max-width: 640px) {
+  .hide-phone { display: none !important; }
+
+  /* Every popup slides up from the bottom and uses the full width */
+  .overlay, .modal-overlay, .payreq-overlay { padding: 0 !important; align-items: flex-end !important; }
+  .search-overlay { align-items: flex-start !important; padding-top: 0 !important; }
+  .modal, .modal-box, .payreq-dialog {
+    width: 100% !important; max-width: none !important;
+    max-height: 94dvh !important; border-radius: 18px 18px 0 0 !important;
+    padding: 18px 14px 0 !important; border: none !important;
+    animation: m-up .2s ease-out;
+  }
+  .modal-box { padding-bottom: env(safe-area-inset-bottom) !important; }
+  .modal > .modal-actions:last-child, .modal-box .modal-actions:last-child, .payreq-dialog .modal-actions:last-child {
+    position: sticky; bottom: 0; z-index: 3; background: var(--bg-white);
+    margin: 12px -14px 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-light);
+  }
+  .modal-actions .btn { min-height: 46px; }
+  .modal-title { font-size: 19px; }
+
+  /* Lead screen: whole phone, nothing wasted round the edges */
+  .modal.lead-modal {
+    height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important;
+    padding: calc(14px + env(safe-area-inset-top)) 12px 0 !important;
+  }
+  .modal-lg.lead-modal .modal-actions { margin: 0 -12px !important; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) !important; border-radius: 0; }
+  .lead-modal .detail-history { padding: 0; background: none; border-radius: 0; }
+  .lead-header-name { font-size: 21px; }
+  .lead-header-buttons { flex-wrap: wrap; }
+  .lead-header-buttons .btn { min-height: 44px; }
+  .lead-tabs { margin: 0 -2px 12px; }
+  .lead-tab { padding: 9px 8px; font-size: 13.5px; flex: 1 0 auto; }
+  .lead-tab-count { margin-left: 3px; padding: 0 5px; }
+
+  /* Search: full-width bar at the top */
+  .search-overlay .modal, .search-overlay > div { border-radius: 0 0 16px 16px !important; }
+
+  /* Clients: compact rows instead of tall tiles */
+  .list-panel { padding: 0; background: none; border: none; }
+  .list-panel-header { margin-bottom: 8px; }
+  .list-controls { gap: 8px; }
+  .clients-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
+  .client-card { height: auto; }
+  .client-card-header { padding: 12px 14px 6px; border-bottom: none; }
+  .client-card-body { padding: 0 14px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .client-card-body > * { margin: 0 !important; }
+  .client-card-footer { padding: 8px 14px; }
+  .client-last-contact { flex-direction: row; gap: 6px; align-items: baseline; }
+
+  /* Payments and page tabs: scroll sideways with a visible hint they continue */
+  .page-tabs { margin-left: -12px; margin-right: -12px; padding: 0 12px; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .page-tab { padding: 10px 12px; font-size: 15px; }
+
+  /* Territory: map first and full width, filters and district list below */
+  .terr-root { padding: 0 !important; background: none !important; }
+  .terr-row { gap: 12px !important; }
+  .terr-map { order: -1; flex: 1 1 100% !important; min-width: 0 !important; }
+  .terr-filters, .terr-list { width: 100% !important; max-height: none !important; }
+
+  /* Settings and other form pages: one column, full width */
+  .main h2 { font-size: 20px; }
+  .main :where(.grid-2, .form-grid, .settings-grid) { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: 640px) {
+  .settings-page { padding: 4px 0 24px !important; }
+  .settings-section { padding: 14px !important; }
+  .settings-section input, .settings-section select, .settings-section textarea { font-size: 16px !important; }
+}

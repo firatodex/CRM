@@ -154,7 +154,7 @@ function TemplatesSection() {
             <div key={t.id} style={{ border: '1px solid var(--border-light)', borderRadius: 10, padding: '10px 12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <div><b style={{ fontSize: 13.5 }}>{t.name}</b> <span style={{ fontSize: 12, color: 'var(--text-light)' }}>· {t.category.toLowerCase()} · {t.language}</span></div>
-                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                   <TemplateStatus status={t.status} />
                   {['DRAFT', 'REJECTED'].includes(t.status) && <>
                     <button className="btn btn-secondary btn-sm" onClick={() => setDraft({ ...t, example: (t.example || []).join(' | ') })}>Edit</button>

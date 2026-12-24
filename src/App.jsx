@@ -28,6 +28,7 @@ import { getRequirePaymentPlan } from './utils/crmPolicies'
 import { isDealSettled } from './utils/paymentReminders'
 import { useLeadActivity, sortByActivity } from './utils/leadActivity'
 import { useIsPhone } from './hooks/useIsPhone'
+import { usePhoneBack } from './hooks/usePhoneBack'
 import MobileNav from './components/mobile/MobileNav'
 import MobilePipeline from './components/mobile/MobilePipeline'
 
@@ -469,6 +470,8 @@ export default function App() {
 
   const pendingTasks = tasks.filter(t => !t.done)
   const urgentTaskCount = pendingTasks.filter(t => t.due_date <= today).length
+
+  usePhoneBack({ enabled: isPhone, view, setView, leadOpen: !!selected, closeLead: () => setSelected(null) })
 
   const isBoardView = view === 'pipeline' || view === 'today'
 

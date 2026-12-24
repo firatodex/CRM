@@ -72,7 +72,7 @@ export default function SearchBar({ clients, onSelect, onClose }) {
             onKeyDown={handleKey}
             placeholder="Search leads by name, company, phone or alternate number..."
           />
-          <kbd className="kbd">esc</kbd>
+          <kbd className="kbd hide-phone">esc</kbd>
         </div>
         {results.length > 0 && (
           <div className="search-results">

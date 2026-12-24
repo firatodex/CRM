@@ -25,7 +25,7 @@ export default function SettingsPage() {
   if (err) return <div style={{ padding: 24, color: 'var(--error)' }}>Couldn’t load settings: {err}</div>
   if (!s) return <div style={{ padding: 24, color: 'var(--text-muted)' }}>Loading settings…</div>
   return (
-    <div style={{ maxWidth: 860, margin: '0 auto', padding: '20px 16px 60px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="settings-page" style={{ maxWidth: 860, margin: '0 auto', padding: '20px 16px 60px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <h2 style={{ margin: 0 }}>Settings</h2>
       <CompanySection value={s.company || {}} onSave={v => save('company', v)} />
       <EmailSection value={s.email || {}} onSave={v => save('email', v)} />
@@ -169,7 +169,7 @@ function TemplatesSection({ value, onSave }) {
       {list.map((t, i) => (
         <div key={i} style={{ border: '1px solid var(--border-light)', borderRadius: 10, padding: 12, marginBottom: 10 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-            <input value={t.product} onChange={e => upd(i, 'product', e.target.value)} placeholder="Product name" style={{ flex: 1, fontWeight: 600 }} />
+            <input value={t.product} onChange={e => upd(i, 'product', e.target.value)} placeholder="Product name" style={{ flex: 1, minWidth: 0, fontWeight: 600 }} />
             <button className="btn btn-secondary btn-sm" onClick={() => setList(l => l.filter((_, j) => j !== i))}>Remove</button>
           </div>
           <div style={grid}>

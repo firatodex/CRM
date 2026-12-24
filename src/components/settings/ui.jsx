@@ -3,7 +3,7 @@ import { useState } from 'react'
 // Building blocks shared by the Settings screens.
 export function Section({ title, hint, children }) {
   return (
-    <section style={{ background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 12, padding: 18 }}>
+    <section className="settings-section" style={{ background: 'var(--bg-white)', border: '1px solid var(--border-light)', borderRadius: 12, padding: 18 }}>
       <h3 style={{ margin: '0 0 4px', fontSize: 16 }}>{title}</h3>
       {hint && <div style={{ fontSize: 12.5, color: 'var(--text-light)', marginBottom: 12 }}>{hint}</div>}
       {children}

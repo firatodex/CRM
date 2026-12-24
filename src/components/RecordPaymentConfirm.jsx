@@ -116,7 +116,7 @@ export default function RecordPaymentConfirm({
             {busy ? 'Saving…' : 'Yes, mark paid'}
           </button>
         </div>
-        <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 10, textAlign: 'center' }}>
+        <div className="hide-phone" style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 10, textAlign: 'center' }}>
           Press Enter to confirm · Esc to cancel
         </div>
       </div>

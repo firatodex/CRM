@@ -94,11 +94,11 @@ export default function TerritoryView({ clients, onOpenClient }) {
   const unplacedShown = unplaced.filter(u => layers.has(u.layer))
 
   return (
-    <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '16px 20px', background: 'var(--bg-lighter)' }}>
-      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+    <div className="terr-root" style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '16px 20px', background: 'var(--bg-lighter)' }}>
+      <div className="terr-row" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
 
         {/* ── Filters ─────────────────────────────────────────── */}
-        <div style={{ ...card, width: 220, flexShrink: 0 }}>
+        <div className="terr-filters" style={{ ...card, width: 220, flexShrink: 0 }}>
           <div style={sectionTitle}>Show on map</div>
           {LAYERS.map(l => (
             <label key={l.key} style={checkRow}>
@@ -139,7 +139,7 @@ export default function TerritoryView({ clients, onOpenClient }) {
         </div>
 
         {/* ── Map ─────────────────────────────────────────────── */}
-        <div style={{ ...card, flex: '1 1 480px', minWidth: 'min(360px, 100%)', padding: 12, position: 'relative' }}>
+        <div className="terr-map" style={{ ...card, flex: '1 1 480px', minWidth: 'min(360px, 100%)', padding: 12, position: 'relative' }}>
           <svg viewBox={`0 0 ${map.w} ${map.h}`} style={{ width: '100%', height: 'auto', display: 'block' }}
             onMouseLeave={() => setHover(null)}>
             {map.districts.map(d => (
@@ -190,7 +190,7 @@ export default function TerritoryView({ clients, onOpenClient }) {
         </div>
 
         {/* ── District detail or coverage table ───────────────── */}
-        <div style={{ ...card, width: 320, flexShrink: 0, maxHeight: 'calc(100vh - 140px)', overflow: 'auto' }}>
+        <div className="terr-list" style={{ ...card, width: 320, flexShrink: 0, maxHeight: 'calc(100vh - 140px)', overflow: 'auto' }}>
           {sel ? (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

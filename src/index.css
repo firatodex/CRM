@@ -410,7 +410,7 @@ input:focus, select:focus, textarea:focus {
   font-variant-numeric: tabular-nums;
 }
 
-.cards { display: flex; flex-direction: column; gap: 8px; }
+.cards { display: flex; flex-direction: column; gap: 10px; }
 
 .empty-col {
   font-size: 13.5px;
@@ -427,7 +427,7 @@ input:focus, select:focus, textarea:focus {
   border: 1px solid var(--border-light);
   border-left: 4px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 12px 12px 12px 10px;
+  padding: 13px 14px 12px 12px;
   cursor: grab;
   box-shadow: var(--shadow-sm);
   transition: border-color var(--transition), box-shadow var(--transition);
@@ -459,7 +459,7 @@ input:focus, select:focus, textarea:focus {
 .temp-badge-sm { font-size: 11.5px; }
 
 .card-name {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-dark);
   letter-spacing: -0.2px;
@@ -486,7 +486,7 @@ input:focus, select:focus, textarea:focus {
 .wa-btn:hover { background: var(--whatsapp-line); }
 
 .card-company {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text-light);
   margin-top: 1px;
   overflow: hidden;
@@ -505,7 +505,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--orange-tint);
   border-left: 3px solid var(--orange);
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-  padding: 6px 10px;
+  padding: 5px 9px;
 }
 
 .card-footer {
@@ -513,15 +513,15 @@ input:focus, select:focus, textarea:focus {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 8px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 
 .card-who { flex: 1; min-width: 0; }
 /* Clamp lives on the text, not the padded box, or a third line peeks out */
-.card-action span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--text-dark); }
+.card-action span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 12.5px; font-weight: 500; line-height: 1.45; color: var(--text-dark); }
 .card-progress {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--success);
   background: var(--success-bg);
@@ -533,10 +533,10 @@ input:focus, select:focus, textarea:focus {
 
 /* Due date: overdue is the only solid red on a card, so it is seen first */
 .due-chip {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 650;
   line-height: 1.5;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 6px;
   color: var(--text-light);
   background: var(--bg-light);
@@ -549,12 +549,12 @@ input:focus, select:focus, textarea:focus {
 .due-chip.done { color: var(--success); background: var(--success-bg); }
 
 .card-last-contact {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
 /* PM Surya Ghar installs added last month (Lead column is sorted by this) */
-.card-installs { font-size: 12px; font-weight: 600; color: var(--text-body); background: var(--bg-light); border-radius: 6px; padding: 2px 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-installs { font-size: 11.5px; font-weight: 600; color: var(--text-body); background: var(--bg-light); border-radius: 6px; padding: 2px 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .card-installs-up { color: var(--success); background: var(--success-bg); }
 
 /* ═══════════════ REMINDERS VIEW ═══════════════ */
@@ -3167,7 +3167,7 @@ body.modal-open {
 
   /* Lead cards: roomier tap targets, nothing cut off */
   .app-phone .card { padding: 14px 12px 12px 12px; cursor: pointer; }
-  .app-phone .card-name { font-size: 16px; }
+  .app-phone .card-name { font-size: 15px; }
   .app-phone .card-quick { gap: 8px; }
   .app-phone .card-call, .app-phone .wa-btn {
     display: inline-flex; align-items: center; justify-content: center;
